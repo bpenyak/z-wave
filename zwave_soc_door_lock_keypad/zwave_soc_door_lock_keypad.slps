@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="ASCII"?>
+<model:MDescriptors xmlns:model="http://www.silabs.com/ss/Studio.ecore">
+  <descriptors name="zwave_soc_door_lock_keypad">
+    <properties key="projectCommon.sdkId" value="com.silabs.sdk.stack.super:4.3.2._-468946606"/>
+    <properties key="universalConfig.relativeWorkspacePath" value="..\ZWave_SoC_DoorLockKeypad_Solution.slcw"/>
+    <properties key="universalConfig.generationDirectory" value=""/>
+    <properties key="universalConfig.toolchainCompatibility" value="iar gcc"/>
+    <properties key="projectCommon.boardIds" value="brd4207a:0.0.0 brd4001a:0.0.0.A01"/>
+    <properties key="projectCommon.kitId" value=""/>
+    <properties key="projectCommon.partId" value="mcu.arm.efr32.zg13.zgm130s037hgn"/>
+    <properties key="projectCommon.toolchainId" value="com.silabs.ss.tool.ide.arm.toolchain.gnu.cdt:10.3.1.20210824"/>
+    <properties key="universalConfig.projectTypeIds" value="com.silabs.ss.framework.ide.project.core.cdtMbsProjectType"/>
+    <properties key="projectCommon.importModeId" value="COPY"/>
+    <properties key="universalConfig.incrementalOverwriteConfigs" value="false"/>
+  </descriptors>
+</model:MDescriptors>
