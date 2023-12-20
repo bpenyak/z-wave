@@ -1,0 +1,821 @@
+<?xml version="1.0" encoding="ASCII"?>
+<model:MDescriptors xmlns:model="http://www.silabs.com/ss/Studio.ecore">
+  <descriptors name="com.silabs.sdk.stack.super:4.3.2._-468946606" label="Amazon" description="&lt;pre>Amazon&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk/app/amazon/app_amazon.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.3.2._-468946606"/>
+    <properties key="core.version" value="3.3.0.0_223878442"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="sdk.subLabel" value="Amazon\ 202012.00"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\amazon\amazon_platform_experimental_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\amazon\amazon_bluetooth_experimental_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\amazon\amazon_experimental_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\amazon\amazon_production_templates.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\amazon\amazon_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.amazon"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.3.2._-468946606" label="Silicon Labs Matter" description="&lt;pre>&lt;b>Trust Status: &lt;/b>Trusted&#xD;&#xA;&lt;b>Signed Status: &lt;/b>Unsigned&#xD;&#xA;&lt;/pre>&#xA;&#xA;&lt;pre>Matter extension for Gecko SDK Suite&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk/extension/matter_extension/"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.3.2._-468946606"/>
+    <properties key="core.version" value="2.1.1._927163656"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="sdk.subLabel" value="Silicon\ Labs\ Matter\ 2.1.1-1.1"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\extension\matter_extension\matter_templates.xml"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\extension\matter_extension\matter_docs.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\extension\matter_extension\matter_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="true"/>
+    <properties key="signature_trust.trusted" value="true"/>
+    <properties key="signature_trust.isSigned" value="false"/>
+    <properties key="signature_trust.trustDescription" value="&lt;b>Trust Status: &lt;/b>Trusted&#xD;&#xA;&lt;b>Signed Status: &lt;/b>Unsigned&#xD;&#xA;"/>
+    <properties key="core.scannedErrorMessage" value=""/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.matter"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.3.2._-468946606" label="32-bit MCU SDK" description="&lt;pre>Silicon Labs 32-bit MCU SDK for EFM32 and EZR32&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk/app/mcu_example/app_mcu.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.3.2._-468946606"/>
+    <properties key="core.version" value="6.5.2.0_-1582528905"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value="mcu.arm.efm32.* mcu.arm.ezr32.* .*wgm16.*"/>
+    <properties key="sdk.subLabel" value="MCU\ 6.5.2.0"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\mcu_example\mcu_production_templates.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\mcu_example\mcu_production_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\mcu_example\mcu_experimental_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\mcu_example\mcu_evaluation_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\mcu_example\mcu_deprecated_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\mcu_example\mcu_internal_demos.xml"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\mcu_example\documentation\slMCU_docContent.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.mcu"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.3.2._-468946606" label="Micrium OS Kernel" description="&lt;pre>SL-MOS-KRNX-000000-P-P1&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk/platform/micrium_os/micrium-krnx.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.3.2._-468946606"/>
+    <properties key="core.version" value="5.15.0._1078569419"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value="mcu.arm.efm32.g..* mcu.arm.efm32.gg.* mcu.arm.efm32.hg.* mcu.arm.efm32.pg.* mcu.arm.efm32.pg12.* mcu.arm.efm32.jg.* mcu.arm.efm32.jg12.* mcu.arm.efm32.lg.* mcu.arm.efm32.wg.* mcu.arm.efr32.*"/>
+    <properties key="sdk.subLabel" value="Micrium\ OS\ Kernel\ 5.14.00"/>
+    <properties key="installedUnit" value="krnx"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\platform\micrium_os\micrium-krnx-docs.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.micrium"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.3.2._-468946606" label="Platform" description="&lt;pre>Platform&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk/app/common/app_common.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.3.2._-468946606"/>
+    <properties key="core.version" value="4.3.2.0_-472187254"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="sdk.subLabel" value="Platform\ 4.3.2.0"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\common\platform_evaluation_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\common\platform_experimental_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\common\builtin_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\common\platform_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\common\platform_internal_templates.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\common\platform_production_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\common\platform_evaluation_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\common\platform_experimental_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\common\platform_deprecated_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.platform"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.3.2._-468946606" label="Sidewalk" description="&lt;pre>&lt;b>Trust Status: &lt;/b>Trusted&#xD;&#xA;&lt;b>Signed Status: &lt;/b>Unsigned&#xD;&#xA;&lt;/pre>&#xA;&#xA;&lt;pre>Sidewalk Software Development Kit&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk/extension/amazon-sidewalk/"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.3.2._-468946606"/>
+    <properties key="core.version" value="1.2.2._-212659955"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="sdk.subLabel" value="Sidewalk\ 1.2.2"/>
+    <properties key="sdk.adapterPacks" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\extension\amazon-sidewalk\tools\sidewalk_assistant"/>
+    <properties key="hkconfAdkModels" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\extension\amazon-sidewalk\adk_models"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\extension\amazon-sidewalk\sidewalk_production_templates.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\extension\amazon-sidewalk\sidewalk_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="true"/>
+    <properties key="signature_trust.trusted" value="true"/>
+    <properties key="signature_trust.isSigned" value="false"/>
+    <properties key="signature_trust.trustDescription" value="&lt;b>Trust Status: &lt;/b>Trusted&#xD;&#xA;&lt;b>Signed Status: &lt;/b>Unsigned&#xD;&#xA;"/>
+    <properties key="core.scannedErrorMessage" value=""/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.sidewalk"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.3.2._-468946606" label="Gecko Bootloader" description="&lt;pre>Gecko Bootloader for EFM32 and EFR32 devices&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk/platform/bootloader/esf.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.3.2._-468946606"/>
+    <properties key="core.version" value="2.1.0._-2123454559"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="protocol.protocolKey" value="BOOTLOADER"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\platform\bootloader\bootloader_evaluation_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\platform\bootloader\bootloader_internal_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\platform\bootloader\bootloader_production_templates.xml"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\platform\bootloader\documentation\gecko_bootloader_documentation.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.stack.bootloader"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.3.2._-468946606" label="OpenThread SDK" description="&lt;pre>OpenThread stack support for EFR32 devices&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk/protocol/openthread/esf.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.3.2._-468946606"/>
+    <properties key="core.version" value="2.3.2.0_2058281335"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value=".*efr32m[gr].*"/>
+    <properties key="sdk.subLabel" value="OpenThread\ 2.3.2.0\ (GitHub-e6df00dd6)"/>
+    <properties key="protocol.protocolKey" value="openthread"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\openthread\openthread_evaluation_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\openthread\openthread_internal_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\openthread\openthread_production_templates.xml"/>
+    <properties key="sdk.useGCCUserObjs" value="openthread"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\openthread\documentation\slOpenThread_docContent.xml"/>
+    <properties key="core.boardCompatibility" value=".*"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\openthread\openthread_production_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\openthread\openthread_evaluation_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\openthread\openthread_experimental_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\openthread\openthread_investigation_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.stack.openthread"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.3.2._-468946606" label="USB SDK" description="&lt;pre>USB stack support for EFM32 and EFR32 devices&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk/protocol/usb/usb.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.3.2._-468946606"/>
+    <properties key="core.version" value="1.1.2.0_539321585"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="sdk.subLabel" value="USB\ 1.1.2.0"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.stack.usb"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.3.2._-468946606" label="EmberZNet SDK" description="&lt;pre>Silicon Labs EmberZNet SDK&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk/protocol/zigbee/esf.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.3.2._-468946606"/>
+    <properties key="core.version" value="7.3.2.0_632711809"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value=".*host.* .*efr32mg(12|13)p.* .*efr32mg2[1247].* .*mgm(12|13|21|22|24).* .*rm21.*"/>
+    <properties key="sdk.subLabel" value="EmberZNet\ 7.3.2.0"/>
+    <properties key="protocol.protocolKey" value="znet"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\zigbee\zigbee-no-zcl-app_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\zigbee\zigbee_development_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\zigbee\zigbee_experimental_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\zigbee\sleepy-to-sleepy_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\zigbee\zigbee_evaluation_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\zigbee\zigbee_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\zigbee\zigbee_internal_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\zigbee\wwah_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\zigbee\smart-energy_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\zigbee\pro-compliance_internal_templates.xml"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\zigbee\documentation\slEmberZNet_docContent.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\zigbee\zigbee_production_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\zigbee\zigbee_experimental_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\zigbee\zigbee_evaluation_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\zigbee\zigbee_internal_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.stack.znet"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.3.2._-468946606" label="Z-Wave SDK" description="&lt;pre>Silicon Labs Z-Wave SDK for the EFR32 family&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk/protocol/z-wave/esf.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.3.2._-468946606"/>
+    <properties key="core.version" value="7.20.2.0_1291890015"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value=".*zgm13.* .*efr32zg.* .*zgm23.*"/>
+    <properties key="sdk.subLabel" value="Z-Wave\ SDK\ 7.20.2.0"/>
+    <properties key="sdk.adapterPacks" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\z-wave\ZAF\tool\cc_configurator"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\z-wave\z-wave_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\z-wave\z-wave_alpha_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\z-wave\z-wave_beta_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\z-wave\z-wave_test_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\z-wave\z-wave_internal_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\z-wave\z-wave_development_templates.xml"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\z-wave\studio-docs\docs.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\z-wave\Apps\bin\demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\z-wave\z-wave_production_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\z-wave\z-wave_alpha_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\z-wave\z-wave_beta_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\z-wave\z-wave_test_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\z-wave\z-wave_internal_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\protocol\z-wave\z-wave_development_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.stack.zwave"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.3.2._-468946606" label="Bluetooth SDK" description="&lt;pre>Bluetooth Software Development Kit&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk/app/bluetooth/esf.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.3.2._-468946606"/>
+    <properties key="core.version" value="6.2.0.0_1131361722"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value=".*efr32[bm]g(1[bp23]|2[124]).* .*efr32(mg14).* .*bgm(1|13|21|22|24).* .*mgm(1|12|13|21|22|24).*"/>
+    <properties key="sdk.subLabel" value="Bluetooth\ 6.2.0"/>
+    <properties key="sdk.adapterPacks" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\bluetooth\..\..\protocol\bluetooth\bin\gatt"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\bluetooth\bluetooth_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\bluetooth\bluetooth_experimental_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\bluetooth\bluetooth_evaluation_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\bluetooth\bluetooth_deprecated_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\bluetooth\bluetooth_internal_templates.xml"/>
+    <properties key="bleSDK.bgbuildToolchain" value="true"/>
+    <properties key="btGattConfiguratorGroup.btConfGattItemDatabases" value="sig silabs custom"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\bluetooth\documentation\slBluetooth_docContent.xml"/>
+    <properties key="core.boardCompatibility" value=".*"/>
+    <properties key="bleSDK.bgbuildLocation" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\bluetooth\..\..\protocol\bluetooth\bin"/>
+    <properties key="btGattConfiguratorGroup.btconfGattItemSourcePath" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\bluetooth\gatt_xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\bluetooth\bluetooth_production_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\bluetooth\bluetooth_experimental_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\bluetooth\bluetooth_evaluation_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\bluetooth\bluetooth_deprecated_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\bluetooth\bluetooth_internal_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.stack.ble"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.3.2._-468946606" label="Bluetooth Mesh SDK" description="&lt;pre>Bluetooth Mesh Software Development Kit&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk/app/btmesh/btmesh.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.3.2._-468946606"/>
+    <properties key="core.version" value="5.0.2.0_814381096"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value=".*efr32bg2(1|2.*f512|4).* .*efr32mg2[1247].* .*efr32[mb]g1[23]p.* .*mgm(1[23]|2[124]).* .*bgm(13|21|22.*hna|24).*"/>
+    <properties key="sdk.subLabel" value="Bluetooth\ Mesh\ 5.0.2"/>
+    <properties key="sdk.adapterPacks" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\btmesh\..\..\protocol\bluetooth\bin\gatt C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\btmesh\script\generator"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\btmesh\btmesh_experimental_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\btmesh\btmesh_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\btmesh\btmesh_alpha_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\btmesh\btmesh_beta_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\btmesh\btmesh_test_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\btmesh\btmesh_internal_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\btmesh\btmesh_srtest_internal_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\btmesh\btmesh_long_packets_test_internal_templates.xml"/>
+    <properties key="bleSDK.bgbuildToolchain" value="true"/>
+    <properties key="btGattConfiguratorGroup.btConfGattItemDatabases" value="mesh"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\btmesh\documentation\slBtMesh_docContent.xml"/>
+    <properties key="core.boardCompatibility" value=".*"/>
+    <properties key="bleSDK.bgbuildLocation" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\btmesh\..\..\protocol\bluetooth\bin"/>
+    <properties key="btGattConfiguratorGroup.btconfGattItemSourcePath" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\btmesh\gatt_xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\btmesh\btmesh_production_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\btmesh\btmesh_alpha_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\btmesh\btmesh_beta_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\btmesh\btmesh_test_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\btmesh\btmesh_internal_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.stack.btMesh"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.3.2._-468946606" label="Flex SDK" description="&lt;pre>Flex Software Development Kit&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk/app/flex/esf.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.3.2._-468946606"/>
+    <properties key="core.version" value="3.6.2.0_1794516681"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value=".*efr32mg.* .*efr32fg.* .*efr32bg.*"/>
+    <properties key="sdk.subLabel" value="Flex\ 3.6.2.0"/>
+    <properties key="sdk.adapterPacks" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\flex\..\..\platform\radio\efr32_multiphy_configurator"/>
+    <properties key="core.boardCompatibility" value=".*"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\flex\flex_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\flex\flex_demos_only_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\flex\flex_internal_templates.xml"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\flex\documentation\slFlex_docContent.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\flex\flex_production_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\flex\flex_experimental_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\flex\flex_evaluation_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\flex\flex_deprecated_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\flex\flex_internal_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\flex\flex_demos_only_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.stack.flex"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.3.2._-468946606" label="Wi-SUN" description="&lt;pre>Silicon Labs Wi-SUN SDK&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk/app/wisun/esf.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.3.2._-468946606"/>
+    <properties key="core.version" value="1.7.1.0_376957070"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value=".*efr32fg12.* .*efr32mg12.*"/>
+    <properties key="sdk.subLabel" value="Wi-SUN\ 1.7.1.0"/>
+    <properties key="sdk.adapterPacks" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\wisun\..\..\platform\radio\efr32_multiphy_configurator C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\wisun\component\wisun_config\scripts"/>
+    <properties key="core.boardCompatibility" value=".*"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\wisun\wisun_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\wisun\wisun_br_demos_templates.xml"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\wisun\documentation\slWi-SUN_docContent.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\wisun\wisun_production_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\wisun\wisun_beta_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\wisun\wisun_alpha_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\wisun\wisun_internal_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk\app\wisun\wisun_br_demos_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.stack.wisun"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.3.2._1461345831" label="Amazon" description="&lt;pre>Amazon&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk_2/app/amazon/app_amazon.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.3.2._1461345831"/>
+    <properties key="core.version" value="3.3.0.0_-355591751"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="sdk.subLabel" value="Amazon\ 202012.00"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\amazon\amazon_platform_experimental_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\amazon\amazon_bluetooth_experimental_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\amazon\amazon_experimental_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\amazon\amazon_production_templates.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\amazon\amazon_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.amazon"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.3.2._1461345831" label="Silicon Labs Matter" description="&lt;pre>&lt;b>Trust Status: &lt;/b>Trusted&#xD;&#xA;&lt;b>Signed Status: &lt;/b>Unsigned&#xD;&#xA;&lt;/pre>&#xA;&#xA;&lt;pre>Matter extension for Gecko SDK Suite&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk_2/extension/matter_extension/"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.3.2._1461345831"/>
+    <properties key="core.version" value="2.1.1._804568349"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="sdk.subLabel" value="Silicon\ Labs\ Matter\ 2.1.1-1.1"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\extension\matter_extension\matter_templates.xml"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\extension\matter_extension\matter_docs.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\extension\matter_extension\matter_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="true"/>
+    <properties key="signature_trust.trusted" value="true"/>
+    <properties key="signature_trust.isSigned" value="false"/>
+    <properties key="signature_trust.trustDescription" value="&lt;b>Trust Status: &lt;/b>Trusted&#xD;&#xA;&lt;b>Signed Status: &lt;/b>Unsigned&#xD;&#xA;"/>
+    <properties key="core.scannedErrorMessage" value=""/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.matter"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.3.2._1461345831" label="32-bit MCU SDK" description="&lt;pre>Silicon Labs 32-bit MCU SDK for EFM32 and EZR32&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk_2/app/mcu_example/app_mcu.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.3.2._1461345831"/>
+    <properties key="core.version" value="6.5.2.0_1657791874"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value="mcu.arm.efm32.* mcu.arm.ezr32.* .*wgm16.*"/>
+    <properties key="sdk.subLabel" value="MCU\ 6.5.2.0"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\mcu_example\mcu_production_templates.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\mcu_example\mcu_production_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\mcu_example\mcu_experimental_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\mcu_example\mcu_evaluation_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\mcu_example\mcu_deprecated_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\mcu_example\mcu_internal_demos.xml"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\mcu_example\documentation\slMCU_docContent.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.mcu"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.3.2._1461345831" label="Micrium OS Kernel" description="&lt;pre>SL-MOS-KRNX-000000-P-P1&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk_2/platform/micrium_os/micrium-krnx.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.3.2._1461345831"/>
+    <properties key="core.version" value="5.15.0._-284174500"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value="mcu.arm.efm32.g..* mcu.arm.efm32.gg.* mcu.arm.efm32.hg.* mcu.arm.efm32.pg.* mcu.arm.efm32.pg12.* mcu.arm.efm32.jg.* mcu.arm.efm32.jg12.* mcu.arm.efm32.lg.* mcu.arm.efm32.wg.* mcu.arm.efr32.*"/>
+    <properties key="sdk.subLabel" value="Micrium\ OS\ Kernel\ 5.14.00"/>
+    <properties key="installedUnit" value="krnx"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\platform\micrium_os\micrium-krnx-docs.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.micrium"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.3.2._1461345831" label="Platform" description="&lt;pre>Platform&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk_2/app/common/app_common.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.3.2._1461345831"/>
+    <properties key="core.version" value="4.3.2.0_-1052181735"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="sdk.subLabel" value="Platform\ 4.3.2.0"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\common\platform_evaluation_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\common\platform_experimental_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\common\builtin_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\common\platform_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\common\platform_internal_templates.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\common\platform_production_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\common\platform_evaluation_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\common\platform_experimental_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\common\platform_deprecated_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.platform"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.3.2._1461345831" label="Sidewalk" description="&lt;pre>&lt;b>Trust Status: &lt;/b>Trusted&#xD;&#xA;&lt;b>Signed Status: &lt;/b>Unsigned&#xD;&#xA;&lt;/pre>&#xA;&#xA;&lt;pre>Sidewalk Software Development Kit&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk_2/extension/amazon-sidewalk/"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.3.2._1461345831"/>
+    <properties key="core.version" value="1.2.2._223796888"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="sdk.subLabel" value="Sidewalk\ 1.2.2"/>
+    <properties key="sdk.adapterPacks" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\extension\amazon-sidewalk\tools\sidewalk_assistant"/>
+    <properties key="hkconfAdkModels" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\extension\amazon-sidewalk\adk_models"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\extension\amazon-sidewalk\sidewalk_production_templates.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\extension\amazon-sidewalk\sidewalk_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="true"/>
+    <properties key="signature_trust.trusted" value="true"/>
+    <properties key="signature_trust.isSigned" value="false"/>
+    <properties key="signature_trust.trustDescription" value="&lt;b>Trust Status: &lt;/b>Trusted&#xD;&#xA;&lt;b>Signed Status: &lt;/b>Unsigned&#xD;&#xA;"/>
+    <properties key="core.scannedErrorMessage" value=""/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.sidewalk"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.3.2._1461345831" label="Gecko Bootloader" description="&lt;pre>Gecko Bootloader for EFM32 and EFR32 devices&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk_2/platform/bootloader/esf.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.3.2._1461345831"/>
+    <properties key="core.version" value="2.1.0._1116314572"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="protocol.protocolKey" value="BOOTLOADER"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\platform\bootloader\bootloader_evaluation_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\platform\bootloader\bootloader_internal_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\platform\bootloader\bootloader_production_templates.xml"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\platform\bootloader\documentation\gecko_bootloader_documentation.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.stack.bootloader"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.3.2._1461345831" label="OpenThread SDK" description="&lt;pre>OpenThread stack support for EFR32 devices&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk_2/protocol/openthread/esf.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.3.2._1461345831"/>
+    <properties key="core.version" value="2.3.2.0_1003078786"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value=".*efr32m[gr].*"/>
+    <properties key="sdk.subLabel" value="OpenThread\ 2.3.2.0\ (GitHub-e6df00dd6)"/>
+    <properties key="protocol.protocolKey" value="openthread"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\openthread\openthread_evaluation_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\openthread\openthread_internal_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\openthread\openthread_production_templates.xml"/>
+    <properties key="sdk.useGCCUserObjs" value="openthread"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\openthread\documentation\slOpenThread_docContent.xml"/>
+    <properties key="core.boardCompatibility" value=".*"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\openthread\openthread_production_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\openthread\openthread_evaluation_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\openthread\openthread_experimental_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\openthread\openthread_investigation_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.stack.openthread"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.3.2._1461345831" label="USB SDK" description="&lt;pre>USB stack support for EFM32 and EFR32 devices&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk_2/protocol/usb/usb.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.3.2._1461345831"/>
+    <properties key="core.version" value="1.1.2.0_-1982814142"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="sdk.subLabel" value="USB\ 1.1.2.0"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.stack.usb"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.3.2._1461345831" label="EmberZNet SDK" description="&lt;pre>Silicon Labs EmberZNet SDK&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk_2/protocol/zigbee/esf.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.3.2._1461345831"/>
+    <properties key="core.version" value="7.3.2.0_886598700"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value=".*host.* .*efr32mg(12|13)p.* .*efr32mg2[1247].* .*mgm(12|13|21|22|24).* .*rm21.*"/>
+    <properties key="sdk.subLabel" value="EmberZNet\ 7.3.2.0"/>
+    <properties key="protocol.protocolKey" value="znet"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\zigbee\zigbee-no-zcl-app_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\zigbee\zigbee_development_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\zigbee\zigbee_experimental_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\zigbee\sleepy-to-sleepy_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\zigbee\zigbee_evaluation_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\zigbee\zigbee_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\zigbee\zigbee_internal_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\zigbee\wwah_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\zigbee\smart-energy_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\zigbee\pro-compliance_internal_templates.xml"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\zigbee\documentation\slEmberZNet_docContent.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\zigbee\zigbee_production_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\zigbee\zigbee_experimental_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\zigbee\zigbee_evaluation_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\zigbee\zigbee_internal_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.stack.znet"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.3.2._1461345831" label="Z-Wave SDK" description="&lt;pre>Silicon Labs Z-Wave SDK for the EFR32 family&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk_2/protocol/z-wave/esf.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.3.2._1461345831"/>
+    <properties key="core.version" value="7.20.2.0_1546299114"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value=".*zgm13.* .*efr32zg.* .*zgm23.*"/>
+    <properties key="sdk.subLabel" value="Z-Wave\ SDK\ 7.20.2.0"/>
+    <properties key="sdk.adapterPacks" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\z-wave\ZAF\tool\cc_configurator"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\z-wave\z-wave_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\z-wave\z-wave_alpha_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\z-wave\z-wave_beta_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\z-wave\z-wave_test_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\z-wave\z-wave_internal_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\z-wave\z-wave_development_templates.xml"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\z-wave\studio-docs\docs.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\z-wave\Apps\bin\demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\z-wave\z-wave_production_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\z-wave\z-wave_alpha_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\z-wave\z-wave_beta_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\z-wave\z-wave_test_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\z-wave\z-wave_internal_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\protocol\z-wave\z-wave_development_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.stack.zwave"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.3.2._1461345831" label="Bluetooth SDK" description="&lt;pre>Bluetooth Software Development Kit&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk_2/app/bluetooth/esf.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.3.2._1461345831"/>
+    <properties key="core.version" value="6.2.0.0_190740361"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value=".*efr32[bm]g(1[bp23]|2[124]).* .*efr32(mg14).* .*bgm(1|13|21|22|24).* .*mgm(1|12|13|21|22|24).*"/>
+    <properties key="sdk.subLabel" value="Bluetooth\ 6.2.0"/>
+    <properties key="sdk.adapterPacks" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\bluetooth\..\..\protocol\bluetooth\bin\gatt"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\bluetooth\bluetooth_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\bluetooth\bluetooth_experimental_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\bluetooth\bluetooth_evaluation_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\bluetooth\bluetooth_deprecated_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\bluetooth\bluetooth_internal_templates.xml"/>
+    <properties key="bleSDK.bgbuildToolchain" value="true"/>
+    <properties key="btGattConfiguratorGroup.btConfGattItemDatabases" value="sig silabs custom"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\bluetooth\documentation\slBluetooth_docContent.xml"/>
+    <properties key="core.boardCompatibility" value=".*"/>
+    <properties key="bleSDK.bgbuildLocation" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\bluetooth\..\..\protocol\bluetooth\bin"/>
+    <properties key="btGattConfiguratorGroup.btconfGattItemSourcePath" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\bluetooth\gatt_xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\bluetooth\bluetooth_production_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\bluetooth\bluetooth_experimental_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\bluetooth\bluetooth_evaluation_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\bluetooth\bluetooth_deprecated_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\bluetooth\bluetooth_internal_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.stack.ble"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.3.2._1461345831" label="Bluetooth Mesh SDK" description="&lt;pre>Bluetooth Mesh Software Development Kit&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk_2/app/btmesh/btmesh.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.3.2._1461345831"/>
+    <properties key="core.version" value="5.0.2.0_-126502345"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value=".*efr32bg2(1|2.*f512|4).* .*efr32mg2[1247].* .*efr32[mb]g1[23]p.* .*mgm(1[23]|2[124]).* .*bgm(13|21|22.*hna|24).*"/>
+    <properties key="sdk.subLabel" value="Bluetooth\ Mesh\ 5.0.2"/>
+    <properties key="sdk.adapterPacks" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\btmesh\..\..\protocol\bluetooth\bin\gatt C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\btmesh\script\generator"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\btmesh\btmesh_experimental_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\btmesh\btmesh_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\btmesh\btmesh_alpha_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\btmesh\btmesh_beta_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\btmesh\btmesh_test_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\btmesh\btmesh_internal_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\btmesh\btmesh_srtest_internal_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\btmesh\btmesh_long_packets_test_internal_templates.xml"/>
+    <properties key="bleSDK.bgbuildToolchain" value="true"/>
+    <properties key="btGattConfiguratorGroup.btConfGattItemDatabases" value="mesh"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\btmesh\documentation\slBtMesh_docContent.xml"/>
+    <properties key="core.boardCompatibility" value=".*"/>
+    <properties key="bleSDK.bgbuildLocation" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\btmesh\..\..\protocol\bluetooth\bin"/>
+    <properties key="btGattConfiguratorGroup.btconfGattItemSourcePath" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\btmesh\gatt_xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\btmesh\btmesh_production_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\btmesh\btmesh_alpha_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\btmesh\btmesh_beta_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\btmesh\btmesh_test_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\btmesh\btmesh_internal_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.stack.btMesh"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.3.2._1461345831" label="Flex SDK" description="&lt;pre>Flex Software Development Kit&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk_2/app/flex/esf.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.3.2._1461345831"/>
+    <properties key="core.version" value="3.6.2.0_-775478054"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value=".*efr32mg.* .*efr32fg.* .*efr32bg.*"/>
+    <properties key="sdk.subLabel" value="Flex\ 3.6.2.0"/>
+    <properties key="sdk.adapterPacks" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\flex\..\..\platform\radio\efr32_multiphy_configurator"/>
+    <properties key="core.boardCompatibility" value=".*"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\flex\flex_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\flex\flex_demos_only_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\flex\flex_internal_templates.xml"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\flex\documentation\slFlex_docContent.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\flex\flex_production_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\flex\flex_experimental_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\flex\flex_evaluation_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\flex\flex_deprecated_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\flex\flex_internal_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\flex\flex_demos_only_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.stack.flex"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.3.2._1461345831" label="Wi-SUN" description="&lt;pre>Silicon Labs Wi-SUN SDK&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk_2/app/wisun/esf.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.3.2._1461345831"/>
+    <properties key="core.version" value="1.7.1.0_-1920915427"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value=".*efr32fg12.* .*efr32mg12.*"/>
+    <properties key="sdk.subLabel" value="Wi-SUN\ 1.7.1.0"/>
+    <properties key="sdk.adapterPacks" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\wisun\..\..\platform\radio\efr32_multiphy_configurator C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\wisun\component\wisun_config\scripts"/>
+    <properties key="core.boardCompatibility" value=".*"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\wisun\wisun_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\wisun\wisun_br_demos_templates.xml"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\wisun\documentation\slWi-SUN_docContent.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\wisun\wisun_production_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\wisun\wisun_beta_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\wisun\wisun_alpha_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\wisun\wisun_internal_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_2\app\wisun\wisun_br_demos_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.stack.wisun"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.4.0._1461345830" label="Amazon" description="&lt;pre>Amazon&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk_3/app/amazon/app_amazon.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.4.0._1461345830"/>
+    <properties key="core.version" value="3.3.0.0_669926870"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="sdk.subLabel" value="Amazon\ 202012.00"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\amazon\amazon_platform_experimental_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\amazon\amazon_bluetooth_experimental_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\amazon\amazon_experimental_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\amazon\amazon_production_templates.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\amazon\amazon_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.amazon"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.4.0._1461345830" label="Silicon Labs Matter" description="&lt;pre>&lt;b>Trust Status: &lt;/b>Trusted&#xD;&#xA;&lt;b>Signed Status: &lt;/b>Unsigned&#xD;&#xA;&lt;/pre>&#xA;&#xA;&lt;pre>Matter extension for Gecko SDK Suite&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk_3/extension/matter_extension/"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.4.0._1461345830"/>
+    <properties key="core.version" value="2.2.0._-1131133412"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="zcl.templateJsonFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\extension\matter_extension\src\app\zap-templates\app-templates.json"/>
+    <properties key="sdk.subLabel" value="Silicon\ Labs\ Matter\ 2.2.0-1.2"/>
+    <properties key="sdk.adapterPacks" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\extension\matter_extension\provision"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\extension\matter_extension\matter_templates.xml"/>
+    <properties key="zcl.matterZclJsonFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\extension\matter_extension\src\app\zap-templates\zcl\zcl.json"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\extension\matter_extension\matter_docs.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\extension\matter_extension\matter_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="true"/>
+    <properties key="signature_trust.trusted" value="true"/>
+    <properties key="signature_trust.isSigned" value="false"/>
+    <properties key="signature_trust.trustDescription" value="&lt;b>Trust Status: &lt;/b>Trusted&#xD;&#xA;&lt;b>Signed Status: &lt;/b>Unsigned&#xD;&#xA;"/>
+    <properties key="core.scannedErrorMessage" value=""/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.matter"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.4.0._1461345830" label="32-bit MCU SDK" description="&lt;pre>Silicon Labs 32-bit MCU SDK for EFM32 and EZR32&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk_3/app/mcu_example/app_mcu.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.4.0._1461345830"/>
+    <properties key="core.version" value="6.6.0.0_-686899741"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value="mcu.arm.efm32.* mcu.arm.ezr32.* .*wgm16.*"/>
+    <properties key="sdk.subLabel" value="MCU\ 6.6.0.0"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\mcu_example\mcu_production_templates.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\mcu_example\mcu_production_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\mcu_example\mcu_experimental_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\mcu_example\mcu_evaluation_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\mcu_example\mcu_deprecated_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\mcu_example\mcu_internal_demos.xml"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\mcu_example\documentation\slMCU_docContent.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.mcu"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.4.0._1461345830" label="Micrium OS Kernel" description="&lt;pre>SL-MOS-KRNX-000000-P-P1&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk_3/platform/micrium_os/micrium-krnx.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.4.0._1461345830"/>
+    <properties key="core.version" value="5.15.0._-1985015585"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value="mcu.arm.efm32.g..* mcu.arm.efm32.gg.* mcu.arm.efm32.hg.* mcu.arm.efm32.pg.* mcu.arm.efm32.pg12.* mcu.arm.efm32.jg.* mcu.arm.efm32.jg12.* mcu.arm.efm32.lg.* mcu.arm.efm32.wg.* mcu.arm.efr32.*"/>
+    <properties key="sdk.subLabel" value="Micrium\ OS\ Kernel\ 5.14.00"/>
+    <properties key="installedUnit" value="krnx"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\platform\micrium_os\micrium-krnx-docs.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.micrium"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.4.0._1461345830" label="Platform" description="&lt;pre>Platform&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk_3/app/common/app_common.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.4.0._1461345830"/>
+    <properties key="core.version" value="4.4.0.0_-26532042"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="sdk.subLabel" value="Platform\ 4.4.0.0"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\common\platform_evaluation_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\common\platform_experimental_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\common\builtin_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\common\platform_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\common\platform_internal_templates.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\common\platform_production_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\common\platform_evaluation_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\common\platform_experimental_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\common\platform_deprecated_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.platform"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.4.0._1461345830" label="Gecko Bootloader" description="&lt;pre>Gecko Bootloader for EFM32 and EFR32 devices&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk_3/platform/bootloader/esf.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.4.0._1461345830"/>
+    <properties key="core.version" value="2.1.0._-1228385491"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="protocol.protocolKey" value="BOOTLOADER"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\platform\bootloader\bootloader_evaluation_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\platform\bootloader\bootloader_internal_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\platform\bootloader\bootloader_production_templates.xml"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\platform\bootloader\documentation\gecko_bootloader_documentation.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.stack.bootloader"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.4.0._1461345830" label="OpenThread SDK" description="&lt;pre>OpenThread stack support for EFR32 devices&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk_3/protocol/openthread/esf.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.4.0._1461345830"/>
+    <properties key="core.version" value="2.4.0.0_-1341612829"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value=".*efr32m[gr].*"/>
+    <properties key="sdk.subLabel" value="OpenThread\ 2.4.0.0\ (GitHub-7074a43e4)"/>
+    <properties key="protocol.protocolKey" value="openthread"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\openthread\openthread_experimental_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\openthread\openthread_evaluation_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\openthread\openthread_internal_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\openthread\openthread_production_templates.xml"/>
+    <properties key="sdk.useGCCUserObjs" value="openthread"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\openthread\documentation\slOpenThread_docContent.xml"/>
+    <properties key="core.boardCompatibility" value=".*"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\openthread\openthread_production_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\openthread\openthread_evaluation_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\openthread\openthread_experimental_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\openthread\openthread_investigation_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.stack.openthread"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.4.0._1461345830" label="USB SDK" description="&lt;pre>USB stack support for EFM32 and EFR32 devices&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk_3/protocol/usb/usb.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.4.0._1461345830"/>
+    <properties key="core.version" value="1.2.0.0_-1291798587"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="sdk.subLabel" value="USB\ 1.2.0.0"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.stack.usb"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.4.0._1461345830" label="EmberZNet SDK" description="&lt;pre>Silicon Labs EmberZNet SDK&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk_3/protocol/zigbee/esf.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.4.0._1461345830"/>
+    <properties key="core.version" value="7.4.0.0_-1125635059"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value=".*host.* .*efr32mg(12|13)p.* .*efr32mg2[1247].* .*mgm(12|13|21|22|24).* .*rm21.*"/>
+    <properties key="sdk.subLabel" value="EmberZNet\ 7.4.0.0"/>
+    <properties key="protocol.protocolKey" value="znet"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\zigbee\smart-energy_internal_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\zigbee\zigbee-dmp-gp-proxy_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\zigbee\zigbee_development_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\zigbee\zigbee_experimental_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\zigbee\sleepy-to-sleepy_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\zigbee\zigbee_evaluation_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\zigbee\zigbee_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\zigbee\zigbee_internal_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\zigbee\wwah_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\zigbee\smart-energy_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\zigbee\pro-compliance_internal_templates.xml"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\zigbee\documentation\slEmberZNet_docContent.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\zigbee\zigbee_production_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\zigbee\zigbee_experimental_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\zigbee\zigbee_evaluation_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\zigbee\zigbee_internal_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.stack.znet"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.4.0._1461345830" label="Z-Wave SDK" description="&lt;pre>Silicon Labs Z-Wave SDK for the EFR32 family&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk_3/protocol/z-wave/esf.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.4.0._1461345830"/>
+    <properties key="core.version" value="7.21.0.0_-461740341"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value=".*zgm13.* .*efr32zg.* .*zgm23.*"/>
+    <properties key="sdk.subLabel" value="Z-Wave\ SDK\ 7.21.0.0"/>
+    <properties key="sdk.adapterPacks" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\z-wave\ZAF\tool\cc_configurator"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\z-wave\z-wave_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\z-wave\z-wave_alpha_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\z-wave\z-wave_beta_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\z-wave\z-wave_test_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\z-wave\z-wave_internal_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\z-wave\z-wave_development_templates.xml"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\z-wave\studio-docs\docs.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\z-wave\Apps\bin\demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\z-wave\z-wave_production_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\z-wave\z-wave_alpha_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\z-wave\z-wave_beta_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\z-wave\z-wave_test_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\z-wave\z-wave_internal_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\protocol\z-wave\z-wave_development_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.stack.zwave"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.4.0._1461345830" label="Bluetooth SDK" description="&lt;pre>Bluetooth Software Development Kit&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk_3/app/bluetooth/esf.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.4.0._1461345830"/>
+    <properties key="core.version" value="7.0.0.0_199989286"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value=".*efr32[bm]g(1[bp23]|2[124]).* .*efr32(mg14).* .*bgm(1|13|21|22|24).* .*mgm(1|12|13|21|22|24).*"/>
+    <properties key="sdk.subLabel" value="Bluetooth\ 7.0.0"/>
+    <properties key="sdk.adapterPacks" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\bluetooth\..\..\protocol\bluetooth\bin\gatt"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\bluetooth\bluetooth_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\bluetooth\bluetooth_experimental_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\bluetooth\bluetooth_evaluation_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\bluetooth\bluetooth_deprecated_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\bluetooth\bluetooth_internal_templates.xml"/>
+    <properties key="bleSDK.bgbuildToolchain" value="true"/>
+    <properties key="btGattConfiguratorGroup.btConfGattItemDatabases" value="sig silabs custom"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\bluetooth\documentation\slBluetooth_docContent.xml"/>
+    <properties key="core.boardCompatibility" value=".*"/>
+    <properties key="bleSDK.bgbuildLocation" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\bluetooth\..\..\protocol\bluetooth\bin"/>
+    <properties key="btGattConfiguratorGroup.btconfGattItemSourcePath" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\bluetooth\gatt_xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\bluetooth\bluetooth_production_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\bluetooth\bluetooth_experimental_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\bluetooth\bluetooth_evaluation_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\bluetooth\bluetooth_deprecated_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\bluetooth\bluetooth_internal_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.stack.ble"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.4.0._1461345830" label="Bluetooth Mesh SDK" description="&lt;pre>Bluetooth Mesh Software Development Kit&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk_3/app/btmesh/btmesh.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.4.0._1461345830"/>
+    <properties key="core.version" value="6.0.0.0_-116994348"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value=".*efr32bg2(1|2.*f512|4).* .*efr32mg2[1247].* .*efr32[mb]g1[23]p.* .*mgm(1[23]|2[124]).* .*bgm(13|21|22.*hna|24).*"/>
+    <properties key="sdk.subLabel" value="Bluetooth\ Mesh\ 6.0.0"/>
+    <properties key="sdk.adapterPacks" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\btmesh\..\..\protocol\bluetooth\bin\gatt C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\btmesh\script\generator"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\btmesh\btmesh_experimental_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\btmesh\btmesh_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\btmesh\btmesh_alpha_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\btmesh\btmesh_beta_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\btmesh\btmesh_test_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\btmesh\btmesh_internal_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\btmesh\btmesh_srtest_internal_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\btmesh\btmesh_long_packets_test_internal_templates.xml"/>
+    <properties key="bleSDK.bgbuildToolchain" value="true"/>
+    <properties key="btGattConfiguratorGroup.btConfGattItemDatabases" value="mesh"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\btmesh\documentation\slBtMesh_docContent.xml"/>
+    <properties key="core.boardCompatibility" value=".*"/>
+    <properties key="bleSDK.bgbuildLocation" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\btmesh\..\..\protocol\bluetooth\bin"/>
+    <properties key="btGattConfiguratorGroup.btconfGattItemSourcePath" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\btmesh\gatt_xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\btmesh\btmesh_production_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\btmesh\btmesh_alpha_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\btmesh\btmesh_beta_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\btmesh\btmesh_test_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\btmesh\btmesh_internal_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.stack.btMesh"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.4.0._1461345830" label="Flex SDK" description="&lt;pre>Flex Software Development Kit&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk_3/app/flex/esf.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.4.0._1461345830"/>
+    <properties key="core.version" value="3.7.0.0_1444211677"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value=".*efr32mg.* .*efr32fg.* .*efr32bg.*"/>
+    <properties key="sdk.subLabel" value="Flex\ 3.7.0.0"/>
+    <properties key="sdk.adapterPacks" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\flex\..\..\platform\radio\efr32_multiphy_configurator"/>
+    <properties key="core.boardCompatibility" value=".*"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\flex\flex_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\flex\flex_demos_only_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\flex\flex_internal_templates.xml"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\flex\documentation\slFlex_docContent.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\flex\flex_production_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\flex\flex_experimental_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\flex\flex_evaluation_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\flex\flex_deprecated_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\flex\flex_internal_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\flex\flex_demos_only_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.stack.flex"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.4.0._1461345830" label="Wi-SUN" description="&lt;pre>Silicon Labs Wi-SUN SDK&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk_3/app/wisun/esf.properties"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.4.0._1461345830"/>
+    <properties key="core.version" value="1.8.0.0_-1887468230"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value=".*efr32fg12.* .*efr32mg12.*"/>
+    <properties key="sdk.subLabel" value="Wi-SUN\ 1.8.0.0"/>
+    <properties key="sdk.adapterPacks" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\wisun\..\..\platform\radio\efr32_multiphy_configurator C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\wisun\component\wisun_config\scripts"/>
+    <properties key="core.boardCompatibility" value=".*"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\wisun\wisun_production_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\wisun\wisun_br_demos_templates.xml"/>
+    <properties key="sdk.docsFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\wisun\documentation\slWi-SUN_docContent.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\wisun\wisun_production_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\wisun\wisun_beta_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\wisun\wisun_alpha_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\wisun\wisun_internal_demos.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\app\wisun\wisun_br_demos_demos.xml"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.stack.wisun"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.super:4.4.0._1461345830" label="WiSeConnect 3" description="&lt;pre>&lt;b>Trust Status: &lt;/b>Trusted&#xD;&#xA;&lt;b>Signed Status: &lt;/b>Unsigned&#xD;&#xA;&lt;/pre>&#xA;&#xA;&lt;pre>WiSeConnect 3 SDK&lt;/pre>">
+    <properties key="core.installationPath" value="file:///C:/Users/Bohdan.Peniak/SimplicityStudio/SDKs/gecko_sdk_3/extension/wiseconnect/"/>
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.super:4.4.0._1461345830"/>
+    <properties key="core.version" value="3.1.1._1032330569"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value=".*si917.* .*siwg917m111mgtba.* .*siwg917m141xgtba.* .*siwg917m100xntba.* .*siwg917y111mgab.* .*siwg917y111mgnb.*"/>
+    <properties key="sdk.subLabel" value="Wi-Fi\ SDK\ 3.1.1"/>
+    <properties key="core.boardCompatibility" value=".*"/>
+    <properties key="sdk.templatesFile" value="C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\extension\wiseconnect\wifi_templates.xml C:\Users\Bohdan.Peniak\SimplicityStudio\SDKs\gecko_sdk_3\extension\wiseconnect\wifi_internal_templates.xml"/>
+    <properties key="signature_trust.requiresTrust" value="true"/>
+    <properties key="signature_trust.trusted" value="true"/>
+    <properties key="signature_trust.isSigned" value="false"/>
+    <properties key="signature_trust.trustDescription" value="&lt;b>Trust Status: &lt;/b>Trusted&#xD;&#xA;&lt;b>Signed Status: &lt;/b>Unsigned&#xD;&#xA;"/>
+    <properties key="core.scannedErrorMessage" value=""/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="CACHED_ID_STRING" value="uc.extension.wiseconnect3_sdk"/>
+  </descriptors>
+</model:MDescriptors>

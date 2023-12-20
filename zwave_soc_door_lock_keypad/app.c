@@ -31,14 +31,12 @@
 #include "zpal_misc.h"
 #include "zw_build_no.h"
 #include "zaf_protocol_config.h"
+
 #ifdef DEBUGPRINT
 #include "ZAF_PrintAppInfo.h"
 #endif
 
-#include "sl_iostream.h"
-sl_iostream_t * exp_iostream = NULL;
-uint8_t rbuffer[128];
-size_t bread;
+#include "uart_handler.h"
 
 #ifdef DEBUGPRINT
 static uint8_t m_aDebugPrintBuffer[96];
@@ -51,7 +49,6 @@ static SSwTimer BatteryCheckTimer;
 
 void ApplicationTask(SApplicationHandles* pAppHandles);
 void ZCB_BatteryCheckTimerCallback(SSwTimer *pTimer);
-
 /**
  * @brief See description for function prototype in ZW_basis_api.h.
  */
@@ -70,8 +67,6 @@ ZW_APPLICATION_STATUS ApplicationInit(EResetReason_t eResetReason)
   DebugPrintf("ApplicationInit eResetReason = %d\n", eResetReason);
 #endif
 
-  exp_iostream = sl_iostream_get_handle("exp");
-
   RadioConfig = zaf_get_radio_config();
 
   // Read Rf region from MFG_ZWAVE_COUNTRY_FREQ
@@ -84,9 +79,6 @@ ZW_APPLICATION_STATUS ApplicationInit(EResetReason_t eResetReason)
   }
 
   DPRINTF("Rf region: %d\n", RadioConfig->eRegion);
-
-  char test_msg[15] = "Hi USART 1 \r\n";
-  sl_iostream_write(exp_iostream, test_msg, strlen(test_msg));
 
   /*************************************************************************************
    * CREATE USER TASKS  -  ZW_ApplicationRegisterTask() and ZW_UserTask_CreateTask()
@@ -110,6 +102,8 @@ ZW_APPLICATION_STATUS ApplicationInit(EResetReason_t eResetReason)
                                                     );
   ASSERT(bWasTaskCreated);
 
+  uart_handler_init();
+
   return(APPLICATION_RUNNING);
 }
 
@@ -131,6 +125,8 @@ ApplicationTask(SApplicationHandles* pAppHandles)
   /* Timer for periodic battery level checking */
   AppTimerRegister(&BatteryCheckTimer, true, ZCB_BatteryCheckTimerCallback);
   TimerStart(&BatteryCheckTimer, PERIODIC_BATTERY_CHECKING_INTERVAL_MINUTES * 60 * 1000);
+
+  UART_timer_init();
 
   /* Enter SmartStart*/
   /* Protocol will commence SmartStart only if the node is NOT already included in the network */
