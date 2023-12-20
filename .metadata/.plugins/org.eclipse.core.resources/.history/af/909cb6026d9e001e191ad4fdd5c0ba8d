@@ -1,0 +1,58 @@
+/*
+ * uart_handler.c
+ *
+ *  Created on: 19 груд. 2023 р.
+ *      Author: Bohdan.Peniak
+ */
+
+
+#include "uart_handler.h"
+#include <stdbool.h>
+#include <stdint.h>
+#include <string.h>
+#include "Assert.h"
+#include "MfgTokens.h"
+#include "DebugPrint.h"
+#include "DebugPrintConfig.h"
+#include "AppTimer.h"
+#include "SwTimer.h"
+#include "events.h"
+#include "app_hw.h"
+
+#include "sl_iostream.h"
+#include "FreeRTOS.h"
+#include "task.h"
+
+sl_iostream_t * exp_iostream = NULL;
+uint8_t rbuffer[128];
+size_t bread;
+
+
+void UARTHandlerTask(void)
+{
+
+  for(;;)
+    {
+      vTaskDelay(100);
+    }
+}
+
+void uart_handler_init(void)
+{
+  exp_iostream = sl_iostream_get_handle("exp");
+
+  char test_msg[15] = "Hi USART 1 \r\n";
+  sl_iostream_write(exp_iostream, test_msg, strlen(test_msg));
+
+  BaseType_t xReturned;
+  xReturned = xTaskCreate((TaskFunction_t)UARTHandlerTask, "uart_hndlr_task", 1024, NULL, 12, NULL);
+  if( xReturned == pdPASS )
+  {
+      DebugPrintf("task created \n");
+  }
+  else
+  {
+      DebugPrintf("task not created \n");
+  }
+
+}

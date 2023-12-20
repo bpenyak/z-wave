@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Delete resource &apos;zwave_soc_door_lock_keypad/zwave_soc_door_lock_keypad_project.pdf&apos;" deleteContents="false" description="Delete resource &apos;zwave_soc_door_lock_keypad/zwave_soc_door_lock_keypad_project.pdf&apos;" element1="/zwave_soc_door_lock_keypad/zwave_soc_door_lock_keypad_project.pdf" flags="7" id="org.eclipse.ltk.core.refactoring.delete.resources" resources="1" stamp="1702542390901"/>
+</session>

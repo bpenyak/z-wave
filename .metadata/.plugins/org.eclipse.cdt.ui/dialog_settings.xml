@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section name="Workbench">
+	<item key="LastUsedHeaderTemplate" value="Default C header template"/>
+	<item key="LastUsedSourceTemplate" value="Default C source template"/>
+	<item key="org.eclipse.cdt.utils.ui.controls.FileListControl" value="&quot;${workspace_loc:/${ProjName}/components/uart_mngr/inc}&quot;"/>
+	<section name="completion_proposal_size">
+	</section>
+	<section name="org.eclipse.cdt.ui.text.hover.CMacroExpansionExploration">
+	</section>
+	<section name="PDOMSearchPage">
+		<item key="caseSensitive" value="false"/>
+		<item key="searchFlags" value="227191"/>
+		<list key="previousPatterns">
+			<item value="EventHandlerApp"/>
+			<item value="event_manager"/>
+			<item value="zaf_event_distributor_app_event_manager"/>
+			<item value="*Task*"/>
+			<item value="Task"/>
+			<item value="CREATE_USER_TASK"/>
+			<item value="ZW_ApplicationRegisterTask"/>
+			<item value="ZW_UserTask_CreateTask"/>
+			<item value="ApplicationTask"/>
+			<item value="sl_iostream_write"/>
+			<item value="sl_iostream_uart_set_read_block"/>
+			<item value="emberSerialWriteByte"/>
+			<item value="exp_iostream_read"/>
+			<item value="exp_iostream_write"/>
+			<item value="sl_system_init"/>
+			<item value="sl_service_init"/>
+			<item value="sl_iostream_init_instances"/>
+			<item value="sl_iostream_usart_init_instances"/>
+			<item value="sl_iostream_usart_init_exp"/>
+			<item value="sl_iostream_vprintf"/>
+			<item value="sl_iostream_printf"/>
+			<item value="sl_iostream_putchar"/>
+			<item value="app_init"/>
+			<item value="app_process_action"/>
+			<item value="button_handler"/>
+			<item value="EVENT_SYSTEM_LEARNMODE_TOGGLE"/>
+		</list>
+	</section>
+	<section name="OptionalMessageDialog.hide.">
+		<item key="askReindex.detail" value="0"/>
+	</section>
+	<section name="CResourceRenameRefactoringInputPage">
+	</section>
+</section>

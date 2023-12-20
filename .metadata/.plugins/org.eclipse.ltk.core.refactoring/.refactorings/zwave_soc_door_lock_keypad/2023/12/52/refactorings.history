@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">&#x0A;<refactoring comment="Move &apos;uart_handler.c&apos; to &apos;src&apos;" description="Move &apos;uart_handler.c&apos; to &apos;src&apos;" destination="components/uart_mngr/src" element1="components/uart_handler.c" flags="7" id="org.eclipse.ltk.core.refactoring.move.resources" resources="1" stamp="1702989151415" updateReferences="true"/>&#x0A;<refactoring comment="Move &apos;uart_handler.h&apos; to &apos;inc&apos;" description="Move &apos;uart_handler.h&apos; to &apos;inc&apos;" destination="components/uart_mngr/inc" element1="components/uart_handler.h" flags="7" id="org.eclipse.ltk.core.refactoring.move.resources" resources="1" stamp="1702989162725" updateReferences="true"/>
+</session>

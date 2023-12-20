@@ -18,6 +18,7 @@ C_DEPS :=
 SUBDIRS := \
 . \
 autogen \
+components/uart_mngr/src \
 gecko_sdk_4.3.2/app/common/util/app_log \
 gecko_sdk_4.3.2/hardware/board/src \
 gecko_sdk_4.3.2/hardware/driver/configuration_over_swo/src \

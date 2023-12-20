@@ -1,0 +1,107 @@
+/*
+ * uart_handler.c
+ *
+ *  Created on: 19 груд. 2023 р.
+ *      Author: Bohdan.Peniak
+ */
+
+
+#include "uart_handler.h"
+#include <stdbool.h>
+#include <stdint.h>
+#include <string.h>
+#include "Assert.h"
+#include "MfgTokens.h"
+#include "DebugPrint.h"
+#include "DebugPrintConfig.h"
+#include "AppTimer.h"
+#include "SwTimer.h"
+#include "events.h"
+#include "app_hw.h"
+
+#include "sl_iostream.h"
+#include "sl_iostream_usart_exp_config.h"
+#include "FreeRTOS.h"
+#include "task.h"
+#include "timers.h"
+#include "SwTimer.h"
+
+sl_iostream_t * exp_iostream = NULL;
+uint8_t rbuffer[SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE];
+static bool timer_flag = false;
+
+static SSwTimer UARTCommTimer;
+
+void UARTTimerCallback(SSwTimer *pTimer)
+{
+  UNUSED(pTimer);
+  set_timer_flag(true);
+
+  //DebugPrintf("\r\nTemperatureTimerCallback!");
+}
+
+void set_timer_flag(bool state)
+{
+  timer_flag = state;
+}
+
+bool get_timer_flag(void)
+{
+  return timer_flag;
+}
+
+
+void UART_timer_init(void)
+{
+  AppTimerRegister(&UARTCommTimer, false, UARTTimerCallback);
+}
+
+void CC_WakeUp_stayAwake10s(void)
+{
+  ZAF_PM_Stay_Awake(&wakeUpCCPowerLock, 10000);
+}
+
+
+void UARTHandlerTask(void)
+{
+  size_t bread;
+  char test_msg[15] = "Hi USART 1 \r\n";
+  sl_iostream_write(exp_iostream, test_msg, strlen(test_msg));
+
+  for(;;)
+    {
+      sl_iostream_read(exp_iostream, rbuffer, 1, &bread);
+
+      if(bread > 0)
+      {
+        TimerStart(&UARTCommTimer, 1000);
+        TimerRestart(&UARTCommTimer);
+        sl_iostream_write(exp_iostream, rbuffer, bread);
+      }
+
+      if(get_timer_flag() == true)
+      {
+        DebugPrintf("timer is trig \r\n");
+        set_timer_flag(false);
+      }
+      vTaskDelay(100);
+    }
+}
+
+
+void uart_handler_init(void)
+{
+  exp_iostream = sl_iostream_get_handle("exp");
+  BaseType_t xReturned;
+
+  xReturned = xTaskCreate((TaskFunction_t)UARTHandlerTask, "uart_hndlr_task", 1024, NULL, 12, NULL);
+  if( xReturned == pdPASS )
+  {
+      DebugPrintf("UART handler task created \n");
+  }
+  else
+  {
+      DebugPrintf("task not created \n");
+  }
+
+}

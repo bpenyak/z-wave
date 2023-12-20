@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="ASCII"?>
+<MSolutions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.silabs.com/ss/Solution.ecore">
+  <solution name="ZWave_SoC_DoorLockKeypad_Solution" label="ZWave_SoC_DoorLockKeypad_Solution">
+    <property key="solution.activeDebugGroup" value="Default"/>
+    <project name="zwave_soc_door_lock_keypad"/>
+    <project name="bootloader-storage-internal-single-zwave"/>
+    <configuration name="Default"/>
+  </solution>
+</MSolutions>
