@@ -230,6 +230,7 @@ CC_Battery_BatteryGet_handler(uint8_t endpoint)
     }
   }
   return roundedLevel;
+  return (uint8_t)CMD_CLASS_BATTERY_LEVEL_FULL;
 }
 
 uint8_t cc_door_lock_mode_hw_change(door_lock_mode_t mode)
