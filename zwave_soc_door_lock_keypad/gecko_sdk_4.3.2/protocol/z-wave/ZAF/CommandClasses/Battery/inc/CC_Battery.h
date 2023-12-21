@@ -53,6 +53,13 @@ bool CC_Battery_LevelReport_tx(
   uint8_t sourceEndpoint,
   VOID_CALLBACKFUNC(pCbFunc)(TRANSMISSION_RESULT * pTransmissionResult));
 
+bool
+CC_Battery_LevelReport_uart(
+  const AGI_PROFILE* pProfile,
+  uint8_t sourceEndpoint,
+  VOID_CALLBACKFUNC(pCbFunc)(TRANSMISSION_RESULT * pTransmissionResult),
+  uint8_t batt_l);
+
 /**
  * Get current battery level from application.
  *

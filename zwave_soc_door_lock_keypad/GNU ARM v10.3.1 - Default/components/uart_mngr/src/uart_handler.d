@@ -121,7 +121,27 @@ components/uart_mngr/src/uart_handler.o: \
  D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\platform\CMSIS\RTOS2\Include/cmsis_os2.h \
  D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\platform\common\inc/sl_cmsis_os2_common.h \
  D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\config/sl_iostream_usart_exp_config.h \
- D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\util\third_party\freertos\kernel\include/timers.h
+ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\util\third_party\freertos\kernel\include/timers.h \
+ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\CommandClasses\Battery\inc/CC_Battery.h \
+ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\CommandClasses\Common/CC_Common.h \
+ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\ApplicationUtilities/ZAF_types.h \
+ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\config/zw_config_rf.h \
+ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZWave\API/ZW_system_startup_api.h \
+ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZWave\API/ZW_application_transport_interface.h \
+ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\CommandClasses\DoorLock\inc/CC_DoorLock.h \
+ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\ApplicationUtilities/ZW_TransportEndpoint.h \
+ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\ApplicationUtilities/ZAF_CC_Invoker.h \
+ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\ApplicationUtilities/ZAF_types.h \
+ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\configuration\inc/zaf_config_security.h \
+ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\config/zaf_config.h \
+ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\ApplicationUtilities/ZAF_network_learn.h \
+ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\ApplicationUtilities/ZAF_ApplicationEvents.h \
+ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\ApplicationUtilities\EventHandling/zaf_event_distributor_soc.h \
+ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\ApplicationUtilities\EventHandling/zaf_event_distributor.h \
+ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\Components\EventDistributor/EventDistributor.h \
+ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\PAL\inc/zpal_misc.h \
+ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\config/zw_build_no.h \
+ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\ProtocolConfig\inc/zaf_protocol_config.h
 D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\platform\common\toolchain\inc/sl_gcc_preinclude.h:
 D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\components\uart_mngr\inc/uart_handler.h:
 D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\Components\Assert/Assert.h:
@@ -244,3 +264,23 @@ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\pl
 D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\platform\common\inc/sl_cmsis_os2_common.h:
 D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\config/sl_iostream_usart_exp_config.h:
 D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\util\third_party\freertos\kernel\include/timers.h:
+D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\CommandClasses\Battery\inc/CC_Battery.h:
+D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\CommandClasses\Common/CC_Common.h:
+D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\ApplicationUtilities/ZAF_types.h:
+D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\config/zw_config_rf.h:
+D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZWave\API/ZW_system_startup_api.h:
+D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZWave\API/ZW_application_transport_interface.h:
+D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\CommandClasses\DoorLock\inc/CC_DoorLock.h:
+D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\ApplicationUtilities/ZW_TransportEndpoint.h:
+D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\ApplicationUtilities/ZAF_CC_Invoker.h:
+D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\ApplicationUtilities/ZAF_types.h:
+D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\configuration\inc/zaf_config_security.h:
+D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\config/zaf_config.h:
+D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\ApplicationUtilities/ZAF_network_learn.h:
+D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\ApplicationUtilities/ZAF_ApplicationEvents.h:
+D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\ApplicationUtilities\EventHandling/zaf_event_distributor_soc.h:
+D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\ApplicationUtilities\EventHandling/zaf_event_distributor.h:
+D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\Components\EventDistributor/EventDistributor.h:
+D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\PAL\inc/zpal_misc.h:
+D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\config/zw_build_no.h:
+D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\ProtocolConfig\inc/zaf_protocol_config.h:

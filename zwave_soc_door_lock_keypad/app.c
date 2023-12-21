@@ -43,7 +43,7 @@ static uint8_t m_aDebugPrintBuffer[96];
 #endif
 
 /* Interval for checking and reporting battery status (in minutes) */
-#define PERIODIC_BATTERY_CHECKING_INTERVAL_MINUTES 5
+#define PERIODIC_BATTERY_CHECKING_INTERVAL_MINUTES 1
 
 static SSwTimer BatteryCheckTimer;
 
@@ -164,9 +164,9 @@ zaf_event_distributor_app_event_manager(const uint8_t event)
       break;
     case EVENT_APP_PERIODIC_BATTERY_CHECK_TRIGGER:
       /* Check the battery level and send a report to lifeline if required */
-      if (cc_battery_check_level_changed()) {
+      //if (cc_battery_check_level_changed()) {
         send_battery_level_report();
-      }
+      //}
       break;
     case EVENT_APP_DOORHANDLE_ACTIVATED:
     {
