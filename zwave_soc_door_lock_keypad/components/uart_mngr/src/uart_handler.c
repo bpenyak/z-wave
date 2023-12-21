@@ -1,11 +1,6 @@
 /*
  * uart_handler.c
- *
- *  Created on: 19 груд. 2023 р.
- *      Author: Bohdan.Peniak
  */
-
-
 #include "uart_handler.h"
 #include <stdbool.h>
 #include <stdint.h>
@@ -19,7 +14,11 @@
 #include "events.h"
 #include "app_hw.h"
 
+#include "ZAF_Common_helper.h"
+#include "ZAF_Common_interface.h"
+
 #include "sl_iostream.h"
+#include "sl_iostream_handles.h"
 #include "sl_iostream_usart_exp_config.h"
 #include "FreeRTOS.h"
 #include "task.h"
@@ -57,15 +56,17 @@ void UART_timer_init(void)
   AppTimerRegister(&UARTCommTimer, false, UARTTimerCallback);
 }
 
+
 void CC_WakeUp_stayAwake3s(void)
 {
-  zpal_pm_stay_awake(ZAF_getPowerLock(), 10000);
+  zpal_pm_stay_awake(ZAF_getPowerLock(), 3000);
 }
 
 
 void UARTHandlerTask(void)
 {
   size_t bread;
+  size_t cnt = 0;
   static size_t data_tail = 0;
   char test_msg[15] = "Hi USART 1 \r\n";
 
@@ -87,7 +88,7 @@ void UARTHandlerTask(void)
         data_tail += bread;
       }
       
-      if (strstr(rx_data, "\r"))
+      if (strstr((const char*)rx_data, "\r"))
       {
         DebugPrintf("%s", rx_data);
         //sl_iostream_write(exp_iostream, rx_data, strlen(rx_data));

@@ -1,4 +1,0 @@
-protectFromDetectionUpdates=false
-label=CP2102N USB to UART Bridge Controller (ID:0) (e6be0a291fc4ec11856c82480af30733)
-boardOverrides {
-}

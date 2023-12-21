@@ -1,8 +1,5 @@
 /*
  * uart_handler.h
- *
- *  Created on: 19 груд. 2023 р.
- *      Author: Bohdan.Peniak
  */
 
 #ifndef COMPONENTS_UART_MNGR_INC_UART_HANDLER_H_
@@ -16,6 +13,7 @@
 
 void uart_handler_init(void);
 void UART_timer_init(void);
+void set_timer_flag(bool state);
 
 
 #endif /* COMPONENTS_UART_MNGR_INC_UART_HANDLER_H_ */

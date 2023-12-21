@@ -1,4 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project name="uc.module.setup.ProjectPostBuild.com.silabs.ss.framework.project.toolchain.core.default#com.silabs.ss.tool.ide.arm.toolchain.gnu.cdt:10.3.1.20210824.gcc" propertyScope="project">
-  <postbuildStep>$(commander) postbuild &quot;$(project)/zwave_soc_door_lock_keypad.slpb&quot; --parameter build_dir:&quot;$(builddir)&quot; &amp;&amp; $(commander) postbuild &quot;$(project)//ZWave_SoC_DoorLockKeypad_Solution.slpb&quot;</postbuildStep>
-</project>

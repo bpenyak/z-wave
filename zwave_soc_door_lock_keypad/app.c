@@ -94,6 +94,8 @@ ZW_APPLICATION_STATUS ApplicationInit(EResetReason_t eResetReason)
    * ZW_UserTask_CreateTask() can be used to create additional tasks.
    * @see zwave_soc_sensor_pir example for more info.
    *************************************************************************************/
+  uart_handler_init();
+
   bool bWasTaskCreated = ZW_ApplicationRegisterTask(
                                                     ApplicationTask,
                                                     EAPPLICATIONEVENT_ZWRX,
@@ -101,9 +103,6 @@ ZW_APPLICATION_STATUS ApplicationInit(EResetReason_t eResetReason)
                                                     zaf_get_protocol_config()
                                                     );
   ASSERT(bWasTaskCreated);
-
-  uart_handler_init();
-
   return(APPLICATION_RUNNING);
 }
 
