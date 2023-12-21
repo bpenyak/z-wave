@@ -49,6 +49,8 @@ static uint8_t rx_data[SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE] = {0};
 static bool timer_flag = false;
 
 static uint32_t uart_zwave_batt_voltage_mv_send(uint8_t bat_level_proc);
+static uint16_t get_start_index_substr_in_str(uint8_t *str, uint8_t *substr);
+static bool isNumeric(const char* s);
 
 static SSwTimer UARTCommTimer;
 
@@ -113,9 +115,32 @@ void UARTHandlerTask(void)
         DebugPrintf("%s", rx_data);
         //sl_iostream_write(exp_iostream, rx_data, strlen(rx_data));
 
-        if (strstr((const char*)rx_data, "bat"))
+        if (strstr((const char*)rx_data, "bat:"))
         {
-          uart_zwave_batt_voltage_mv_send(54);
+          uint8_t data_idx = 0;
+          uint8_t data_str[4] = {0};
+          uint8_t i = 0;
+          uint8_t bat_lvl = 0;
+
+          data_idx = get_start_index_substr_in_str(rx_data, "bat:");
+          data_idx += strlen("bat:");
+
+          for (; rx_data[data_idx] != '\r'; data_idx++)
+          {
+            data_str[i++] = rx_data[data_idx];
+          }
+          
+          if (isNumeric(data_str))
+          {
+            bat_lvl = atoi(data_str);
+
+            if (bat_lvl > 100)
+            {
+              bat_lvl = 100;
+            }
+            DebugPrintf("Bat_lvl: %d", bat_lvl);
+            uart_zwave_batt_voltage_mv_send(bat_lvl);
+          }
         }
         
         data_tail = 0;
@@ -188,7 +213,34 @@ uint32_t uart_get_batt_voltage_mv(void)
   return bat_voltage;
 }
 
-uint32_t uart_zwave_batt_voltage_mv_send(uint8_t bat_level_proc)
+static uint32_t uart_zwave_batt_voltage_mv_send(uint8_t bat_level_proc)
 {
   (void) CC_Battery_LevelReport_uart(NULL, ENDPOINT_ROOT, NULL, bat_level_proc);
+}
+
+static uint16_t get_start_index_substr_in_str(uint8_t *str, uint8_t *substr)
+{
+  uint32_t start_str_addr = 0;
+  uint32_t start_sub_str_addr = 0;
+  uint16_t index = 0;
+
+  start_str_addr = (uint32_t)str;
+  start_sub_str_addr = (uint32_t)strstr(str, substr);
+
+  if (start_sub_str_addr >= start_str_addr)
+  {
+    index = start_sub_str_addr - start_str_addr;
+  }
+
+  return index;
+}
+
+static bool isNumeric(const char* s)
+{
+    while(*s){
+        if(*s < '0' || *s > '9')
+            return false;
+        ++s;
+    }
+    return true;
 }
