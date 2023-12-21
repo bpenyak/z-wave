@@ -24,11 +24,31 @@
 #include "task.h"
 #include "timers.h"
 #include "SwTimer.h"
+#include "CC_Battery.h"
+
+
+#include "zw_config_rf.h"
+#include "Assert.h"
+#include "ZW_system_startup_api.h"
+#include "CC_DoorLock.h"
+#include "zaf_config_security.h"
+#include "ZAF_Common_helper.h"
+#include "ZAF_Common_interface.h"
+#include "ZAF_network_learn.h"
+#include "events.h"
+#include "ZAF_ApplicationEvents.h"
+#include "zaf_event_distributor_soc.h"
+#include "zpal_misc.h"
+#include "zw_build_no.h"
+#include "zaf_protocol_config.h"
+
 
 sl_iostream_t * exp_iostream = NULL;
 uint8_t rbuffer[SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE] = {0};
 static uint8_t rx_data[SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE] = {0};
 static bool timer_flag = false;
+
+static uint32_t uart_zwave_batt_voltage_mv_send(uint8_t bat_level_proc);
 
 static SSwTimer UARTCommTimer;
 
@@ -92,6 +112,12 @@ void UARTHandlerTask(void)
       {
         DebugPrintf("%s", rx_data);
         //sl_iostream_write(exp_iostream, rx_data, strlen(rx_data));
+
+        if (strstr((const char*)rx_data, "bat"))
+        {
+          uart_zwave_batt_voltage_mv_send(54);
+        }
+        
         data_tail = 0;
         memset(rx_data, 0, sizeof(rx_data));
       }
@@ -134,11 +160,35 @@ void uart_handler_init(void)
   xReturned = xTaskCreate((TaskFunction_t)UARTHandlerTask, "uart_hndlr_task", 1024, NULL, 12, NULL);
   if( xReturned == pdPASS )
   {
-      DebugPrintf("UART handler task created \n");
+    DebugPrintf("UART handler task created \n");
   }
   else
   {
-      DebugPrintf("task not created \n");
+    DebugPrintf("task not created \n");
   }
 
+}
+
+
+uint32_t uart_get_batt_voltage_mv(void)
+{
+  static uint32_t bat_voltage = 2300;
+
+  if (bat_voltage <= 3000)
+  {
+    bat_voltage += 100;
+  }
+  else
+  {
+    bat_voltage = 2300;
+  }
+  
+  DebugPrintf("UART bat voltege mv: %d \n", bat_voltage);
+
+  return bat_voltage;
+}
+
+uint32_t uart_zwave_batt_voltage_mv_send(uint8_t bat_level_proc)
+{
+  (void) CC_Battery_LevelReport_uart(NULL, ENDPOINT_ROOT, NULL, bat_level_proc);
 }

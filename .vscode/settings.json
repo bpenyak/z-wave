@@ -1,0 +1,6 @@
+{
+  "files.associations": {
+    "cc_usercode.h": "c",
+    "cc_doorlock.h": "c"
+  }
+}

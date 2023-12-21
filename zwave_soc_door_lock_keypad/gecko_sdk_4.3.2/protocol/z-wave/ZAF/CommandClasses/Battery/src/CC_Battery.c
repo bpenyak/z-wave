@@ -131,6 +131,26 @@ CC_Battery_LevelReport_tx(
   }
 }
 
+bool
+CC_Battery_LevelReport_uart(
+  const AGI_PROFILE* pProfile,
+  uint8_t sourceEndpoint,
+  VOID_CALLBACKFUNC(pCbFunc)(TRANSMISSION_RESULT * pTransmissionResult),
+  uint8_t batt_l)
+{
+  CMD_CLASS_GRP cmdGrp = {COMMAND_CLASS_BATTERY, BATTERY_REPORT};
+  uint8_t battLevel = batt_l;
+
+  if(JOB_STATUS_SUCCESS == cc_engine_multicast_request(pProfile, sourceEndpoint, &cmdGrp, &battLevel, 1, false, pCbFunc)) {
+    BatteryData.lastReportedBatteryLevel = battLevel;
+    cc_battery_write(&BatteryData);    
+    return true;
+  } else {
+    return false;
+  }
+}
+
+
 ZW_WEAK uint8_t 
 CC_Battery_BatteryGet_handler(uint8_t endpoint)
 {

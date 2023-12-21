@@ -356,5 +356,6 @@ extern bool door_lock_hw_handle_is_pressed();
  * @}
  */ 
 
+uint32_t uart_get_batt_voltage_mv(void);
 
 #endif /* _CC_DOORLOCK_H_ */

@@ -201,10 +201,11 @@ CC_Battery_BatteryGet_handler(uint8_t endpoint)
    * Simple example how to use the ADC to measure the battery voltage
    * and convert to a percentage battery level on a linear scale.
    */
-  ADC_Enable();
-  VBattery = ADC_Measure_VSupply();
-  DPRINTF("\r\nBattery voltage: %dmV", VBattery);
-  ADC_Disable();
+  //ADC_Enable();
+  VBattery = uart_get_batt_voltage_mv();
+  //VBattery = ADC_Measure_VSupply();
+  //DPRINTF("\r\nBattery voltage: %dmV", VBattery);
+  //ADC_Disable();
 
   if (MY_BATTERY_SPEC_LEVEL_FULL <= VBattery)
   {
@@ -230,7 +231,6 @@ CC_Battery_BatteryGet_handler(uint8_t endpoint)
     }
   }
   return roundedLevel;
-  return (uint8_t)CMD_CLASS_BATTERY_LEVEL_FULL;
 }
 
 uint8_t cc_door_lock_mode_hw_change(door_lock_mode_t mode)
@@ -262,3 +262,7 @@ door_lock_operation_set_callback(SSwTimer *pTimer)
       NULL);
 }
 
+ZW_WEAK uint32_t uart_get_batt_voltage_mv(void)
+{
+  return MY_BATTERY_SPEC_LEVEL_FULL;
+}
