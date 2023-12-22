@@ -56,6 +56,7 @@ gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Association/src \
 gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Basic/src \
 gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Battery/src \
 gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Common \
+gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Configuration/src \
 gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/DeviceResetLocally \
 gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/DoorLock/src \
 gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/FirmwareUpdate/src \
