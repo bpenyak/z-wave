@@ -60,6 +60,7 @@ component:
 - instance: [exp, vcom]
   id: iostream_usart
 - {id: zw_debug_print}
+- {id: zw_cc_configuration}
 - {id: emlib_letimer}
 - {id: zw_cc_door_lock_nvm}
 - {id: zw_cc_battery}

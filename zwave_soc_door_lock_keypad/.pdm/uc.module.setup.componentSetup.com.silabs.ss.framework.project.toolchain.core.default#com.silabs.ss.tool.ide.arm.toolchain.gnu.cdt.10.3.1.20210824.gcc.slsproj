@@ -811,6 +811,17 @@
               <file name="CC_Common.c" linked="false" uri="studio:/sdk/protocol/z-wave/ZAF/CommandClasses/Common/CC_Common.c"/>
               <file name="CC_Common.h" linked="false" uri="studio:/sdk/protocol/z-wave/ZAF/CommandClasses/Common/CC_Common.h"/>
             </folder>
+            <folder name="Configuration">
+              <folder name="src">
+                <file name="CC_Configuration.c" linked="false" uri="studio:/sdk/protocol/z-wave/ZAF/CommandClasses/Configuration/src/CC_Configuration.c"/>
+                <file name="cc_configuration_io.c" linked="false" uri="studio:/sdk/protocol/z-wave/ZAF/CommandClasses/Configuration/src/cc_configuration_io.c"/>
+                <file name="cc_configuration_config_api.h" linked="false" uri="studio:/sdk/protocol/z-wave/ZAF/CommandClasses/Configuration/src/cc_configuration_config_api.h"/>
+                <file name="cc_configuration_io.h" linked="false" uri="studio:/sdk/protocol/z-wave/ZAF/CommandClasses/Configuration/src/cc_configuration_io.h"/>
+              </folder>
+              <folder name="inc">
+                <file name="CC_Configuration.h" linked="false" uri="studio:/sdk/protocol/z-wave/ZAF/CommandClasses/Configuration/inc/CC_Configuration.h"/>
+              </folder>
+            </folder>
             <folder name="DoorLock">
               <folder name="src">
                 <file name="cc_door_lock_config_api.c" linked="false" uri="studio:/sdk/protocol/z-wave/ZAF/CommandClasses/DoorLock/src/cc_door_lock_config_api.c"/>
@@ -1075,6 +1086,8 @@
   <includePath uri="studio:/project/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Basic/inc"/>
   <includePath uri="studio:/project/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Battery/inc"/>
   <includePath uri="studio:/project/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Common"/>
+  <includePath uri="studio:/project/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Configuration/inc"/>
+  <includePath uri="studio:/project/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Configuration/src"/>
   <includePath uri="studio:/project/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/DoorLock/inc"/>
   <includePath uri="studio:/project/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/DoorLock/src"/>
   <includePath uri="studio:/project/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/FirmwareUpdate/inc"/>
