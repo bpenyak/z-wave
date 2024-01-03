@@ -9,3 +9,7 @@
 *.bin
 *.s37
 *.gbl
+*.axf
+*.map
+*.out
+*.o
