@@ -41,6 +41,8 @@
 #include "zpal_misc.h"
 #include "zw_build_no.h"
 #include "zaf_protocol_config.h"
+#include "string.h"
+#include "stdio.h"
 
 
 sl_iostream_t * exp_iostream = NULL;
@@ -48,7 +50,7 @@ uint8_t rbuffer[SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE] = {0};
 static uint8_t rx_data[SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE] = {0};
 static bool timer_flag = false;
 
-static uint32_t uart_zwave_batt_voltage_mv_send(uint8_t bat_level_proc);
+static bool uart_zwave_batt_voltage_mv_send(uint8_t bat_level_proc);
 static uint16_t get_start_index_substr_in_str(uint8_t *str, uint8_t *substr);
 static bool isNumeric(const char* s);
 
@@ -208,14 +210,21 @@ uint32_t uart_get_batt_voltage_mv(void)
     bat_voltage = 2300;
   }
   
-  DebugPrintf("UART bat voltege mv: %d \n", bat_voltage);
+  DebugPrintf("UART bat voltage mv: %d \n", bat_voltage);
 
   return bat_voltage;
 }
 
-static uint32_t uart_zwave_batt_voltage_mv_send(uint8_t bat_level_proc)
+void uart_send_command_class_data(uint16_t parameter_number, uint8_t *msg)
 {
-  (void) CC_Battery_LevelReport_uart(NULL, ENDPOINT_ROOT, NULL, bat_level_proc);
+  char command_set_buf[32] = {0};
+  sprintf(command_set_buf, "p_n:%d, p_d:%s \r\n", parameter_number, msg);
+  sl_iostream_write(exp_iostream, command_set_buf, strlen(command_set_buf));
+}
+
+static bool uart_zwave_batt_voltage_mv_send(uint8_t bat_level_proc)
+{
+  return CC_Battery_LevelReport_uart(NULL, ENDPOINT_ROOT, NULL, bat_level_proc);
 }
 
 static uint16_t get_start_index_substr_in_str(uint8_t *str, uint8_t *substr)
