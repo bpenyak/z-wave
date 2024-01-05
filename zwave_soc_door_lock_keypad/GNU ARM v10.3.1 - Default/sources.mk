@@ -63,6 +63,7 @@ gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/FirmwareUpdate/src \
 gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Indicator/src \
 gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/ManufacturerSpecific \
 gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/MultiChan/src \
+gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Notification/src \
 gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/PowerLevel \
 gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Supervision/src \
 gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/UserCode/src \
