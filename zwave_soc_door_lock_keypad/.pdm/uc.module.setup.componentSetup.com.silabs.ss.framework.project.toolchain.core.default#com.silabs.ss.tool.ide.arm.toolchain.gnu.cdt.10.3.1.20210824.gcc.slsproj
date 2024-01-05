@@ -705,6 +705,8 @@
               <file name="ZAF_TSE.h" linked="false" uri="studio:/sdk/protocol/z-wave/ZAF/ApplicationUtilities/TrueStatusEngine/ZAF_TSE.h"/>
               <file name="ZAF_TSE.c" linked="false" uri="studio:/sdk/protocol/z-wave/ZAF/ApplicationUtilities/TrueStatusEngine/ZAF_TSE.c"/>
             </folder>
+            <file name="AppTimerDeepSleep.c" linked="false" uri="studio:/sdk/protocol/z-wave/ZAF/ApplicationUtilities/AppTimerDeepSleep.c"/>
+            <file name="AppTimer.h" linked="false" uri="studio:/sdk/protocol/z-wave/ZAF/ApplicationUtilities/AppTimer.h"/>
             <file name="ZW_TransportEndpoint.c" linked="false" uri="studio:/sdk/protocol/z-wave/ZAF/ApplicationUtilities/ZW_TransportEndpoint.c"/>
             <file name="ZAF_CmdPublisher.c" linked="false" uri="studio:/sdk/protocol/z-wave/ZAF/ApplicationUtilities/ZAF_CmdPublisher.c"/>
             <file name="ZAF_network_learn.c" linked="false" uri="studio:/sdk/protocol/z-wave/ZAF/ApplicationUtilities/ZAF_network_learn.c"/>
@@ -726,7 +728,6 @@
             <file name="ZAF_nvm.c" linked="false" uri="studio:/sdk/protocol/z-wave/ZAF/ApplicationUtilities/ZAF_nvm.c"/>
             <file name="ZAF_nvm_app.c" linked="false" uri="studio:/sdk/protocol/z-wave/ZAF/ApplicationUtilities/ZAF_nvm_app.c"/>
             <file name="ev_man.h" linked="false" uri="studio:/sdk/protocol/z-wave/ZAF/ApplicationUtilities/ev_man.h"/>
-            <file name="AppTimer.h" linked="false" uri="studio:/sdk/protocol/z-wave/ZAF/ApplicationUtilities/AppTimer.h"/>
             <file name="ZAF_CmdPublisher.h" linked="false" uri="studio:/sdk/protocol/z-wave/ZAF/ApplicationUtilities/ZAF_CmdPublisher.h"/>
             <file name="ZAF_types.h" linked="false" uri="studio:/sdk/protocol/z-wave/ZAF/ApplicationUtilities/ZAF_types.h"/>
             <file name="ZAF_file_ids.h" linked="false" uri="studio:/sdk/protocol/z-wave/ZAF/ApplicationUtilities/ZAF_file_ids.h"/>
@@ -854,6 +855,19 @@
               </folder>
               <folder name="inc">
                 <file name="multichannel.h" linked="false" uri="studio:/sdk/protocol/z-wave/ZAF/CommandClasses/MultiChan/inc/multichannel.h"/>
+              </folder>
+            </folder>
+            <folder name="Notification">
+              <folder name="src">
+                <file name="CC_Notification.c" linked="false" uri="studio:/sdk/protocol/z-wave/ZAF/CommandClasses/Notification/src/CC_Notification.c"/>
+                <file name="cc_notification_config_api.h" linked="false" uri="studio:/sdk/protocol/z-wave/ZAF/CommandClasses/Notification/src/cc_notification_config_api.h"/>
+                <file name="cc_notification_io.h" linked="false" uri="studio:/sdk/protocol/z-wave/ZAF/CommandClasses/Notification/src/cc_notification_io.h"/>
+                <file name="cc_notification_nvm.c" linked="false" uri="studio:/sdk/protocol/z-wave/ZAF/CommandClasses/Notification/src/cc_notification_nvm.c"/>
+              </folder>
+              <folder name="inc">
+                <file name="CC_Notification.h" linked="false" uri="studio:/sdk/protocol/z-wave/ZAF/CommandClasses/Notification/inc/CC_Notification.h"/>
+                <file name="cc_notification_types.h" linked="false" uri="studio:/sdk/protocol/z-wave/ZAF/CommandClasses/Notification/inc/cc_notification_types.h"/>
+                <file name="cc_notification_events.h" linked="false" uri="studio:/sdk/protocol/z-wave/ZAF/CommandClasses/Notification/inc/cc_notification_events.h"/>
               </folder>
             </folder>
             <folder name="PowerLevel">
@@ -1076,9 +1090,9 @@
   <includePath uri="studio:/project/gecko_sdk_4.3.2/protocol/z-wave/ZAF/ApplicationUtilities/nvm"/>
   <includePath uri="studio:/project/gecko_sdk_4.3.2/protocol/z-wave/ZAF/ProtocolConfig/inc"/>
   <includePath uri="studio:/project/gecko_sdk_4.3.2/protocol/z-wave/ZAF/TransportLayer/inc"/>
+  <includePath uri="studio:/project/gecko_sdk_4.3.2/protocol/z-wave/ZAF/ApplicationUtilities"/>
   <includePath uri="studio:/project/gecko_sdk_4.3.2/protocol/z-wave/AppsHw/inc"/>
   <includePath uri="studio:/project/gecko_sdk_4.3.2/protocol/z-wave/platform/SiliconLabs/AppsHw/inc"/>
-  <includePath uri="studio:/project/gecko_sdk_4.3.2/protocol/z-wave/ZAF/ApplicationUtilities"/>
   <includePath uri="studio:/project/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Indicator/inc"/>
   <includePath uri="studio:/project/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/DeviceResetLocally"/>
   <includePath uri="studio:/project/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Association/inc"/>
@@ -1093,6 +1107,8 @@
   <includePath uri="studio:/project/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/FirmwareUpdate/inc"/>
   <includePath uri="studio:/project/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Indicator/src"/>
   <includePath uri="studio:/project/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/MultiChan/inc"/>
+  <includePath uri="studio:/project/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Notification/inc"/>
+  <includePath uri="studio:/project/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Notification/src"/>
   <includePath uri="studio:/project/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Supervision/inc"/>
   <includePath uri="studio:/project/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Supervision/src"/>
   <includePath uri="studio:/project/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/UserCode/inc"/>

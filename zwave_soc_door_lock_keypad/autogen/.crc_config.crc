@@ -7,6 +7,7 @@ cc_association_config.h=1028193027
 cc_battery_config.h=1951227987
 cc_config/DoorLockKeyPad.cc_config=590853991
 cc_firmware_update_config.h=804922205
+cc_notification_config.h=-1057189021
 cc_supervision_config.h=1759215805
 cc_user_code_config.h=-860520325
 dmadrv_config.h=145163010

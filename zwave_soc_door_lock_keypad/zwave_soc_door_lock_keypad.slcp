@@ -33,6 +33,7 @@ component:
 - {id: zw_cc_association}
 - {id: mpu}
 - {id: brd4207a}
+- {id: zw_cc_notification}
 - {id: zw_cc_firmwareupdate}
 - {id: zw_cc_manufacturerspecific}
 - {id: zw_appshw_doorlockkeypad}

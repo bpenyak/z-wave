@@ -43,7 +43,8 @@
 #include "zaf_protocol_config.h"
 #include "string.h"
 #include "stdio.h"
-
+#include "CC_Notification.h"
+#include "cc_notification_config_api.h"
 
 sl_iostream_t * exp_iostream = NULL;
 uint8_t rbuffer[SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE] = {0};
@@ -55,6 +56,7 @@ static uint16_t get_start_index_substr_in_str(uint8_t *str, uint8_t *substr);
 static bool isNumeric(const char* s);
 
 static SSwTimer UARTCommTimer;
+
 
 void UARTTimerCallback(SSwTimer *pTimer)
 {
@@ -116,6 +118,13 @@ void UARTHandlerTask(void)
       {
         DebugPrintf("%s", rx_data);
         //sl_iostream_write(exp_iostream, rx_data, strlen(rx_data));
+        static uint8_t supportedEvents = NOTIFICATION_EVENT_HOME_SECURITY_MOTION_DETECTION_UNKNOWN_LOCATION;
+        (void) CC_Notification_TriggerAndTransmit(0,
+                                                  supportedEvents,
+                                                  NULL,
+                                                  0,
+                                                  NULL,
+                                                  false);
 
         if (strstr((const char*)rx_data, "bat:"))
         {

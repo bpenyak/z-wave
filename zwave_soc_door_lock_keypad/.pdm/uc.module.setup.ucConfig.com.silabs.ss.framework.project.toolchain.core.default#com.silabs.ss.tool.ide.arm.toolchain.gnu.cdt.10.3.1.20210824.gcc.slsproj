@@ -19,6 +19,7 @@
     <file name="zaf_tse_config.h" generated="true" linked="false"/>
     <file name="sl_power_manager_config.h" generated="true" linked="false"/>
     <file name="cc_association_config.h" generated="true" linked="false"/>
+    <file name="cc_notification_config.h" generated="true" linked="false"/>
     <file name="cc_firmware_update_config.h" generated="true" linked="false"/>
     <file name="zaf_appname_config.h" generated="true" linked="false"/>
     <file name="zw_region_config.h" generated="true" linked="false"/>
