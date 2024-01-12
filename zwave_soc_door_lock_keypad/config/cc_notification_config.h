@@ -13,7 +13,7 @@
 // <o CC_NOTIFICATION_MAX_NOTIFICATIONS> Max number of notifications <1..255:1> <f.d>
 // <i> Maximum number of notifications supported by application.
 // <i> Default: 1
-#define CC_NOTIFICATION_MAX_NOTIFICATIONS  35
+#define CC_NOTIFICATION_MAX_NOTIFICATIONS  5
 
 // </h>
 

@@ -311,6 +311,7 @@ void sl_power_manager_sleep(void)
     }
 
     // Apply lowest reachable energy mode
+
     sli_power_manager_apply_em(current_em);
 
     // In case we are waiting for the restore from an early wake-up,

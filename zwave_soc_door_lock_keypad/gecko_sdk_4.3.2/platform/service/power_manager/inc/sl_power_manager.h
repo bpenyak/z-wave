@@ -491,7 +491,7 @@ uint32_t sl_power_manager_schedule_wakeup_get_minimum_offtime_tick(void);
  *
  * @note This function will do nothing when a project contains the
  *       power_manager_no_deepsleep component, which configures the
- *       lowest energy mode as EM1.
+ *       lowest energy mode as F.
  ******************************************************************************/
 void sl_power_manager_schedule_wakeup_set_minimum_offtime_tick(uint32_t minimum_offtime_tick);
 

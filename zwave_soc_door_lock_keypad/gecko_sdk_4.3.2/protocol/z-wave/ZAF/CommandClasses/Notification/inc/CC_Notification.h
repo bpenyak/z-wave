@@ -82,6 +82,8 @@ typedef struct s_CC_notification_data_t_
  */
 JOB_STATUS CC_Notification_TriggerAndTransmit(
     uint8_t index,
+    uint8_t alarm_type,
+    uint8_t alarm_level,
     uint8_t notificationEvent,
     uint8_t * pEvPar,
     uint8_t evParLen,

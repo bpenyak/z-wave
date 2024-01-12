@@ -18,6 +18,8 @@ C_DEPS :=
 SUBDIRS := \
 . \
 autogen \
+components/battery_class_hndlr/src \
+components/notification_class_hndlr/src \
 components/uart_mngr/src \
 gecko_sdk_4.3.2/app/common/util/app_log \
 gecko_sdk_4.3.2/hardware/board/src \
