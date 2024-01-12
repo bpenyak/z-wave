@@ -66,6 +66,8 @@
 void CC_Notification_report_stx(zaf_tx_options_t *tx_options, void* pData);
 
 JOB_STATUS CmdClassNotificationReport(
+    uint8_t alarm_type,
+    uint8_t alarm_level,
     uint8_t notification_index,
     uint8_t * pEvPar,
     uint8_t evParLen,
@@ -304,6 +306,8 @@ void* CC_Notification_prepare_zaf_tse_data(uint8_t index, uint8_t *pEventParamet
 
 JOB_STATUS CC_Notification_TriggerAndTransmit(
     uint8_t index,
+    uint8_t alarm_type,
+    uint8_t alarm_level,
     uint8_t notificationEvent,
     uint8_t * pEvPar,
     uint8_t evParLen,
@@ -335,7 +339,7 @@ JOB_STATUS CC_Notification_TriggerAndTransmit(
     return JOB_STATUS_SUCCESS;
   }
 
-  JOB_STATUS status = CmdClassNotificationReport(index, pEvPar, evParLen, pCallback);
+  JOB_STATUS status = CmdClassNotificationReport(alarm_type, alarm_level, index, pEvPar, evParLen, pCallback);
 
   if (tse) {
     void     *pData;
@@ -549,6 +553,8 @@ CC_Notification_handler(
  * @private
  */
 JOB_STATUS CmdClassNotificationReport(
+    uint8_t alarm_type,
+    uint8_t alarm_level,
     uint8_t notification_index,
     uint8_t * pEvPar,
     uint8_t evParLen,
@@ -558,8 +564,8 @@ JOB_STATUS CmdClassNotificationReport(
 
   frame.cmdClass = COMMAND_CLASS_NOTIFICATION_V4;
   frame.cmd = NOTIFICATION_REPORT_V4;
-  frame.v1AlarmType = 0;
-  frame.v1AlarmLevel = 0;
+  frame.v1AlarmType = alarm_type;
+  frame.v1AlarmLevel = alarm_level;
   frame.reserved = 0;
   frame.notificationStatus = NOTIFICATION_STATUS_UNSOLICIT_ACTIVATED;
   frame.notificationType = cc_notification_get_type(notification_index);

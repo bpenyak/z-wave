@@ -45,18 +45,35 @@
 #include "stdio.h"
 #include "CC_Notification.h"
 #include "cc_notification_config_api.h"
+#include "notification_class_hndlr.h"
+#include "battery_class_hndlr.h"
 
 sl_iostream_t * exp_iostream = NULL;
 uint8_t rbuffer[SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE] = {0};
 static uint8_t rx_data[SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE] = {0};
+static size_t data_tail = 0;
 static bool timer_flag = false;
 
-static bool uart_zwave_batt_voltage_mv_send(uint8_t bat_level_proc);
-static uint16_t get_start_index_substr_in_str(uint8_t *str, uint8_t *substr);
-static bool isNumeric(const char* s);
 
 static SSwTimer UARTCommTimer;
 
+QueueHandle_t UARTTxQueue;
+
+static bool uart_init_queue(void)
+{
+  bool status = false;
+  UARTTxQueue = xQueueCreate(UART_RX_QUEUE_SIZE, UART_RX_DATA_LEN);
+  if (NULL != UARTTxQueue)
+  {
+    status = true;
+  }
+  else
+  {
+    status = false;
+  }
+  
+  return status;
+}
 
 void UARTTimerCallback(SSwTimer *pTimer)
 {
@@ -89,111 +106,111 @@ void CC_WakeUp_stayAwake3s(void)
 }
 
 
-void UARTHandlerTask(void)
+void UARTRxTask(void)
 {
   size_t bread;
-  size_t cnt = 0;
-  static size_t data_tail = 0;
-  char test_msg[15] = "Hi USART 1 \r\n";
+  BaseType_t ret;
 
+  //test
+  char test_msg[15] = "USART 1 RX task start \r\n";
   sl_iostream_write(exp_iostream, test_msg, strlen(test_msg));
+  //test
 
   for(;;)
     {
       sl_iostream_read(exp_iostream, rbuffer, SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE, &bread);
 
-      if (data_tail > SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE)
-      {
-        data_tail = 0;
-        memset(rx_data, 0, sizeof(rx_data));
-      }
-
       if (bread > 0)
       {
-        memcpy(&rx_data[data_tail], rbuffer, bread);
-        data_tail += bread;
-      }
-      
-      if (strstr((const char*)rx_data, "\r"))
-      {
-        DebugPrintf("%s", rx_data);
-        //sl_iostream_write(exp_iostream, rx_data, strlen(rx_data));
-        static uint8_t supportedEvents = NOTIFICATION_EVENT_HOME_SECURITY_MOTION_DETECTION_UNKNOWN_LOCATION;
-        (void) CC_Notification_TriggerAndTransmit(0,
-                                                  supportedEvents,
-                                                  NULL,
-                                                  0,
-                                                  NULL,
-                                                  false);
-
-        if (strstr((const char*)rx_data, "bat:"))
+        for (size_t i = 0; i < bread; i++)
         {
-          uint8_t data_idx = 0;
-          uint8_t data_str[4] = {0};
-          uint8_t i = 0;
-          uint8_t bat_lvl = 0;
-
-          data_idx = get_start_index_substr_in_str(rx_data, "bat:");
-          data_idx += strlen("bat:");
-
-          for (; rx_data[data_idx] != '\r'; data_idx++)
+          ret = xQueueSend(UARTTxQueue, &rbuffer[i], 1);
+          if (ret == pdFAIL) 
           {
-            data_str[i++] = rx_data[data_idx];
-          }
-          
-          if (isNumeric(data_str))
-          {
-            bat_lvl = atoi(data_str);
-
-            if (bat_lvl > 100)
-            {
-              bat_lvl = 100;
-            }
-            DebugPrintf("Bat_lvl: %d", bat_lvl);
-            uart_zwave_batt_voltage_mv_send(bat_lvl);
+            DPRINT("Failed to send RX data to queue\n");
           }
         }
-        
-        data_tail = 0;
-        memset(rx_data, 0, sizeof(rx_data));
       }
-      
-      // if(bread > 0)
-      // {
-      //   CC_WakeUp_stayAwake3s();
-
-      //   if ( false == TimerIsActive(&UARTCommTimer))
-      //   {
-      //     TimerStart(&UARTCommTimer, UART_TIMER_RX_WAIT_MS);
-      //   }
-      //   else
-      //   {
-      //     TimerRestart(&UARTCommTimer);
-      //   }
-
-      //   // Echo for test
-      //   sl_iostream_write(exp_iostream, rbuffer, bread);
-      //   // end test
-      //   bread = 0;
-      // }
-
-      // if(get_timer_flag() == true)
-      // {
-      //   DebugPrintf("timer is trig \r\n");
-      //   set_timer_flag(false);
-      //   //TimerStop(&UARTCommTimer);
-      // }
-      vTaskDelay(100);
+      vTaskDelay(UART_RX_TASK_DELAY_MS);
     }
 }
 
+void UARTDataHndlTask(void)
+{
+  uint8_t rx_symbol = 0x00;
+  BaseType_t ret;
+
+  //test
+  char test_msg[15] = "USART 1 HNDL task start \r\n";
+  sl_iostream_write(exp_iostream, test_msg, strlen(test_msg));
+  //test
+
+  for(;;)
+    {
+      ret = xQueueReceive(UARTTxQueue, &rx_symbol, 1);
+      
+      if (ret == pdPASS)
+      {
+        rx_data[data_tail] = rx_symbol;
+        data_tail ++;
+      }
+      
+      //TODO: IPC data processing
+      //test
+      if (true == notification_class_uart_data_proc(rx_data, strlen(rx_data)) )
+      {
+        data_tail = 0;
+        memset(rx_data, 0, sizeof(rx_data));
+      }
+
+      if (true == battery_class_send_status(rx_data, 0) )
+      {
+        data_tail = 0;
+        memset(rx_data, 0, sizeof(rx_data));
+      }
+      
+      //test
+      if (data_tail > (SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE - 1))
+      {
+        data_tail = 0;
+        memset(rx_data, 0, sizeof(rx_data));
+      }
+            // if(bread > 0)
+            // {
+            //   CC_WakeUp_stayAwake3s();
+
+            //   if ( false == TimerIsActive(&UARTCommTimer))
+            //   {
+            //     TimerStart(&UARTCommTimer, UART_TIMER_RX_WAIT_MS);
+            //   }
+            //   else
+            //   {
+            //     TimerRestart(&UARTCommTimer);
+            //   }
+
+            //   // Echo for test
+            //   sl_iostream_write(exp_iostream, rbuffer, bread);
+            //   // end test
+            //   bread = 0;
+            // }
+
+            // if(get_timer_flag() == true)
+            // {
+            //   DebugPrintf("timer is trig \r\n");
+            //   set_timer_flag(false);
+            //   //TimerStop(&UARTCommTimer);
+            // }
+      vTaskDelay(UART__DATA_HNDL_TASK_DELAY_MS);
+    }
+}
 
 void uart_handler_init(void)
 {
   exp_iostream = sl_iostream_get_handle("exp");
   BaseType_t xReturned;
+  bool status = false;
 
-  xReturned = xTaskCreate((TaskFunction_t)UARTHandlerTask, "uart_hndlr_task", 1024, NULL, 12, NULL);
+  xReturned = xTaskCreate((TaskFunction_t)UARTDataHndlTask, "UART_data_proc_task", 1024, NULL, 11, NULL);
   if( xReturned == pdPASS )
   {
     DebugPrintf("UART handler task created \n");
@@ -203,62 +220,34 @@ void uart_handler_init(void)
     DebugPrintf("task not created \n");
   }
 
-}
-
-
-uint32_t uart_get_batt_voltage_mv(void)
-{
-  static uint32_t bat_voltage = 2300;
-
-  if (bat_voltage <= 3000)
+  xReturned = xTaskCreate((TaskFunction_t)UARTRxTask, "uart_rx_task", 1024, NULL, 12, NULL);
+  if( xReturned == pdPASS )
   {
-    bat_voltage += 100;
+    DebugPrintf("UART handler task created \n");
   }
   else
   {
-    bat_voltage = 2300;
+    DebugPrintf("task not created \n");
   }
-  
-  DebugPrintf("UART bat voltage mv: %d \n", bat_voltage);
 
-  return bat_voltage;
+  status = uart_init_queue();
+  if (true == status)
+  {
+    DebugPrintf("UART RX queue created \n");
+    status = true;
+  }
+  else
+  {
+    DebugPrintf("UART RX queue not created \n");
+    status = false;
+  }
+
 }
+
 
 void uart_send_command_class_data(uint16_t parameter_number, uint8_t *msg)
 {
   char command_set_buf[32] = {0};
   sprintf(command_set_buf, "p_n:%d, p_d:%s \r\n", parameter_number, msg);
   sl_iostream_write(exp_iostream, command_set_buf, strlen(command_set_buf));
-}
-
-static bool uart_zwave_batt_voltage_mv_send(uint8_t bat_level_proc)
-{
-  return CC_Battery_LevelReport_uart(NULL, ENDPOINT_ROOT, NULL, bat_level_proc);
-}
-
-static uint16_t get_start_index_substr_in_str(uint8_t *str, uint8_t *substr)
-{
-  uint32_t start_str_addr = 0;
-  uint32_t start_sub_str_addr = 0;
-  uint16_t index = 0;
-
-  start_str_addr = (uint32_t)str;
-  start_sub_str_addr = (uint32_t)strstr(str, substr);
-
-  if (start_sub_str_addr >= start_str_addr)
-  {
-    index = start_sub_str_addr - start_str_addr;
-  }
-
-  return index;
-}
-
-static bool isNumeric(const char* s)
-{
-    while(*s){
-        if(*s < '0' || *s > '9')
-            return false;
-        ++s;
-    }
-    return true;
 }

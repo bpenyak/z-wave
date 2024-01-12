@@ -122,8 +122,8 @@ ApplicationTask(SApplicationHandles* pAppHandles)
   app_hw_init();
 
   /* Timer for periodic battery level checking */
-  AppTimerRegister(&BatteryCheckTimer, true, ZCB_BatteryCheckTimerCallback);
-  TimerStart(&BatteryCheckTimer, PERIODIC_BATTERY_CHECKING_INTERVAL_MINUTES * 60 * 1000);
+  //AppTimerRegister(&BatteryCheckTimer, true, ZCB_BatteryCheckTimerCallback);
+  //TimerStart(&BatteryCheckTimer, PERIODIC_BATTERY_CHECKING_INTERVAL_MINUTES * 60 * 1000);
 
   UART_timer_init();
 
