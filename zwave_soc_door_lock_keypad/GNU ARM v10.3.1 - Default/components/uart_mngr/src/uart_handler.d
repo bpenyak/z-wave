@@ -149,7 +149,8 @@ components/uart_mngr/src/uart_handler.o: \
  D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\CommandClasses\Notification\inc/cc_notification_types.h \
  D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\config/cc_notification_config.h \
  D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\components\notification_class_hndlr\inc/notification_class_hndlr.h \
- D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\components\battery_class_hndlr\inc/battery_class_hndlr.h
+ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\components\battery_class_hndlr\inc/battery_class_hndlr.h \
+ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\components\settings_hndlr\inc/settings_hndlr.h
 D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\platform\common\toolchain\inc/sl_gcc_preinclude.h:
 D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\components\uart_mngr\inc/uart_handler.h:
 D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\Components\Assert/Assert.h:
@@ -300,3 +301,4 @@ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\pr
 D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\config/cc_notification_config.h:
 D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\components\notification_class_hndlr\inc/notification_class_hndlr.h:
 D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\components\battery_class_hndlr\inc/battery_class_hndlr.h:
+D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\components\settings_hndlr\inc/settings_hndlr.h:

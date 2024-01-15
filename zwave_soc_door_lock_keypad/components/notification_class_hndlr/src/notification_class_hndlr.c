@@ -227,6 +227,7 @@ bool notification_class_set_notification(uint8_t *command_data)
   return status;
 }
 
+
 bool notification_class_uart_data_proc(uint8_t * notifications, uint8_t notification_len)
 {
   bool status = false;
