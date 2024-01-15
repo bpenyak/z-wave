@@ -136,8 +136,8 @@ bool battery_class_send_status(uint8_t * data, uint8_t data_len)
           DebugPrintf("Bat_lvl: %d", bat_lvl);
           uart_zwave_batt_voltage_mv_send(bat_lvl);
         }
+        status = true;
     }
-    status = true;
   }
   return status;
 }

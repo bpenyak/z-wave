@@ -125,7 +125,7 @@ ApplicationTask(SApplicationHandles* pAppHandles)
   //AppTimerRegister(&BatteryCheckTimer, true, ZCB_BatteryCheckTimerCallback);
   //TimerStart(&BatteryCheckTimer, PERIODIC_BATTERY_CHECKING_INTERVAL_MINUTES * 60 * 1000);
 
-  UART_timer_init();
+  //UART_timer_init();
 
   /* Enter SmartStart*/
   /* Protocol will commence SmartStart only if the node is NOT already included in the network */

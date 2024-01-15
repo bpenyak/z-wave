@@ -47,6 +47,7 @@
 #include "cc_notification_config_api.h"
 #include "notification_class_hndlr.h"
 #include "battery_class_hndlr.h"
+#include "settings_hndlr.h"
 
 sl_iostream_t * exp_iostream = NULL;
 uint8_t rbuffer[SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE] = {0};
@@ -157,18 +158,21 @@ void UARTDataHndlTask(void)
       
       //TODO: IPC data processing
       //test
-      if (true == notification_class_uart_data_proc(rx_data, strlen(rx_data)) )
+      if (true == setting_hndrl_test(rx_data))
       {
         data_tail = 0;
         memset(rx_data, 0, sizeof(rx_data));
-      }
-
-      if (true == battery_class_send_status(rx_data, 0) )
+      } else if (true == battery_class_send_status(rx_data, 0) )
+      {
+        data_tail = 0;
+        memset(rx_data, 0, sizeof(rx_data));
+      } else if (true == notification_class_uart_data_proc(rx_data, strlen(rx_data)) )
       {
         data_tail = 0;
         memset(rx_data, 0, sizeof(rx_data));
       }
       
+            
       //test
       if (data_tail > (SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE - 1))
       {
