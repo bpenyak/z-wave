@@ -120,6 +120,7 @@ void UARTRxTask(void)
   for(;;)
     {
       sl_iostream_read(exp_iostream, rbuffer, SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE, &bread);
+      CC_WakeUp_stayAwake3s();
 
       if (bread > 0)
       {

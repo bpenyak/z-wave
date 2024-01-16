@@ -119,7 +119,7 @@ ApplicationTask(SApplicationHandles* pAppHandles)
   ZAF_PrintAppInfo();
 #endif
 
-  app_hw_init();
+  //app_hw_init();
 
   /* Timer for periodic battery level checking */
   //AppTimerRegister(&BatteryCheckTimer, true, ZCB_BatteryCheckTimerCallback);
