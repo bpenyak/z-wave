@@ -8,8 +8,6 @@
 #ifndef COMPONENTS_BATTERY_CLASS_HNDLR_INC_BATTERY_CLASS_HNDLR_H_
 #define COMPONENTS_BATTERY_CLASS_HNDLR_INC_BATTERY_CLASS_HNDLR_H_
 
-
-bool battery_class_send_status(uint8_t * data, uint8_t data_len);
-
+bool uart_zwave_batt_voltage_proc_send(uint8_t bat_level_proc);
 
 #endif /* COMPONENTS_BATTERY_CLASS_HNDLR_INC_BATTERY_CLASS_HNDLR_H_ */
