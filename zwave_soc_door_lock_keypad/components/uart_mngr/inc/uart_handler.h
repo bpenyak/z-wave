@@ -8,20 +8,112 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
+#include "sl_iostream_usart_exp_config.h"
+#include "uart_handler_common_types.h"
+
+#define UART_DATA_FRAME_CHECK_CRC 0
+
+#define IS_BIT_SET(n,x)   ((n&(1<<x)!=0)?1:0)
+#define SET_BIT(p,n) ((p) |= (1 << (n)))
+#define CLR_BIT(p,n) ((p) &= (~(1) << (n)))
 
 #define UART_TIMER_RX_WAIT_MS 1000
 #define UART_RX_TASK_DELAY_MS 5
-#define UART__DATA_HNDL_TASK_DELAY_MS 100
+#define UART_DATA_HNDL_TASK_DELAY_MS 5
+#define UART_DATA_PROC_TASK_DELAY_MS 5
+
+#define UART_DATA_HNDL_RX_SYMBOL_WAIT_TIME  500
+#define UART_DATA_WAIT_RESPONCE_FROM_S_TIME 500
+
+#define UART_DATA_COMMAND_POS       0
+#define UART_DATA_COMMAND_TYPE_POS  1
+#define UART_DATA_LEN_POSITION      2
+#define UART_DATA_CRC_POSITION      3
+#define UART_DATA_POSITION          4
+
+#define UART_DATA_FRAME_LEN_MAX     256
+#define UART_DATA_FRAME_LEN_MIN     4
+
+#define UART_DATA_PACKET_TYPE_POS   0x00
+
+#define UART_DATA_REQUEST_COMM      0x00
+#define UART_DATA_RESPONCE_COMM     0x01
+
+#define UART_DATA_ASKNWLG_MASK      0x02
+
+#define UART_DATA_HEAD_LEN          4
+#define UART_DATA_HEAD_WITHOUT_CRC_LEN      3
+
+#define UART_RX_QUEUE_SIZE                  SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE
+#define UART_RX_DATA_LEN                    (sizeof(uint8_t))
+#define UART_DATA_TO_Z_WAWE_QUEUE_LEN       (sizeof(uart_command_data_t))
+#define UART_DATA_FROM_Z_WAWE_QUEUE_LEN     (sizeof(uart_z_data_t))
+
+#define UART_DATA_TO_Z_WAWE_QUEUE_SIZE    5
+#define UART_DATA_FROM_Z_WAWE_QUEUE_SIZE  5
+
+#define UART_TRY_TO_REQUEST_DATA_MAX_VAL  5
+
+typedef enum
+{
+  UART_HNDLR_IDLE = 0,
+  UART_HNDLR_RX_IN_PROGRESS,
+  UART_HNDLR_RX_COMPLITED,
+  UART_HNDLR_RX_OK,
+  UART_HNDLR_RX_ERROR,
+  UART_HNDLR_MAX_VAL,
+}uart_handler_state_t;
+
+typedef enum
+{
+  UART_CMD_FROM_Z_TO_S_PARAMETER_SET =    0x01,
+  UART_CMD_FROM_Z_TO_S_PARAMETER_GET =    0x02,
+  UART_CMD_FROM_S_TO_Z_PARAMETER_SET =    0x03,
+  UART_CMD_FROM_S_TO_Z_NOTIFICATION_SET = 0x04,
+  UART_CMD_FROM_Z_TO_S_NOTIFICATION_GET = 0x05,
+  UART_CMD_FROM_S_TO_Z_BATT_LVL_SET =     0x06,
+  UART_CMD_FROM_Z_TO_S_BATT_LVL_GET =     0x07,
+  UART_CMD_FROM_S_TO_Z_RESET_Z_WAVE =     0x08,
+  UART_CMD_MAX_VAL, 
+}uart_command_type_t;
+
+typedef enum
+{
+  UART_DATA_PROC_IDLE = 0,
+  UART_DATA_PROC_SEND_RESP,
+  UART_DATA_PROC_SEND_REQUEST,
+  UART_DATA_PROC_WAIT_TO_RESP,
+}uart_data_proc_mode_t;
 
 
-#define UART_RX_QUEUE_SIZE    SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE
-#define UART_RX_DATA_LEN      (sizeof(uint8_t))
+typedef enum
+{
+  UART_REQUEST_PACKET = 0,
+  UART_RESPONCE_PACKET,
+}uart_data_packet_type_t;
+
+typedef enum
+{
+  UART_FRAME_NO_ERROR = 0,
+  UART_FRAME_TIMEOUT_ERROR,
+  UART_FRAME_WRONG_REQUEST_DESCR_ERROR,
+  UART_FRAME_WRONG_REQUEST_CRC,
+  UART_FRAME_WRONG_REQUEST_CMD_LEN,
+}uart_data_packet_err_code_t;
+typedef struct
+{
+  uart_command_type_t command;
+  uart_data_packet_type_t packet_type;
+  uart_data_packet_err_code_t err_code;
+  uint8_t command_data[SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE];
+}uart_command_data_t;
 
 
 void uart_handler_init(void);
 void UART_timer_init(void);
 void set_timer_flag(bool state);
 void uart_send_command_class_data(uint16_t parameter_number, uint8_t *msg);
+
 
 
 #endif /* COMPONENTS_UART_MNGR_INC_UART_HANDLER_H_ */

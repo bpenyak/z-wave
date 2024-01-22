@@ -16,6 +16,8 @@
 #include <string.h>
 #include <ZAF_Common_interface.h>
 #include <ZAF_file_ids.h>
+#include "uart_handler_common_types.h"
+#include "ipc_battery_class_adapter.h"
 
 //#define DEBUGPRINT
 #include "DebugPrint.h"
@@ -47,6 +49,9 @@ CC_Battery_handler(
   uint8_t * pFrameOutLength)  
 {
   UNUSED(cmdLength);
+  UNUSED(pFrameOut);
+  UNUSED(pFrameOutLength);
+  uart_z_data_t data = {0};
 
   if (pCmd->ZW_Common.cmd == BATTERY_GET)
   {
@@ -56,11 +61,16 @@ CC_Battery_handler(
       return RECEIVED_FRAME_STATUS_FAIL;
     }
 
-    pFrameOut->ZW_BatteryReportFrame.cmdClass = COMMAND_CLASS_BATTERY;
-    pFrameOut->ZW_BatteryReportFrame.cmd = BATTERY_REPORT;
-    pFrameOut->ZW_BatteryReportFrame.batteryLevel = CC_Battery_BatteryGet_handler(rxOpt->destNode.endpoint);
+    //  pFrameOut->ZW_BatteryReportFrame.cmdClass = COMMAND_CLASS_BATTERY;
+    //  pFrameOut->ZW_BatteryReportFrame.cmd = BATTERY_REPORT;
+    //  pFrameOut->ZW_BatteryReportFrame.batteryLevel = CC_Battery_BatteryGet_handler(rxOpt->destNode.endpoint);
 
-    *pFrameOutLength = sizeof(ZW_BATTERY_REPORT_FRAME);
+    // *pFrameOutLength = sizeof(ZW_BATTERY_REPORT_FRAME);
+     
+    DebugPrintf("BATTERY_CLASS GET is triggered \n");
+    data.z_wave_module = Z_WAWE_BATTERY_MODULE;
+    data.command = IPC_BATTERY_COMMAND_GET;
+    uart_set_data_to_queue_from_z_to_s(data);
 
     return RECEIVED_FRAME_STATUS_SUCCESS;
   }
@@ -132,7 +142,7 @@ CC_Battery_LevelReport_tx(
 }
 
 bool
-CC_Battery_LevelReport_uart(
+CC_Battery_LevelReport_transmite(
   const AGI_PROFILE* pProfile,
   uint8_t sourceEndpoint,
   VOID_CALLBACKFUNC(pCbFunc)(TRANSMISSION_RESULT * pTransmissionResult),

@@ -11,6 +11,7 @@
 #include <ZW_classcmd.h>
 #include <CC_Common.h>
 
+
 /**
  * @addtogroup CC Command Classes
  * @{
@@ -54,7 +55,7 @@ bool CC_Battery_LevelReport_tx(
   VOID_CALLBACKFUNC(pCbFunc)(TRANSMISSION_RESULT * pTransmissionResult));
 
 bool
-CC_Battery_LevelReport_uart(
+CC_Battery_LevelReport_transmite(
   const AGI_PROFILE* pProfile,
   uint8_t sourceEndpoint,
   VOID_CALLBACKFUNC(pCbFunc)(TRANSMISSION_RESULT * pTransmissionResult),

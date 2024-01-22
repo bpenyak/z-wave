@@ -94,7 +94,9 @@ gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Configuration/src/CC_Configur
  D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\CommandClasses\Configuration\src/cc_configuration_io.h \
  D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\TransportLayer\inc/zaf_transport_tx.h \
  D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\Components\DebugPrint/DebugPrint.h \
- D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\components\uart_mngr\inc/uart_handler.h
+ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\components\uart_mngr\inc/uart_handler.h \
+ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\config/sl_iostream_usart_exp_config.h \
+ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\components\uart_mngr\inc/uart_handler_common_types.h
 D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\platform\common\toolchain\inc/sl_gcc_preinclude.h:
 D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\CommandClasses\Configuration\inc/CC_Configuration.h:
 D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\ApplicationUtilities/ZAF_types.h:
@@ -190,3 +192,5 @@ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\pr
 D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\TransportLayer\inc/zaf_transport_tx.h:
 D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\Components\DebugPrint/DebugPrint.h:
 D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\components\uart_mngr\inc/uart_handler.h:
+D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\config/sl_iostream_usart_exp_config.h:
+D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\components\uart_mngr\inc/uart_handler_common_types.h:

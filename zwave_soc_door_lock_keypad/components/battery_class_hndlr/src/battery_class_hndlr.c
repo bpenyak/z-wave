@@ -47,13 +47,12 @@
 
 #include "battery_class_hndlr.h"
 
-static bool uart_zwave_batt_voltage_mv_send(uint8_t bat_level_proc);
 static uint16_t get_start_index_substr_in_str(uint8_t *str, uint8_t *substr);
 static bool isNumeric(const char* s);
 
-static bool uart_zwave_batt_voltage_mv_send(uint8_t bat_level_proc)
+bool uart_zwave_batt_voltage_proc_send(uint8_t bat_level_proc)
 {
-  return CC_Battery_LevelReport_uart(NULL, ENDPOINT_ROOT, NULL, bat_level_proc);
+  return CC_Battery_LevelReport_transmite(NULL, ENDPOINT_ROOT, NULL, bat_level_proc);
 }
 
 static uint16_t get_start_index_substr_in_str(uint8_t *str, uint8_t *substr)
@@ -102,42 +101,42 @@ uint32_t uart_get_batt_voltage_mv(void)
 }
 
 
-bool battery_class_send_status(uint8_t * data, uint8_t data_len)
-{
-  //test functions
-  UNUSED(data_len);
-  bool status = false;
+// bool battery_class_send_status(uint8_t * data, uint8_t data_len)
+// {
+//   //test functions
+//   UNUSED(data_len);
+//   bool status = false;
 
-  if (strstr((const char*)data, "\r\n"))
-  {
-    if (strstr((const char*)data, "bat:"))
-    {
-      uint8_t data_idx = 0;
-      uint8_t data_str[4] = {0};
-      uint8_t i = 0;
-      uint8_t bat_lvl = 0;
+//   if (strstr((const char*)data, "\r\n"))
+//   {
+//     if (strstr((const char*)data, "bat:"))
+//     {
+//       uint8_t data_idx = 0;
+//       uint8_t data_str[4] = {0};
+//       uint8_t i = 0;
+//       uint8_t bat_lvl = 0;
 
-      data_idx = get_start_index_substr_in_str(data, "bat:");
-      data_idx += strlen("bat:");
+//       data_idx = get_start_index_substr_in_str(data, "bat:");
+//       data_idx += strlen("bat:");
 
-        for (; data[data_idx] != '\r'; data_idx++)
-        {
-          data_str[i++] = data[data_idx];
-        }
+//         for (; data[data_idx] != '\r'; data_idx++)
+//         {
+//           data_str[i++] = data[data_idx];
+//         }
 
-        if (isNumeric(data_str))
-        {
-          bat_lvl = atoi(data_str);
+//         if (isNumeric(data_str))
+//         {
+//           bat_lvl = atoi(data_str);
 
-          if (bat_lvl > 100)
-          {
-            bat_lvl = 100;
-          }
-          DebugPrintf("Bat_lvl: %d", bat_lvl);
-          uart_zwave_batt_voltage_mv_send(bat_lvl);
-        }
-        status = true;
-    }
-  }
-  return status;
-}
+//           if (bat_lvl > 100)
+//           {
+//             bat_lvl = 100;
+//           }
+//           DebugPrintf("Bat_lvl: %d", bat_lvl);
+//           uart_zwave_batt_voltage_mv_send(bat_lvl);
+//         }
+//         status = true;
+//     }
+//   }
+//   return status;
+// }

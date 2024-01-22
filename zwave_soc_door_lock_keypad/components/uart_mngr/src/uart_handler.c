@@ -48,23 +48,73 @@
 #include "notification_class_hndlr.h"
 #include "battery_class_hndlr.h"
 #include "settings_hndlr.h"
+#include "os_tick.h"
+#include "ipc_battery_class_adapter.h"
 
 sl_iostream_t * exp_iostream = NULL;
-uint8_t rbuffer[SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE] = {0};
-static uint8_t rx_data[SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE] = {0};
-static size_t data_tail = 0;
 static bool timer_flag = false;
 
 
 static SSwTimer UARTCommTimer;
 
 QueueHandle_t UARTTxQueue;
+QueueHandle_t UARTSendToZwaveDataQueue;
+QueueHandle_t UARTSendFromZwaveDataQueue;
+
+static uint8_t calc_crc8(const uint8_t *buf, uint32_t len)
+{
+  uint8_t crc = 0;
+  static const uint8_t crc8tab[256] = {
+    0x00, 0x31, 0x62, 0x53, 0xc4, 0xf5, 0xa6, 0x97,
+    0xb9, 0x88, 0xdb, 0xea, 0x7d, 0x4c, 0x1f, 0x2e,
+    0x43, 0x72, 0x21, 0x10, 0x87, 0xb6, 0xe5, 0xd4,
+    0xfa, 0xcb, 0x98, 0xa9, 0x3e, 0x0f, 0x5c, 0x6d,
+    0x86, 0xb7, 0xe4, 0xd5, 0x42, 0x73, 0x20, 0x11,
+    0x3f, 0x0e, 0x5d, 0x6c, 0xfb, 0xca, 0x99, 0xa8,
+    0xc5, 0xf4, 0xa7, 0x96, 0x01, 0x30, 0x63, 0x52,
+    0x7c, 0x4d, 0x1e, 0x2f, 0xb8, 0x89, 0xda, 0xeb,
+    0x3d, 0x0c, 0x5f, 0x6e, 0xf9, 0xc8, 0x9b, 0xaa,
+    0x84, 0xb5, 0xe6, 0xd7, 0x40, 0x71, 0x22, 0x13,
+    0x7e, 0x4f, 0x1c, 0x2d, 0xba, 0x8b, 0xd8, 0xe9,
+    0xc7, 0xf6, 0xa5, 0x94, 0x03, 0x32, 0x61, 0x50,
+    0xbb, 0x8a, 0xd9, 0xe8, 0x7f, 0x4e, 0x1d, 0x2c,
+    0x02, 0x33, 0x60, 0x51, 0xc6, 0xf7, 0xa4, 0x95,
+    0xf8, 0xc9, 0x9a, 0xab, 0x3c, 0x0d, 0x5e, 0x6f,
+    0x41, 0x70, 0x23, 0x12, 0x85, 0xb4, 0xe7, 0xd6,
+    0x7a, 0x4b, 0x18, 0x29, 0xbe, 0x8f, 0xdc, 0xed,
+    0xc3, 0xf2, 0xa1, 0x90, 0x07, 0x36, 0x65, 0x54,
+    0x39, 0x08, 0x5b, 0x6a, 0xfd, 0xcc, 0x9f, 0xae,
+    0x80, 0xb1, 0xe2, 0xd3, 0x44, 0x75, 0x26, 0x17,
+    0xfc, 0xcd, 0x9e, 0xaf, 0x38, 0x09, 0x5a, 0x6b,
+    0x45, 0x74, 0x27, 0x16, 0x81, 0xb0, 0xe3, 0xd2,
+    0xbf, 0x8e, 0xdd, 0xec, 0x7b, 0x4a, 0x19, 0x28,
+    0x06, 0x37, 0x64, 0x55, 0xc2, 0xf3, 0xa0, 0x91,
+    0x47, 0x76, 0x25, 0x14, 0x83, 0xb2, 0xe1, 0xd0,
+    0xfe, 0xcf, 0x9c, 0xad, 0x3a, 0x0b, 0x58, 0x69,
+    0x04, 0x35, 0x66, 0x57, 0xc0, 0xf1, 0xa2, 0x93,
+    0xbd, 0x8c, 0xdf, 0xee, 0x79, 0x48, 0x1b, 0x2a,
+    0xc1, 0xf0, 0xa3, 0x92, 0x05, 0x34, 0x67, 0x56,
+    0x78, 0x49, 0x1a, 0x2b, 0xbc, 0x8d, 0xde, 0xef,
+    0x82, 0xb3, 0xe0, 0xd1, 0x46, 0x77, 0x24, 0x15,
+    0x3b, 0x0a, 0x59, 0x68, 0xff, 0xce, 0x9d, 0xac
+  };
+  for (uint32_t counter = 0; counter < len; counter++)
+  {
+    crc = crc8tab[crc ^ *buf++];
+  }
+  return crc;
+}
 
 static bool uart_init_queue(void)
 {
   bool status = false;
   UARTTxQueue = xQueueCreate(UART_RX_QUEUE_SIZE, UART_RX_DATA_LEN);
-  if (NULL != UARTTxQueue)
+  UARTSendToZwaveDataQueue = xQueueCreate(UART_DATA_TO_Z_WAWE_QUEUE_SIZE, UART_DATA_TO_Z_WAWE_QUEUE_LEN);
+  UARTSendFromZwaveDataQueue = xQueueCreate(UART_DATA_FROM_Z_WAWE_QUEUE_SIZE, UART_DATA_FROM_Z_WAWE_QUEUE_LEN);
+  
+  if ((NULL != UARTTxQueue) 
+    && (NULL != UARTSendToZwaveDataQueue)
+    && (NULL != UARTSendFromZwaveDataQueue))
   {
     status = true;
   }
@@ -73,6 +123,23 @@ static bool uart_init_queue(void)
     status = false;
   }
   
+  return status;
+}
+
+bool uart_set_data_to_queue_from_z_to_s(uart_z_data_t data)
+{
+  bool status = false;
+  BaseType_t ret;
+
+  ret = xQueueSend(UARTSendFromZwaveDataQueue, &data, 1);
+  if (ret == pdFAIL) 
+  {
+    DPRINT("Failed to set data from z_wave to queue\n");
+  }
+  else
+  {
+    status = true;
+  }
   return status;
 }
 
@@ -106,108 +173,549 @@ void CC_WakeUp_stayAwake3s(void)
   zpal_pm_stay_awake(ZAF_getPowerLock(), 3000);
 }
 
+static bool uart_all_data_is_received(uint8_t *data, uint16_t rx_data_len)
+{
+  //UNUSED(data);
+  bool status = false;  
+    // if data lenght existing in our range
+    if ((data[UART_DATA_LEN_POSITION] <= UART_DATA_FRAME_LEN_MAX)
+      && (data[UART_DATA_LEN_POSITION] >= UART_DATA_FRAME_LEN_MIN))
+    {
+      // if we received all expected data bytes
+      if (data[UART_DATA_LEN_POSITION] == rx_data_len)
+      {
+        status = true;
+      }
+    }
+  return status;
+}
+
+static void uart_set_data_frame_type(uint8_t *data, uart_command_data_t * command_data)
+{
+  // check request/responce packet type
+  if (UART_DATA_RESPONCE_COMM == IS_BIT_SET(data[UART_DATA_COMMAND_TYPE_POS], UART_DATA_PACKET_TYPE_POS))
+  {
+    command_data->packet_type = UART_RESPONCE_PACKET;
+  }
+  else
+  {
+    command_data->packet_type = UART_REQUEST_PACKET;
+  }
+}
+
+static bool uart_frame_crc_validator(uint8_t *data, uint8_t data_len)
+{
+  bool status = false;
+  uint8_t calculate_crc = 0;
+
+  calculate_crc =  calc_crc8((const uint8_t *)data, UART_DATA_HEAD_WITHOUT_CRC_LEN);
+
+  if (data_len > UART_DATA_HEAD_LEN)
+  {
+    calculate_crc ^= calc_crc8((const uint8_t *)data + UART_DATA_HEAD_LEN, data_len - UART_DATA_HEAD_LEN);
+  }
+  
+  if (calculate_crc == data[UART_DATA_CRC_POSITION])
+  {
+    status = true;
+  }
+
+  return status;
+}
+
+static uint8_t uart_frame_crc_calculator(uint8_t *data, uint8_t data_len)
+{
+  uint8_t calculate_crc = 0;
+
+  calculate_crc =  calc_crc8((const uint8_t *)data, UART_DATA_HEAD_WITHOUT_CRC_LEN);
+
+  if (data_len > UART_DATA_HEAD_LEN)
+  {
+    calculate_crc ^= calc_crc8((const uint8_t *)data + UART_DATA_HEAD_LEN, data_len - UART_DATA_HEAD_LEN);
+  }
+
+  return calculate_crc;
+}
+
+static bool uart_data_validator(uint8_t *data, uint8_t len)
+{
+  bool status = false;
+  bool command_is_valid = false;
+  bool data_len_is_valid = false;
+  bool data_frame_crc_is_valid = false;
+
+  //check is commant existing
+  for (size_t i = 1; i < UART_CMD_MAX_VAL; i++)
+  {
+    if (data[UART_DATA_COMMAND_POS] == i)
+    { 
+      command_is_valid = true;  //reseived command is existing
+    }
+  }
+  // check is rx data frame len in range
+  if ((data[UART_DATA_LEN_POSITION] <= UART_DATA_FRAME_LEN_MAX)
+    && (data[UART_DATA_LEN_POSITION] >= UART_DATA_FRAME_LEN_MIN))
+  {
+    data_len_is_valid = true;
+  }
+  // check data frame CRC  
+  data_frame_crc_is_valid = uart_frame_crc_validator(data, len);
+  
+  if ((true == data_len_is_valid)
+    && (true == command_is_valid)
+#if UART_DATA_FRAME_CHECK_CRC == 1
+    && (true == data_frame_crc_is_valid)
+#endif    
+    )
+  {
+    status = true;
+  }
+  
+  return status;
+}
+
+static bool uart_data_parser(uint8_t *data)
+{
+  BaseType_t ret;
+  bool status = false;
+  uart_command_data_t data_to_z_wave = {0};
+
+  // set packet type
+  uart_set_data_frame_type(data, &data_to_z_wave);
+  // send data to queue
+  data_to_z_wave.command = data[UART_DATA_COMMAND_POS];
+  data_to_z_wave.err_code = UART_FRAME_NO_ERROR;
+
+  memcpy(data_to_z_wave.command_data, (data + UART_DATA_HEAD_LEN), (data[UART_DATA_LEN_POSITION] - UART_DATA_HEAD_LEN));
+
+  ret = xQueueSend(UARTSendToZwaveDataQueue, &data_to_z_wave, 1);
+  if (ret == pdFAIL) 
+  {
+    DPRINT("Failed to send data to z_wave queue\n");
+  }
+  else
+  {
+    status = true;
+  }  
+  return status;
+}
 
 void UARTRxTask(void)
 {
+  uint8_t rbuffer[SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE] = {0};
   size_t bread;
   BaseType_t ret;
 
   //test
-  char test_msg[15] = "USART 1 RX task start \r\n";
-  sl_iostream_write(exp_iostream, test_msg, strlen(test_msg));
+  // char test_msg[15] = "USART 1 RX task start";
+  // sl_iostream_write(exp_iostream, test_msg, strlen(test_msg));
   //test
 
   for(;;)
-    {
-      sl_iostream_read(exp_iostream, rbuffer, SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE, &bread);
-      CC_WakeUp_stayAwake3s();
+  {
+    sl_iostream_read(exp_iostream, rbuffer, SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE, &bread);
+    //CC_WakeUp_stayAwake3s();
 
-      if (bread > 0)
+    if (bread > 0)
+    {
+      for (size_t i = 0; i < bread; i++)
       {
-        for (size_t i = 0; i < bread; i++)
+        ret = xQueueSend(UARTTxQueue, &rbuffer[i], 1);
+        if (ret == pdFAIL) 
         {
-          ret = xQueueSend(UARTTxQueue, &rbuffer[i], 1);
-          if (ret == pdFAIL) 
-          {
-            DPRINT("Failed to send RX data to queue\n");
-          }
+          DPRINT("Failed to send RX data to queue\n");
         }
       }
-      vTaskDelay(UART_RX_TASK_DELAY_MS);
     }
+      //vTaskDelay(UART_RX_TASK_DELAY_MS);
+  }
 }
 
 void UARTDataHndlTask(void)
 {
+  static uart_handler_state_t uart_hndlr_state = UART_HNDLR_IDLE;
+  static uint8_t rx_data[SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE] = {'\0'};
+  static size_t data_tail = 0;
+  static size_t prev_data_tail = 0;
+  static uint32_t last_rx_time = 0;
+  static uint32_t task_time = 0;
   uint8_t rx_symbol = 0x00;
   BaseType_t ret;
 
   //test
-  char test_msg[15] = "USART 1 HNDL task start \r\n";
-  sl_iostream_write(exp_iostream, test_msg, strlen(test_msg));
+  // char test_msg[15] = "USART 1 HNDL task start \r\n";
+  // sl_iostream_write(exp_iostream, test_msg, strlen(test_msg));
   //test
 
   for(;;)
     {
-      ret = xQueueReceive(UARTTxQueue, &rx_symbol, 1);
-      
-      if (ret == pdPASS)
+      task_time += UART_DATA_HNDL_TASK_DELAY_MS;
+
+      switch (uart_hndlr_state)
       {
-        rx_data[data_tail] = rx_symbol;
-        data_tail ++;
+      case UART_HNDLR_IDLE:
+        // receive first symbol of data packet
+        ret = xQueueReceive(UARTTxQueue, &rx_symbol, 0);
+        if (ret == pdPASS)
+        {
+          if(0 == strlen(rx_data)) // if rx data is empty (start receiving)
+          {
+            uart_hndlr_state = UART_HNDLR_RX_IN_PROGRESS;
+            rx_data[data_tail] = rx_symbol;
+            data_tail ++;
+          }
+        }
+        break;
+      
+      case UART_HNDLR_RX_IN_PROGRESS:
+          // receive next rx sumbols
+          ret = xQueueReceive(UARTTxQueue, &rx_symbol, 0);
+          if (ret == pdPASS)
+          {
+            rx_data[data_tail] = rx_symbol;
+            data_tail ++;
+          } 
+          // update last symbol rx time
+          if (prev_data_tail != data_tail)
+          {
+            prev_data_tail = data_tail;
+            //last_rx_time = OS_Tick_GetCount();
+            last_rx_time = task_time;
+          }
+          // check RX timeout
+          //if ((OS_Tick_GetCount() - last_rx_time) > UART_DATA_HNDL_RX_SYMBOL_WAIT_TIME)
+          if (last_rx_time > task_time)
+          {
+            //rollback counter event
+            last_rx_time = task_time;
+          }
+          
+          if ((task_time - last_rx_time) > UART_DATA_HNDL_RX_SYMBOL_WAIT_TIME)
+          {
+            uart_hndlr_state = UART_HNDLR_RX_ERROR;
+          }// check if all data is received
+          else 
+          {
+            if (true == uart_all_data_is_received(rx_data, data_tail))
+            {
+              uart_hndlr_state = UART_HNDLR_RX_COMPLITED;
+            }
+          }         
+        break;
+
+      case UART_HNDLR_RX_COMPLITED:
+          // parse rx data and send command to command queue
+          if (true == uart_data_validator(rx_data, data_tail))
+          {
+            uart_hndlr_state = UART_HNDLR_RX_OK;
+          }
+          else
+          {
+            uart_hndlr_state = UART_HNDLR_RX_ERROR;
+          }           
+        break; 
+
+      case UART_HNDLR_RX_OK:
+          if (true == uart_data_parser(rx_data))
+          {
+            last_rx_time = 0;
+            prev_data_tail = 0;
+            data_tail = 0;
+            memset(rx_data, '\0', sizeof(rx_data));
+            uart_hndlr_state = UART_HNDLR_IDLE;
+          }
+          else
+          {
+            uart_hndlr_state = UART_HNDLR_RX_ERROR;
+          }
+        break;
+
+      case UART_HNDLR_RX_ERROR:
+          last_rx_time = 0;
+          prev_data_tail = 0;
+          data_tail = 0;
+          memset(rx_data, '\0', sizeof(rx_data));
+          //TODO: send error state to main chip. delete all wrong rx data
+          // reset system state
+          uart_hndlr_state = UART_HNDLR_IDLE;
+        break;  
+
+      default:
+        break;
       }
       
       //TODO: IPC data processing
       //test
-      if (true == setting_hndrl_test(rx_data))
-      {
-        data_tail = 0;
-        memset(rx_data, 0, sizeof(rx_data));
-      } else if (true == battery_class_send_status(rx_data, 0) )
-      {
-        data_tail = 0;
-        memset(rx_data, 0, sizeof(rx_data));
-      } else if (true == notification_class_uart_data_proc(rx_data, strlen(rx_data)) )
-      {
-        data_tail = 0;
-        memset(rx_data, 0, sizeof(rx_data));
-      }
-      
-            
+      // if (true == setting_hndrl_test(rx_data))
+      // {
+      //   data_tail = 0;
+      //   memset(rx_data, 0, sizeof(rx_data));
+      // } 
+      // else if (true == battery_class_send_status(rx_data, 0) )
+      // {
+      //   data_tail = 0;
+      //   memset(rx_data, 0, sizeof(rx_data));
+      // } 
+      // else if (true == notification_class_uart_data_proc(rx_data, strlen(rx_data)) )
+      // {
+      //   data_tail = 0;
+      //   memset(rx_data, 0, sizeof(rx_data));
+      // }  
+
+      // if (data_tail > (SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE - 1))
+      // {
+      //   data_tail = 0;
+      //   memset(rx_data, 0, sizeof(rx_data));
+      // }
       //test
-      if (data_tail > (SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE - 1))
-      {
-        data_tail = 0;
-        memset(rx_data, 0, sizeof(rx_data));
-      }
-            // if(bread > 0)
-            // {
-            //   CC_WakeUp_stayAwake3s();
 
-            //   if ( false == TimerIsActive(&UARTCommTimer))
-            //   {
-            //     TimerStart(&UARTCommTimer, UART_TIMER_RX_WAIT_MS);
-            //   }
-            //   else
-            //   {
-            //     TimerRestart(&UARTCommTimer);
-            //   }
-
-            //   // Echo for test
-            //   sl_iostream_write(exp_iostream, rbuffer, bread);
-            //   // end test
-            //   bread = 0;
-            // }
-
-            // if(get_timer_flag() == true)
-            // {
-            //   DebugPrintf("timer is trig \r\n");
-            //   set_timer_flag(false);
-            //   //TimerStop(&UARTCommTimer);
-            // }
-      vTaskDelay(UART__DATA_HNDL_TASK_DELAY_MS);
+      vTaskDelay(UART_DATA_HNDL_TASK_DELAY_MS);
     }
 }
+
+/******* UART DATA processing functions ********/
+static void uart_send_responce_data_frame(uart_command_data_t data)
+{
+  char data_buf[UART_DATA_FRAME_LEN_MIN] = {0};
+  // set command to responce
+  data_buf[UART_DATA_COMMAND_POS] = data.command;
+  // set responce bit in type data byte
+  SET_BIT(data_buf[UART_DATA_COMMAND_TYPE_POS], UART_DATA_PACKET_TYPE_POS);
+  // set data frame len
+  data_buf[UART_DATA_LEN_POSITION] = 4;
+  // set crc calculated data
+  //data_buf[UART_DATA_CRC_POSITION] = calc_crc8(data_buf, UART_DATA_FRAME_LEN_MIN - 1);
+  // test
+  data_buf[UART_DATA_CRC_POSITION] = 0;
+  // test end
+  DebugPrintf("Send Responce: %d, %d, %d, %d", data_buf[UART_DATA_COMMAND_POS], data_buf[UART_DATA_COMMAND_TYPE_POS], data_buf[UART_DATA_LEN_POSITION], data_buf[UART_DATA_CRC_POSITION]);
+
+  sl_iostream_write(exp_iostream, data_buf, UART_DATA_FRAME_LEN_MIN);
+
+}
+
+static bool uart_data_from_z_parser(uart_command_data_t *current_data_from_z_to_s, uart_z_data_t data_from_z_wave)
+{
+  bool status = false;
+
+  switch (data_from_z_wave.z_wave_module)
+  {
+    case Z_WAWE_NOTIFICATION_MODULE:
+      /* code */
+      break;
+
+    case Z_WAWE_CONFIGURATION_MODULE:
+      /* code */
+      break;
+
+    case Z_WAWE_BATTERY_MODULE:
+      DebugPrintf("Get data from battery class \n");
+      status = class_battery_to_ipc_parser(current_data_from_z_to_s, data_from_z_wave);
+      break;
+
+    case Z_WAWE_RESET_LOCALLY_MODULE:
+      /* code */
+      break;
+
+    default:
+
+      break;
+  }
+  
+  return status;
+}
+
+static bool uart_data_from_s_parser(uart_command_data_t *data_from_s_to_z)
+{
+  bool status = false;
+
+  switch (data_from_s_to_z->command)
+  {
+    case UART_CMD_FROM_S_TO_Z_PARAMETER_SET:
+      DebugPrintf("Set parameter from S to Z \n");
+      /* code */
+      break;
+
+    case UART_CMD_FROM_S_TO_Z_NOTIFICATION_SET:
+      DebugPrintf("Set notification from S to Z \n");
+      break;
+
+    case UART_CMD_FROM_S_TO_Z_BATT_LVL_SET:
+      DebugPrintf("Set Battery lvl from S to Z \n");
+      status = ipc_to_class_battery_parser(data_from_s_to_z);
+      break;
+
+    case UART_CMD_FROM_S_TO_Z_RESET_Z_WAVE:
+      /* code */
+      break;
+
+    default:
+
+      break;
+  }
+  
+  return status;
+}
+
+static void uart_send_request_data_frame(uart_command_data_t *data)
+{
+  char data_buf[UART_DATA_FRAME_LEN_MAX] = {0};
+
+  // set command
+  data_buf[UART_DATA_COMMAND_POS] = data->command;
+  // set comman type = request
+  CLR_BIT(data_buf[UART_DATA_COMMAND_TYPE_POS], UART_DATA_PACKET_TYPE_POS);
+  // set data frame len
+  data_buf[UART_DATA_LEN_POSITION] = strlen(data->command_data) + UART_DATA_HEAD_LEN;
+
+  memcpy(data_buf + UART_DATA_HEAD_LEN, data->command_data, strlen(data->command_data));
+
+  // calculate crc
+#if UART_DATA_FRAME_CHECK_CRC == 1
+  data_buf[UART_DATA_CRC_POSITION] = uart_frame_crc_calculator(data_buf, data_buf[UART_DATA_LEN_POSITION]);
+#endif
+
+  DebugPrintf("Request_data len: %d \n",  data_buf[UART_DATA_LEN_POSITION]);
+  DebugPrintf("Request_data: ");
+  for (size_t i = 0; i < data_buf[UART_DATA_LEN_POSITION]; i++)
+  {
+    DebugPrintf("%x ", data_buf[i]);
+  }
+  DebugPrintf("\n");
+
+  sl_iostream_write(exp_iostream, data_buf, data_buf[UART_DATA_LEN_POSITION]);
+}
+
+static bool uart_check_responce_packet_from_s(uart_command_data_t responce_data, uart_command_data_t request_data)
+{
+  bool status = false;
+  // check if request command and responce command is the same
+  if ((responce_data.command == request_data.command)
+    && (responce_data.packet_type == UART_RESPONCE_PACKET))
+  {
+    status = true;
+  }
+  return status;
+}
+
+void UARTDataProcTask(void)
+{
+ BaseType_t ret; 
+ static uint32_t task_time_cnt = 0;
+ static uint32_t start_resp_time_ms = 0;
+ static uint8_t request_cnt = 0;
+
+ static uart_command_data_t data_from_s_to_z = {0};
+ static uart_command_data_t current_data_from_z_to_s = {0};
+ static uart_z_data_t data_from_z_wave = {0};
+
+ static uart_data_proc_mode_t data_proc_current_state = UART_DATA_PROC_IDLE;
+  
+  for(;;)
+  {
+    task_time_cnt += UART_DATA_PROC_TASK_DELAY_MS;
+
+    switch (data_proc_current_state)
+    {
+    case UART_DATA_PROC_IDLE:
+      // if data to z-wave
+      ret = xQueueReceive(UARTSendToZwaveDataQueue, &data_from_s_to_z, 0);
+      if (ret == pdPASS)
+      {
+        if (data_from_s_to_z.packet_type == UART_REQUEST_PACKET)
+        {
+          DebugPrintf("Receive request packet from S \n");
+          if (true == uart_data_from_s_parser(&data_from_s_to_z))
+          {
+            data_proc_current_state = UART_DATA_PROC_SEND_RESP;
+          }
+        }
+      }
+
+      // if data from z-wawe
+      ret = xQueueReceive(UARTSendFromZwaveDataQueue, &data_from_z_wave, 0);
+      if (ret == pdPASS)
+      {
+        DebugPrintf("Get data from z-wave \n");
+        if (true == uart_data_from_z_parser(&current_data_from_z_to_s, data_from_z_wave))
+        {
+          DebugPrintf("Get data from z-wave is valid \n");
+          data_proc_current_state = UART_DATA_PROC_SEND_REQUEST;
+          request_cnt = 0;
+        }
+      }
+      break;
+    case UART_DATA_PROC_SEND_REQUEST:
+      //TODO: parsing data. created packet and send to stm, and go to wait start_resp_time_ms
+      DebugPrintf("send request \n");
+      uart_send_request_data_frame(&current_data_from_z_to_s);
+      start_resp_time_ms = task_time_cnt;
+      data_proc_current_state = UART_DATA_PROC_WAIT_TO_RESP;
+      request_cnt ++;
+      break;
+
+    case UART_DATA_PROC_SEND_RESP:
+      if (UART_FRAME_NO_ERROR == data_from_s_to_z.err_code)
+      {
+        uart_send_responce_data_frame(data_from_s_to_z);
+        memset(&data_from_s_to_z, 0, sizeof(uart_command_data_t));
+      }
+      else
+      {
+        //TODO: processing and send error
+      }
+
+      data_proc_current_state = UART_DATA_PROC_IDLE;
+      break;
+
+    case UART_DATA_PROC_WAIT_TO_RESP:
+      //processing responce packet
+      ret = xQueueReceive(UARTSendToZwaveDataQueue, &data_from_s_to_z, 0);
+      if (ret == pdPASS)
+      {
+        if (true == uart_check_responce_packet_from_s(data_from_s_to_z, current_data_from_z_to_s))
+        {
+          DebugPrintf("Received responce packet: %d, %d, %d \n", data_from_s_to_z.command, data_from_s_to_z.packet_type, data_from_s_to_z.err_code);
+          DebugPrintf("Received responce data len: %d \n", strlen(data_from_s_to_z.command_data));
+          for (size_t i = 0; i < strlen(data_from_s_to_z.command_data); i++)
+          {
+            DebugPrintf(" ,%d", data_from_s_to_z.command_data[i]);
+          }
+          
+          data_proc_current_state = UART_DATA_PROC_IDLE;
+          memset(&data_from_s_to_z, 0, sizeof(uart_command_data_t));
+          memset(&current_data_from_z_to_s, 0, sizeof(uart_command_data_t));
+        }
+      }
+
+      if (start_resp_time_ms > task_time_cnt)
+      {
+        // rollback counter events
+        start_resp_time_ms = task_time_cnt;
+      }
+      
+      if ((task_time_cnt - start_resp_time_ms) > UART_DATA_WAIT_RESPONCE_FROM_S_TIME)
+      {
+        DebugPrintf("Response timeout: %d\n" , request_cnt);
+        if( request_cnt < UART_TRY_TO_REQUEST_DATA_MAX_VAL)
+        {
+          data_proc_current_state = UART_DATA_PROC_SEND_REQUEST;
+        }
+        else
+        {
+          data_proc_current_state = UART_DATA_PROC_IDLE;
+          memset(&current_data_from_z_to_s, 0, sizeof(uart_command_data_t));
+        }
+      }      
+      break;  
+    
+    default:
+      break;
+    }
+    vTaskDelay(UART_DATA_PROC_TASK_DELAY_MS);
+  }
+}
+
 
 void uart_handler_init(void)
 {
@@ -215,35 +723,45 @@ void uart_handler_init(void)
   BaseType_t xReturned;
   bool status = false;
 
-  xReturned = xTaskCreate((TaskFunction_t)UARTDataHndlTask, "UART_data_proc_task", 1024, NULL, 11, NULL);
+  xReturned = xTaskCreate((TaskFunction_t)UARTDataHndlTask, "UART_data_hndlr_task", 1024, NULL, 11, NULL);
   if( xReturned == pdPASS )
   {
-    DebugPrintf("UART handler task created \n");
+    DebugPrintf("UART_data_hndlr_task \n");
   }
   else
   {
-    DebugPrintf("task not created \n");
+    DebugPrintf("UART_data_hndlr_task not created \n");
   }
 
   xReturned = xTaskCreate((TaskFunction_t)UARTRxTask, "uart_rx_task", 1024, NULL, 12, NULL);
   if( xReturned == pdPASS )
   {
-    DebugPrintf("UART handler task created \n");
+    DebugPrintf("uart_rx_task \n");
   }
   else
   {
-    DebugPrintf("task not created \n");
+    DebugPrintf("uart_rx_task not created \n");
+  }
+
+  xReturned = xTaskCreate((TaskFunction_t)UARTDataProcTask, "uart_data_proc_task", 1024, NULL, 12, NULL);
+  if( xReturned == pdPASS )
+  {
+    DebugPrintf("uart_data_proc_task \n");
+  }
+  else
+  {
+    DebugPrintf("uart_data_proc_task not created \n");
   }
 
   status = uart_init_queue();
   if (true == status)
   {
-    DebugPrintf("UART RX queue created \n");
+    DebugPrintf("UART  queues created \n");
     status = true;
   }
   else
   {
-    DebugPrintf("UART RX queue not created \n");
+    DebugPrintf("UART  queues not created \n");
     status = false;
   }
 

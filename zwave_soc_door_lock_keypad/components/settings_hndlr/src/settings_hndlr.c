@@ -80,4 +80,3 @@ bool setting_hndrl_test(uint8_t * notifications)
     }
   return status;
 }
-

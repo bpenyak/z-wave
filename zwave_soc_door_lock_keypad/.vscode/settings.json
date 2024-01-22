@@ -1,5 +1,6 @@
 {
   "files.associations": {
-    "sl_power_manager.h": "c"
+    "sl_power_manager.h": "c",
+    "battery_class_hndlr.h": "c"
   }
 }

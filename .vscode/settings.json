@@ -1,6 +1,10 @@
 {
   "files.associations": {
     "cc_usercode.h": "c",
-    "cc_doorlock.h": "c"
+    "cc_doorlock.h": "c",
+    "cc_notification.h": "c",
+    "battery_class_hndlr.h": "c",
+    "ipc_battery_class_adapter.h": "c",
+    "debugprint.h": "c"
   }
 }
