@@ -28,12 +28,22 @@
  *
  ******************************************************************************/
 #include "sl_event_handler.h"
+#include "stdio.h"
 
 void sl_system_init(void)
 {
   sl_platform_init();
+
   sl_driver_init();
   sl_service_init();
   sl_stack_init();
   sl_internal_app_init();
+
+//  uint32_t wait_counter = 0;
+//
+//  while(wait_counter < 1000000)
+//  {
+//      wait_counter ++;
+//  }
+
 }

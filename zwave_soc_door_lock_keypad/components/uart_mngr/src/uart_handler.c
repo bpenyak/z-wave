@@ -50,6 +50,8 @@
 #include "settings_hndlr.h"
 #include "os_tick.h"
 #include "ipc_battery_class_adapter.h"
+#include "settings_hndlr.h"
+#include "ipc_notifications_class_adapter.h"
 
 sl_iostream_t * exp_iostream = NULL;
 static bool timer_flag = false;
@@ -263,7 +265,7 @@ static bool uart_data_validator(uint8_t *data, uint8_t len)
   
   if ((true == data_len_is_valid)
     && (true == command_is_valid)
-#if UART_DATA_FRAME_CHECK_CRC == 1
+#if UART_DATA_FRAME_USING_CRC_RSP == 1
     && (true == data_frame_crc_is_valid)
 #endif    
     )
@@ -311,6 +313,9 @@ void UARTRxTask(void)
   // sl_iostream_write(exp_iostream, test_msg, strlen(test_msg));
   //test
 
+  //vTaskDelay(1000);
+  //memset(rbuffer, 0, sizeof(rbuffer));
+
   for(;;)
   {
     sl_iostream_read(exp_iostream, rbuffer, SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE, &bread);
@@ -327,7 +332,7 @@ void UARTRxTask(void)
         }
       }
     }
-      //vTaskDelay(UART_RX_TASK_DELAY_MS);
+    vTaskDelay(UART_RX_TASK_DELAY_MS);
   }
 }
 
@@ -346,7 +351,9 @@ void UARTDataHndlTask(void)
   // char test_msg[15] = "USART 1 HNDL task start \r\n";
   // sl_iostream_write(exp_iostream, test_msg, strlen(test_msg));
   //test
-
+  //vTaskDelay(1000);
+  //memset(rx_data, 0, sizeof(rx_data));
+  
   for(;;)
     {
       task_time += UART_DATA_HNDL_TASK_DELAY_MS;
@@ -488,7 +495,7 @@ static void uart_send_responce_data_frame(uart_command_data_t data)
   // test
   data_buf[UART_DATA_CRC_POSITION] = 0;
   // test end
-  DebugPrintf("Send Responce: %d, %d, %d, %d", data_buf[UART_DATA_COMMAND_POS], data_buf[UART_DATA_COMMAND_TYPE_POS], data_buf[UART_DATA_LEN_POSITION], data_buf[UART_DATA_CRC_POSITION]);
+  DebugPrintf("Send Responce: %d, %d, %d, %d \n", data_buf[UART_DATA_COMMAND_POS], data_buf[UART_DATA_COMMAND_TYPE_POS], data_buf[UART_DATA_LEN_POSITION], data_buf[UART_DATA_CRC_POSITION]);
 
   sl_iostream_write(exp_iostream, data_buf, UART_DATA_FRAME_LEN_MIN);
 
@@ -538,6 +545,7 @@ static bool uart_data_from_s_parser(uart_command_data_t *data_from_s_to_z)
 
     case UART_CMD_FROM_S_TO_Z_NOTIFICATION_SET:
       DebugPrintf("Set notification from S to Z \n");
+      status = ipc_to_class_notifications_parser(data_from_s_to_z);
       break;
 
     case UART_CMD_FROM_S_TO_Z_BATT_LVL_SET:
@@ -546,7 +554,7 @@ static bool uart_data_from_s_parser(uart_command_data_t *data_from_s_to_z)
       break;
 
     case UART_CMD_FROM_S_TO_Z_RESET_Z_WAVE:
-      /* code */
+      status = ipc_to_reset_device(data_from_s_to_z->command_data);
       break;
 
     default:
@@ -571,7 +579,7 @@ static void uart_send_request_data_frame(uart_command_data_t *data)
   memcpy(data_buf + UART_DATA_HEAD_LEN, data->command_data, strlen(data->command_data));
 
   // calculate crc
-#if UART_DATA_FRAME_CHECK_CRC == 1
+#if UART_DATA_FRAME_USING_CRC_REQ == 1
   data_buf[UART_DATA_CRC_POSITION] = uart_frame_crc_calculator(data_buf, data_buf[UART_DATA_LEN_POSITION]);
 #endif
 
@@ -610,6 +618,11 @@ void UARTDataProcTask(void)
  static uart_z_data_t data_from_z_wave = {0};
 
  static uart_data_proc_mode_t data_proc_current_state = UART_DATA_PROC_IDLE;
+ 
+ //vTaskDelay(1000);
+ //memset(&data_from_s_to_z, 0, sizeof(uart_command_data_t));
+ //memset(&current_data_from_z_to_s, 0, sizeof(uart_command_data_t));
+ //memset(&data_from_z_wave, 0, sizeof(uart_z_data_t));
   
   for(;;)
   {
@@ -743,7 +756,7 @@ void uart_handler_init(void)
     DebugPrintf("uart_rx_task not created \n");
   }
 
-  xReturned = xTaskCreate((TaskFunction_t)UARTDataProcTask, "uart_data_proc_task", 1024, NULL, 12, NULL);
+  xReturned = xTaskCreate((TaskFunction_t)UARTDataProcTask, "uart_data_proc_task", (1024 * 2), NULL, 12, NULL);
   if( xReturned == pdPASS )
   {
     DebugPrintf("uart_data_proc_task \n");
