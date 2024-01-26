@@ -189,19 +189,9 @@ bool notification_class_set_notification(uint8_t *command_data)
   bool status = false;
 
   notification_class_hndlr_data_t notification_data = {0};
-  //uint8_t command_data[NOTIFICATIO_DATA_POSITION_MAX] = {0};
-
-  //ASSERT(NULL == notifications);
 
   do
   {
-    // if (check_notification_argument_len(notification_len))
-    // {
-    //   break;
-    // }
-    
-    //parsing_notification_arg(notifications, notification_len, &command_data);
-
     if(true == notification_data_validator(command_data))
     {
       notification_data.alarm_type = command_data[NOTIFICATION_ALARM_TYPE_POS];

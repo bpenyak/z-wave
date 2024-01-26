@@ -279,7 +279,6 @@ event_manager(const uint8_t event)
     case EVENT_SYSTEM_LEARNMODE_START:
     {
       SApplicationHandles *appHandles;
-
       appHandles = ZAF_getAppHandle();
       if (EINCLUSIONSTATE_EXCLUDED != appHandles->pNetworkInfo->eInclusionState) {
         DPRINT("LEARN_MODE_EXCLUSION\r\n");
@@ -294,12 +293,10 @@ event_manager(const uint8_t event)
     }
     case EVENT_SYSTEM_LEARNMODE_STOP:
       ZAF_setNetworkLearnMode(E_NETWORK_LEARN_MODE_DISABLE);
-
       learn_mode_finished_or_stop();
       break;
     case EVENT_SYSTEM_LEARNMODE_FINISHED:
       zaf_learn_mode_finished();
-
       learn_mode_finished_or_stop();
       break;
     case EVENT_SYSTEM_FLUSHMEM_READY:
@@ -313,6 +310,7 @@ event_manager(const uint8_t event)
       }
       break;
     case EVENT_SYSTEM_RESET:
+      // test
       resetInProgress = true;
       if (zaf_event_distributor_is_primary_controller()) {
         DPRINT("Primary controller. Skip Device Reset Locally Notification.\n");

@@ -18,6 +18,7 @@
 #include "CC_UserCode.h"
 #include "cc_user_code_config.h"
 #include "AppTimer.h"
+
  
 
 void settings_set_learn_mode(bool is_called_from_isr)
@@ -78,5 +79,36 @@ bool setting_hndrl_test(uint8_t * notifications)
         status = true;
       }
     }
+  return status;
+}
+
+
+bool ipc_to_reset_device(uint8_t *data_from_s_to_z)
+{
+  bool status = false;
+
+  if (0 < strlen(data_from_s_to_z))
+  {
+    switch (data_from_s_to_z[SETTINGS_HNDLR_COMMAND_POS])
+    {
+    case SETTINGS_HNDLR_COMMAND_SOFT_START:
+      //DebugPrintf("SmartStart command \n");
+      settings_set_learn_mode(false);
+      vTaskDelay(1000);
+      break;
+
+    case SETTINGS_HNDLR_COMMAND_DELETE_CONNECTION_INFO:
+      //DebugPrintf("System reset command \n");
+      settings_set_system_reset_mode(false);
+      vTaskDelay(1000);
+      break;
+
+    default:
+      break;
+    }
+
+    //status = true;
+  }
+  
   return status;
 }
