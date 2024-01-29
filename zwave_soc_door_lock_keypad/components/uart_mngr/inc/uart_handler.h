@@ -106,6 +106,7 @@ typedef struct
   uart_command_type_t command;
   uart_data_packet_type_t packet_type;
   uart_data_packet_err_code_t err_code;
+  uint8_t command_data_len;
   uint8_t command_data[SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE];
 }uart_command_data_t;
 

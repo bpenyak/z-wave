@@ -491,10 +491,11 @@ static void uart_send_responce_data_frame(uart_command_data_t data)
   // set data frame len
   data_buf[UART_DATA_LEN_POSITION] = 4;
   // set crc calculated data
-  //data_buf[UART_DATA_CRC_POSITION] = calc_crc8(data_buf, UART_DATA_FRAME_LEN_MIN - 1);
-  // test
+#if UART_DATA_FRAME_USING_CRC_RSP == 1
+  data_buf[UART_DATA_CRC_POSITION] = calc_crc8(data_buf, UART_DATA_FRAME_LEN_MIN - 1);
+#else
   data_buf[UART_DATA_CRC_POSITION] = 0;
-  // test end
+#endif
   DebugPrintf("Send Responce: %d, %d, %d, %d \n", data_buf[UART_DATA_COMMAND_POS], data_buf[UART_DATA_COMMAND_TYPE_POS], data_buf[UART_DATA_LEN_POSITION], data_buf[UART_DATA_CRC_POSITION]);
 
   sl_iostream_write(exp_iostream, data_buf, UART_DATA_FRAME_LEN_MIN);
@@ -508,7 +509,7 @@ static bool uart_data_from_z_parser(uart_command_data_t *current_data_from_z_to_
   switch (data_from_z_wave.z_wave_module)
   {
     case Z_WAWE_NOTIFICATION_MODULE:
-      /* code */
+      status = class_notifications_to_ipc_parser(current_data_from_z_to_s, data_from_z_wave);
       break;
 
     case Z_WAWE_CONFIGURATION_MODULE:
@@ -574,9 +575,12 @@ static void uart_send_request_data_frame(uart_command_data_t *data)
   // set comman type = request
   CLR_BIT(data_buf[UART_DATA_COMMAND_TYPE_POS], UART_DATA_PACKET_TYPE_POS);
   // set data frame len
-  data_buf[UART_DATA_LEN_POSITION] = strlen(data->command_data) + UART_DATA_HEAD_LEN;
+  if ((data->command_data_len + UART_DATA_HEAD_LEN) <= UART_DATA_FRAME_LEN_MAX)
+  {
+     data_buf[UART_DATA_LEN_POSITION] = data->command_data_len + UART_DATA_HEAD_LEN;
+  } 
 
-  memcpy(data_buf + UART_DATA_HEAD_LEN, data->command_data, strlen(data->command_data));
+  memcpy(data_buf + UART_DATA_HEAD_LEN, data->command_data, data->command_data_len);
 
   // calculate crc
 #if UART_DATA_FRAME_USING_CRC_REQ == 1
@@ -618,12 +622,7 @@ void UARTDataProcTask(void)
  static uart_z_data_t data_from_z_wave = {0};
 
  static uart_data_proc_mode_t data_proc_current_state = UART_DATA_PROC_IDLE;
- 
- //vTaskDelay(1000);
- //memset(&data_from_s_to_z, 0, sizeof(uart_command_data_t));
- //memset(&current_data_from_z_to_s, 0, sizeof(uart_command_data_t));
- //memset(&data_from_z_wave, 0, sizeof(uart_z_data_t));
-  
+   
   for(;;)
   {
     task_time_cnt += UART_DATA_PROC_TASK_DELAY_MS;

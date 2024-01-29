@@ -24,6 +24,7 @@ typedef struct
 {
   uart_z_data_module_t z_wave_module;
   uint8_t command;
+  uint8_t command_data_len;
   uint8_t command_data[SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE];
 }uart_z_data_t;
 

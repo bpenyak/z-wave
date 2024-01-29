@@ -59,6 +59,8 @@
 #include "zaf_transport_tx.h"
 #include "zaf_config_api.h"
 #include "cc_notification_io.h"
+#include "uart_handler_common_types.h"
+#include "ipc_notifications_class_adapter.h"
 
 //#define DEBUGPRINT
 #include "DebugPrint.h"
@@ -225,6 +227,8 @@ bool notification_report_get_data(notification_type_t* pType,
                                   uint8_t* pEvent,
                                   NOTIFICATION_STATUS* pStatus)
 {
+  uart_z_data_t notif_data ={0};
+
   DPRINTF("notification_report_get_data Type %d  ep %d event %d\n", *pType, endpoint, *pEvent);
   if (!endpoint) {
     endpoint = zaf_config_get_default_endpoint();
@@ -258,11 +262,26 @@ bool notification_report_get_data(notification_type_t* pType,
         //if event is non-supported, return "unknown event" (CC:0071.03.04.11.009)
         *pEvent = NOTIFICATION_EVENT_UNKNOWN_EVENT;
       } else {
-        *pEvent = cc_notification_get_current_event((uint8_t)index);
+        // test
+        // *pEvent = cc_notification_get_current_event((uint8_t)index);
       }
     }
   }
   *pStatus = cc_notification_get_status((uint8_t)index);
+
+  // processing notification data for UART sending
+
+  notif_data.z_wave_module = Z_WAWE_NOTIFICATION_MODULE;
+  notif_data.command = IPC_NOTIFICATION_CLASS_COMMAND_GET;
+  notif_data.command_data_len = IPC_NOTIFICATION_CLASS_COMMAND_DATA_LEN;
+  notif_data.command_data[IPC_NOTIFICATION_ALARM_TYPE_POS] = 0x00;
+  notif_data.command_data[IPC_NOTIFICATION_ALARM_LEVEL_POS] = 0x00;
+  notif_data.command_data[IPC_NOTIFICATION_NOTIF_TYPE_POS] = *pType;
+  notif_data.command_data[IPC_NOTIFICATION_EVENT_POS] = *pEvent;
+  DebugPrintf("NOTIFICATION_CLASS GET is triggered \n");
+  uart_set_data_to_queue_from_z_to_s(notif_data);
+  // end processing
+
   return true;
 }
 

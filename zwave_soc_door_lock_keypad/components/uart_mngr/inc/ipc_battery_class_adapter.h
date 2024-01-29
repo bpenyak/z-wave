@@ -20,6 +20,8 @@
 
 #define IPC_BATTERY_COMMAND_DATA_PROC_POS     0x00
 
+#define IPC_BATTERY_COMMAND_DATA_LEN          0
+
 bool class_battery_to_ipc_parser(uart_command_data_t *current_data_from_z_to_s, uart_z_data_t data_from_z_wave);
 bool ipc_to_class_battery_parser(uart_command_data_t *data_from_s_to_z);
 
