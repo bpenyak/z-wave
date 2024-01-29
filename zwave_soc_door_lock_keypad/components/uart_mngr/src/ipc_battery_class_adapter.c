@@ -16,6 +16,7 @@ bool class_battery_to_ipc_parser(uart_command_data_t *current_data_from_z_to_s, 
     current_data_from_z_to_s->command = UART_CMD_FROM_Z_TO_S_BATT_LVL_GET;
     current_data_from_z_to_s->packet_type = UART_REQUEST_PACKET; 
     current_data_from_z_to_s->err_code = UART_FRAME_NO_ERROR;
+    current_data_from_z_to_s->command_data_len = data_from_z_wave.command_data_len;
 
     DebugPrintf("data battery class get len: %d\n", strlen(data_from_z_wave.command_data));
     memcpy(current_data_from_z_to_s->command_data, data_from_z_wave.command_data, strlen(data_from_z_wave.command_data));

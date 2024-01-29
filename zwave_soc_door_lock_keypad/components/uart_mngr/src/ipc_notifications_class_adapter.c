@@ -9,24 +9,23 @@
 bool class_notifications_to_ipc_parser(uart_command_data_t *current_data_from_z_to_s, uart_z_data_t data_from_z_wave)
 {
   bool status = false;
-  UNUSED(current_data_from_z_to_s);
-  UNUSED(data_from_z_wave);
-  // switch (data_from_z_wave.command)
-  // {
-  // case IPC_BATTERY_COMMAND_GET:
-  //   DebugPrintf("data battery class is GET \n");
-  //   current_data_from_z_to_s->command = UART_CMD_FROM_Z_TO_S_BATT_LVL_GET;
-  //   current_data_from_z_to_s->packet_type = UART_REQUEST_PACKET; 
-  //   current_data_from_z_to_s->err_code = UART_FRAME_NO_ERROR;
+   switch (data_from_z_wave.command)
+   {
+   case IPC_NOTIFICATION_CLASS_COMMAND_GET:
+     DebugPrintf("Notification class is GET \n");
+     current_data_from_z_to_s->command = UART_CMD_FROM_Z_TO_S_NOTIFICATION_GET;
+     current_data_from_z_to_s->packet_type = UART_REQUEST_PACKET;
+     current_data_from_z_to_s->err_code = UART_FRAME_NO_ERROR;
+     current_data_from_z_to_s->command_data_len = data_from_z_wave.command_data_len;
 
-  //   DebugPrintf("data battery class get len: %d\n", strlen(data_from_z_wave.command_data));
-  //   memcpy(current_data_from_z_to_s->command_data, data_from_z_wave.command_data, strlen(data_from_z_wave.command_data));
-  //   status = true;
-  //   break;
+     DebugPrintf("data notification class get len: %d\n", current_data_from_z_to_s->command_data_len);
+     memcpy(current_data_from_z_to_s->command_data, data_from_z_wave.command_data, current_data_from_z_to_s->command_data_len);
+     status = true;
+     break;
   
-  // default:
-  //   break;
-  // }
+   default:
+     break;
+   }
 
   return status;
 }

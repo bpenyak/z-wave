@@ -50,8 +50,8 @@ CC_Battery_handler(
 {
   UNUSED(cmdLength);
   UNUSED(pFrameOut);
-  UNUSED(pFrameOutLength);
   uart_z_data_t data = {0};
+  UNUSED(pFrameOutLength);
 
   if (pCmd->ZW_Common.cmd == BATTERY_GET)
   {
@@ -70,6 +70,7 @@ CC_Battery_handler(
     DebugPrintf("BATTERY_CLASS GET is triggered \n");
     data.z_wave_module = Z_WAWE_BATTERY_MODULE;
     data.command = IPC_BATTERY_COMMAND_GET;
+    data.command_data_len = IPC_BATTERY_COMMAND_DATA_LEN;
     uart_set_data_to_queue_from_z_to_s(data);
 
     return RECEIVED_FRAME_STATUS_SUCCESS;
