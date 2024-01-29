@@ -227,11 +227,9 @@ void Transport_ApplicationCommandHandler(
   if (RECEIVED_FRAME_STATUS_CC_NOT_FOUND != status) {
     if (0 < output.length && RECEIVED_FRAME_STATUS_FAIL != status) {
       // The CC handler put something into the output buffer => Transmit it.
-      // test
-      //zaf_tx_options_t tx_options;
-      //zaf_transport_rx_to_tx_options(&rxOptEx, &tx_options);
+      zaf_tx_options_t tx_options;
+      zaf_transport_rx_to_tx_options(&rxOptEx, &tx_options);
       //(void) zaf_transport_tx((uint8_t *)output.frame, output.length, NULL, &tx_options);
-      //
     }
 
     /*

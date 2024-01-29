@@ -263,7 +263,8 @@ bool notification_report_get_data(notification_type_t* pType,
         *pEvent = NOTIFICATION_EVENT_UNKNOWN_EVENT;
       } else {
         // test
-        // *pEvent = cc_notification_get_current_event((uint8_t)index);
+        *pEvent = cc_notification_get_current_event((uint8_t)index);
+        // test end
       }
     }
   }
@@ -497,6 +498,7 @@ CC_Notification_handler(
                                                   &(pFrameOut->ZW_NotificationReport1byteV4Frame.mevent),
                                                   &status)) {
           return RECEIVED_FRAME_STATUS_FAIL;
+          
         }
       }
 
@@ -506,7 +508,8 @@ CC_Notification_handler(
       *pFrameOutLength = size;
 
       return RECEIVED_FRAME_STATUS_SUCCESS;
-
+      //return RECEIVED_FRAME_STATUS_CANCEL;
+    
     case NOTIFICATION_SUPPORTED_GET_V4:
       if(true == Check_not_legal_response_job(rxOpt)) {
         return RECEIVED_FRAME_STATUS_FAIL;
