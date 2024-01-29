@@ -229,7 +229,7 @@ void Transport_ApplicationCommandHandler(
       // The CC handler put something into the output buffer => Transmit it.
       zaf_tx_options_t tx_options;
       zaf_transport_rx_to_tx_options(&rxOptEx, &tx_options);
-      //(void) zaf_transport_tx((uint8_t *)output.frame, output.length, NULL, &tx_options);
+      (void) zaf_transport_tx((uint8_t *)output.frame, output.length, NULL, &tx_options);
     }
 
     /*

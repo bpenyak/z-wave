@@ -263,7 +263,7 @@ bool notification_report_get_data(notification_type_t* pType,
         *pEvent = NOTIFICATION_EVENT_UNKNOWN_EVENT;
       } else {
         // test
-        *pEvent = cc_notification_get_current_event((uint8_t)index);
+        //*pEvent = cc_notification_get_current_event((uint8_t)index);
         // test end
       }
     }
@@ -505,8 +505,8 @@ CC_Notification_handler(
       pFrameOut->ZW_NotificationReport1byteV4Frame.notificationStatus = (uint8_t)status;
       pFrameOut->ZW_NotificationReport1byteV4Frame.notificationType = (uint8_t)type;
 
-      *pFrameOutLength = size;
-
+      //*pFrameOutLength = size;
+      *pFrameOutLength = 0;
       return RECEIVED_FRAME_STATUS_SUCCESS;
       //return RECEIVED_FRAME_STATUS_CANCEL;
     
