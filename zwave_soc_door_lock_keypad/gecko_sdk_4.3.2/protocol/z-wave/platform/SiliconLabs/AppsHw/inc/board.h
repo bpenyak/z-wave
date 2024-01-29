@@ -111,6 +111,8 @@ typedef void (*Board_button_callback_t)(BUTTON_EVENT event, bool is_called_from_
 /* FUNCTIONS                                                             */
 /*************************************************************************/
 
+void button_commant_handler(uint8_t app_event, bool is_called_from_isr);
+
 /**
  * Setup of input/output pins, interrupts, UARTs etc.
  */

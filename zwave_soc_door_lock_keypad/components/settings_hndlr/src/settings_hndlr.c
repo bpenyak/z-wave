@@ -18,6 +18,7 @@
 #include "CC_UserCode.h"
 #include "cc_user_code_config.h"
 #include "AppTimer.h"
+#include "board.h"
 
  
 
@@ -93,14 +94,16 @@ bool ipc_to_reset_device(uint8_t *data_from_s_to_z)
     {
     case SETTINGS_HNDLR_COMMAND_SOFT_START:
       //DebugPrintf("SmartStart command \n");
-      settings_set_learn_mode(false);
-      vTaskDelay(1000);
+      button_commant_handler(EVENT_SYSTEM_LEARNMODE_TOGGLE, false);
+      //settings_set_learn_mode(false);
+      //vTaskDelay(1000);
       break;
 
     case SETTINGS_HNDLR_COMMAND_DELETE_CONNECTION_INFO:
       //DebugPrintf("System reset command \n");
-      settings_set_system_reset_mode(false);
-      vTaskDelay(1000);
+      button_commant_handler(EVENT_SYSTEM_RESET, false);
+      //settings_set_system_reset_mode(false);
+      //vTaskDelay(1000);
       break;
 
     default:

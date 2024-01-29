@@ -129,6 +129,39 @@ static void button_handler(BUTTON_EVENT event, bool is_called_from_isr)
   }
 }
 
+void button_commant_handler(uint8_t app_event, bool is_called_from_isr)
+{
+  uint16_t command_class = COMMAND_CLASS_NO_OPERATION;
+  uint8_t cc_event;
+  void *cc_data;
+
+      /* Outside door handle #1 deactivated?
+       * NB: If DOORHANDLE_BTN is held for more than 5 seconds then BTN_EVENT_LONG_PRESS
+       *     will be received on DOORHANDLE_BTN release instead of BTN_EVENT_UP
+       */
+   
+  if (EVENT_SYSTEM_RESET == app_event)
+  {
+    app_event = EVENT_SYSTEM_RESET;
+  }
+  else if (EVENT_SYSTEM_LEARNMODE_TOGGLE == app_event)
+  {
+    app_event = EVENT_SYSTEM_LEARNMODE_TOGGLE;
+  }
+
+  if (app_event != EVENT_EMPTY)
+  {
+    if (is_called_from_isr)
+    {
+      zaf_event_distributor_enqueue_app_event_from_isr(app_event);
+    }
+    else
+    {
+      zaf_event_distributor_enqueue_app_event(app_event);
+    }
+  }
+}
+
 void app_hw_init(void)
 {
   DPRINT("-----------------------------------\n");
