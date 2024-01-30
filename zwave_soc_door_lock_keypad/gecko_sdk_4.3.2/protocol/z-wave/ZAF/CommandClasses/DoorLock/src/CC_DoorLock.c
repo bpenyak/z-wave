@@ -676,7 +676,7 @@ ZW_WEAK bool door_lock_hw_handle_is_pressed()
 /*
  * This will map this CC to Basic CC, so set commands by Basic CC can be routed to this Command Class for execution.
  */
-//REGISTER_CC_V5(COMMAND_CLASS_DOOR_LOCK, DOOR_LOCK_VERSION_V4, CC_DoorLock_handler, basic_set_mapper, basic_get_mapper, lifeline_reporting, 0, init, reset);
+REGISTER_CC_V5(COMMAND_CLASS_DOOR_LOCK, DOOR_LOCK_VERSION_V4, CC_DoorLock_handler, basic_set_mapper, basic_get_mapper, lifeline_reporting, 0, init, reset);
 
 static void
 door_lock_event_handler(const uint8_t event, const void *data)
@@ -692,4 +692,4 @@ door_lock_event_handler(const uint8_t event, const void *data)
   }
 }
 
-//ZAF_EVENT_DISTRIBUTOR_REGISTER_CC_EVENT_HANDLER(COMMAND_CLASS_DOOR_LOCK, door_lock_event_handler);
+ZAF_EVENT_DISTRIBUTOR_REGISTER_CC_EVENT_HANDLER(COMMAND_CLASS_DOOR_LOCK, door_lock_event_handler);
