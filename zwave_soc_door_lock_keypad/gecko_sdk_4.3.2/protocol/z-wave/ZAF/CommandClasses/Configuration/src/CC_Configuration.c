@@ -28,6 +28,8 @@
 #include <cc_configuration_config_api.h>
 #include <cc_configuration_io.h>
 #include "zaf_transport_tx.h"
+#include "uart_handler_common_types.h"
+#include "ipc_configuration_class_adapter.h"
 
 //#define DEBUGPRINT
 #include "DebugPrint.h"
@@ -844,7 +846,8 @@ cc_configuration_command_get(  RECEIVE_OPTIONS_TYPE_EX *pRxOpt,
                                   ZW_APPLICATION_TX_BUFFER const * pCmd,
                                   const uint8_t cmdLength)
 {
-  UNUSED(cmdLength);
+
+  uart_z_data_t conf_data ={0};
 
   ZW_CONFIGURATION_GET_V4_FRAME const* pCfgGetFrame = &pCmd->ZW_ConfigurationGetV4Frame;
   ZW_APPLICATION_TX_BUFFER txBuf;
@@ -853,45 +856,54 @@ cc_configuration_command_get(  RECEIVE_OPTIONS_TYPE_EX *pRxOpt,
   bool is_io_transaction_success = false;
   zaf_tx_options_t tx_options;
 
-  memset(&txBuf, 0, sizeof(ZW_APPLICATION_TX_BUFFER));
+  //memset(&txBuf, 0, sizeof(ZW_APPLICATION_TX_BUFFER));
 
   if (true == Check_not_legal_response_job(pRxOpt))
   {
     return RECEIVED_FRAME_STATUS_FAIL;
   }
 
-  is_io_transaction_success = cc_configuration_get(parameter_number, &parameter_buffer);
+  // processing notification data for UART sending
+  conf_data.z_wave_module = Z_WAWE_CONFIGURATION_MODULE;
+  conf_data.command = IPC_CONFIGURATION_CLASS_COMMAND_GET;
+  conf_data.command_data_len = (cmdLength - IPC_CONFIGURATION_CLASS_COMMAND_GET_DATA_HEADER_LEN);
+  conf_data.command_data[IPC_CONFIGURATION_CLASS_COMMAND_GET_DATA_POS] = parameter_number;
+  DebugPrintf("CONFIGURATION_CLASS GET is triggered \n");
+  uart_set_data_to_queue_from_z_to_s(conf_data);
+  // end processing
+
+  //is_io_transaction_success = cc_configuration_get(parameter_number, &parameter_buffer);
 
   // Sonarcube error suppress (Dereference of undefined pointer value)
-  if(NULL != parameter_buffer.metadata)
-  {
-    parameter_number = parameter_buffer.metadata->number;
-  }
+  // if(NULL != parameter_buffer.metadata)
+  // {
+  //   parameter_number = parameter_buffer.metadata->number;
+  // }
   
 
-  if(is_io_transaction_success == false)
-  {
-    /*Unknown parameter number, get the first one*/
-    is_io_transaction_success = cc_configuration_get_first_parameter(&parameter_buffer);
-  }
+  // if(is_io_transaction_success == false)
+  // {
+  //   /*Unknown parameter number, get the first one*/
+  //   is_io_transaction_success = cc_configuration_get_first_parameter(&parameter_buffer);
+  // }
 
-  txBuf.ZW_ConfigurationReport4byteV4Frame.cmdClass        = COMMAND_CLASS_CONFIGURATION_V4;
-  txBuf.ZW_ConfigurationReport4byteV4Frame.cmd             = CONFIGURATION_REPORT_V4;
-  txBuf.ZW_ConfigurationReport4byteV4Frame.parameterNumber = (uint8_t)parameter_number;
-  if(NULL != parameter_buffer.metadata)
-  {
-    txBuf.ZW_ConfigurationReport4byteV4Frame.level         = (uint8_t)parameter_buffer.metadata->attributes.size;
-  }
+  // txBuf.ZW_ConfigurationReport4byteV4Frame.cmdClass        = COMMAND_CLASS_CONFIGURATION_V4;
+  // txBuf.ZW_ConfigurationReport4byteV4Frame.cmd             = CONFIGURATION_REPORT_V4;
+  // txBuf.ZW_ConfigurationReport4byteV4Frame.parameterNumber = (uint8_t)parameter_number;
+  // if(NULL != parameter_buffer.metadata)
+  // {
+  //   txBuf.ZW_ConfigurationReport4byteV4Frame.level         = (uint8_t)parameter_buffer.metadata->attributes.size;
+  // }
   
-  cc_configuration_copyToFrame((cc_config_parameter_value_t *)&txBuf.ZW_ConfigurationReport4byteV4Frame.configurationValue1,
-                                  &parameter_buffer,
-                                  &parameter_buffer.data_buffer);
+  // cc_configuration_copyToFrame((cc_config_parameter_value_t *)&txBuf.ZW_ConfigurationReport4byteV4Frame.configurationValue1,
+  //                                 &parameter_buffer,
+  //                                 &parameter_buffer.data_buffer);
 
-  zaf_transport_rx_to_tx_options(pRxOpt, &tx_options);
+  // zaf_transport_rx_to_tx_options(pRxOpt, &tx_options);
 
-  if(!zaf_transport_tx((uint8_t*) &txBuf, sizeof(txBuf.ZW_ConfigurationReport4byteV4Frame), NULL, &tx_options)) {
-    return RECEIVED_FRAME_STATUS_FAIL;
-  }
+  // if(!zaf_transport_tx((uint8_t*) &txBuf, sizeof(txBuf.ZW_ConfigurationReport4byteV4Frame), NULL, &tx_options)) {
+  //   return RECEIVED_FRAME_STATUS_FAIL;
+  // }
 
   return RECEIVED_FRAME_STATUS_SUCCESS;
 }

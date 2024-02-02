@@ -52,6 +52,7 @@
 #include "ipc_battery_class_adapter.h"
 #include "settings_hndlr.h"
 #include "ipc_notifications_class_adapter.h"
+#include "ipc_configuration_class_adapter.h"
 
 sl_iostream_t * exp_iostream = NULL;
 static bool timer_flag = false;
@@ -513,7 +514,7 @@ static bool uart_data_from_z_parser(uart_command_data_t *current_data_from_z_to_
       break;
 
     case Z_WAWE_CONFIGURATION_MODULE:
-      /* code */
+      status = class_configuration_to_ipc_parser(current_data_from_z_to_s, data_from_z_wave);
       break;
 
     case Z_WAWE_BATTERY_MODULE:
