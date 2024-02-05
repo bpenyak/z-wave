@@ -870,11 +870,12 @@ cc_configuration_command_get(  RECEIVE_OPTIONS_TYPE_EX *pRxOpt,
   conf_data.command_data[IPC_CONFIGURATION_CLASS_COMMAND_GET_DATA_POS] = parameter_number;
   DebugPrintf("CONFIGURATION_CLASS GET is triggered \n");
   uart_set_data_to_queue_from_z_to_s(conf_data);
+  set_rx_opt(pRxOpt);
   // end processing
 
-  //is_io_transaction_success = cc_configuration_get(parameter_number, &parameter_buffer);
+  // is_io_transaction_success = cc_configuration_get(parameter_number, &parameter_buffer);
 
-  // Sonarcube error suppress (Dereference of undefined pointer value)
+  // //Sonarcube error suppress (Dereference of undefined pointer value)
   // if(NULL != parameter_buffer.metadata)
   // {
   //   parameter_number = parameter_buffer.metadata->number;
@@ -905,7 +906,7 @@ cc_configuration_command_get(  RECEIVE_OPTIONS_TYPE_EX *pRxOpt,
   //   return RECEIVED_FRAME_STATUS_FAIL;
   // }
 
-  return RECEIVED_FRAME_STATUS_SUCCESS;
+  // return RECEIVED_FRAME_STATUS_SUCCESS;
 }
 
 
@@ -1402,6 +1403,7 @@ cc_configuration_set(uint16_t parameter_number,  cc_config_parameter_value_t* ne
   bool is_value_in_range = false;
   bool has_to_break = false;
   cc_config_parameter_buffer_t parameter_buffer;
+  uart_z_data_t conf_data ={0};
 
     for(uint16_t parameter_ix = 0 ; parameter_ix < configuration_pool->numberOfParameters ; parameter_ix++)
     {
@@ -1439,7 +1441,19 @@ cc_configuration_set(uint16_t parameter_number,  cc_config_parameter_value_t* ne
                                                             sizeof(cc_config_parameter_value_t));
             uint8_t command_set_buf[32] = {0};
             sprintf(command_set_buf, "%X", parameter_buffer.data_buffer);
-            uart_send_command_class_data(parameter_number, command_set_buf);
+
+            //test processing set comand
+            conf_data.z_wave_module = Z_WAWE_CONFIGURATION_MODULE;
+            conf_data.command = IPC_CONFIGURATION_CLASS_COMMAND_SET;
+            conf_data.command_data_len = (size + IPC_CONFIGURATION_CLASS_COMMAND_GET_DATA_HEADER_LEN);
+            //conf_data.command_data[IPC_CONFIGURATION_CLASS_COMMAND_GET_DATA_POS] = parameter_number;
+            DebugPrintf("CONFIGURATION_CLASS SET is triggered \n");
+            memcpy(conf_data.command_data, (void*)(uint8_t*)&parameter_buffer.data_buffer.as_uint8_array, size);
+            conf_data.command_data[size + IPC_CONFIGURATION_CLASS_COMMAND_SET_CMD_DATA_LEN_POS] = size;  
+            conf_data.command_data[size + IPC_CONFIGURATION_CLASS_COMMAND_SET_CMD_NUMBER_POS] = parameter_number;
+            uart_set_data_to_queue_from_z_to_s(conf_data);
+            //end test
+            //uart_send_command_class_data(parameter_number, command_set_buf);
 
         } else {
           return_value = CC_CONFIG_RETURN_CODE_IO_FAIL;
