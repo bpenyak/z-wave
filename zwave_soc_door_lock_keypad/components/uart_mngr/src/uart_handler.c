@@ -288,6 +288,7 @@ static bool uart_data_parser(uint8_t *data)
   // send data to queue
   data_to_z_wave.command = data[UART_DATA_COMMAND_POS];
   data_to_z_wave.err_code = UART_FRAME_NO_ERROR;
+  data_to_z_wave.command_data_len = (data[UART_DATA_LEN_POSITION] - UART_DATA_HEAD_LEN);
 
   memcpy(data_to_z_wave.command_data, (data + UART_DATA_HEAD_LEN), (data[UART_DATA_LEN_POSITION] - UART_DATA_HEAD_LEN));
 
@@ -542,7 +543,7 @@ static bool uart_data_from_s_parser(uart_command_data_t *data_from_s_to_z)
   {
     case UART_CMD_FROM_S_TO_Z_PARAMETER_SET:
       DebugPrintf("Set parameter from S to Z \n");
-      /* code */
+      status = ipc_to_class_configuration_parser(data_from_s_to_z);
       break;
 
     case UART_CMD_FROM_S_TO_Z_NOTIFICATION_SET:

@@ -19,6 +19,7 @@ SUBDIRS := \
 . \
 autogen \
 components/battery_class_hndlr/src \
+components/configuration_class_hndlr/src \
 components/notification_class_hndlr/src \
 components/settings_hndlr/src \
 components/uart_mngr/src \

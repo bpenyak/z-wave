@@ -34,7 +34,7 @@ bool ipc_to_class_notifications_parser(uart_command_data_t *data_from_s_to_z)
 {
   bool status = false;
     
-  if (0 < strlen(data_from_s_to_z->command_data))
+  if (0 < data_from_s_to_z->command_data_len)
   {
     notification_class_set_notification(data_from_s_to_z->command_data);
   }
@@ -42,7 +42,7 @@ bool ipc_to_class_notifications_parser(uart_command_data_t *data_from_s_to_z)
   status = true;
 
   DebugPrintf("data notifications class:");
-  for (size_t i = 0; i < strlen(data_from_s_to_z->command_data); i++)
+  for (size_t i = 0; i < data_from_s_to_z->command_data_len; i++)
   {
     DebugPrintf(" %X,", data_from_s_to_z->command_data[i]);
   }
