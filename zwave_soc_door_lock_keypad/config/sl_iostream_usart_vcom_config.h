@@ -91,15 +91,15 @@
 #define SL_IOSTREAM_USART_VCOM_PERIPHERAL_NO     0
 #endif
 
-// USART0 TX on PA0
+// USART0 TX on PA4
 #ifndef SL_IOSTREAM_USART_VCOM_TX_PORT          
 #define SL_IOSTREAM_USART_VCOM_TX_PORT           gpioPortA
 #endif
 #ifndef SL_IOSTREAM_USART_VCOM_TX_PIN           
-#define SL_IOSTREAM_USART_VCOM_TX_PIN            0
+#define SL_IOSTREAM_USART_VCOM_TX_PIN            4
 #endif
 #ifndef SL_IOSTREAM_USART_VCOM_TX_LOC           
-#define SL_IOSTREAM_USART_VCOM_TX_LOC            0
+#define SL_IOSTREAM_USART_VCOM_TX_LOC            4
 #endif
 
 // USART0 RX on PA1

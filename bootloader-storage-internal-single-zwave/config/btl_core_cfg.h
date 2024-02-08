@@ -23,12 +23,12 @@
 // <q BOOTLOADER_ENFORCE_SIGNED_UPGRADE> Require signed firmware upgrade files
 // <i> Default: 0
 // <i> Require that firmware upgrade files are authenticated using asymmetric signature verification.
-#define BOOTLOADER_ENFORCE_SIGNED_UPGRADE                    1
+#define BOOTLOADER_ENFORCE_SIGNED_UPGRADE                    0
 
 // <q BOOTLOADER_ENFORCE_ENCRYPTED_UPGRADE> Require encrypted firmware upgrade files
 // <i> Default: 0
 // <i> Require that firmware upgrade files are encrypted.
-#define BOOTLOADER_ENFORCE_ENCRYPTED_UPGRADE                    1
+#define BOOTLOADER_ENFORCE_ENCRYPTED_UPGRADE                    0
 
 // BOOTLOADER_USE_SYMMETRIC_KEY_FROM_SE_STORAGE: Use symmetric key stored in Secure Element storage
 // Default: 0

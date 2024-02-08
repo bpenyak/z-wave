@@ -11,6 +11,12 @@
     "uart_handler_common_types.h": "c",
     "ipc_configuration_class_adapter.h": "c",
     "freertos.h": "c",
-    "configuration_class_hndlr.h": "c"
+    "configuration_class_hndlr.h": "c",
+    "ev_man.h": "c",
+    "zw_usertask.h": "c",
+    "zw_typedefs.h": "c",
+    "zw_application_transport_interface.h": "c",
+    "sizeof.h": "c",
+    "zw_basis_api.h": "c"
   }
 }

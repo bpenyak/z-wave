@@ -120,15 +120,15 @@
 #define USART0_RX_LOC                            0
 #endif
 
-// USART0 TX on PA0
+// USART0 TX on PA4
 #ifndef USART0_TX_PORT                          
 #define USART0_TX_PORT                           gpioPortA
 #endif
 #ifndef USART0_TX_PIN                           
-#define USART0_TX_PIN                            0
+#define USART0_TX_PIN                            4
 #endif
 #ifndef USART0_TX_LOC                           
-#define USART0_TX_LOC                            0
+#define USART0_TX_LOC                            4
 #endif
 
 // [USART0]$
