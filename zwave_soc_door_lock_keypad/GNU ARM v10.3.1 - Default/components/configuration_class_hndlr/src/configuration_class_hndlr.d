@@ -145,6 +145,7 @@ components/configuration_class_hndlr/src/configuration_class_hndlr.o: \
  D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\components\uart_mngr\inc/ipc_configuration_class_adapter.h \
  D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\components\uart_mngr\inc/uart_handler_common_types.h \
  D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\components\uart_mngr\inc/uart_handler.h \
+ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZWave\API/ZW_UserTask.h \
  D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\CommandClasses\Configuration\inc/CC_Configuration.h \
  D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\PAL\inc/zpal_nvm.h \
  D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\TransportLayer\inc/zaf_transport_tx.h
@@ -293,6 +294,7 @@ D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\pr
 D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\components\uart_mngr\inc/ipc_configuration_class_adapter.h:
 D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\components\uart_mngr\inc/uart_handler_common_types.h:
 D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\components\uart_mngr\inc/uart_handler.h:
+D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZWave\API/ZW_UserTask.h:
 D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\CommandClasses\Configuration\inc/CC_Configuration.h:
 D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\PAL\inc/zpal_nvm.h:
 D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad\gecko_sdk_4.3.2\protocol\z-wave\ZAF\TransportLayer\inc/zaf_transport_tx.h:

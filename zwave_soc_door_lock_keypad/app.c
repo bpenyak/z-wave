@@ -45,6 +45,12 @@ static uint8_t m_aDebugPrintBuffer[96];
 /* Interval for checking and reporting battery status (in minutes) */
 #define PERIODIC_BATTERY_CHECKING_INTERVAL_MINUTES 1
 
+static zpal_pm_handle_t uart_data_hndlr_task_power_lock;
+static TaskHandle_t m_xUARTDataHndlTask   = NULL;
+static StaticTask_t UARTDataHndlrTaskBuffer;
+static uint8_t      UARTDataHndlrStackBuffer[UART_HNDLR_DATA_HNDLR_TASK_STACK_SIZE];
+
+
 static SSwTimer BatteryCheckTimer;
 
 void ApplicationTask(SApplicationHandles* pAppHandles);
@@ -94,7 +100,6 @@ ZW_APPLICATION_STATUS ApplicationInit(EResetReason_t eResetReason)
    * ZW_UserTask_CreateTask() can be used to create additional tasks.
    * @see zwave_soc_sensor_pir example for more info.
    *************************************************************************************/
-  uart_handler_init();
 
   bool bWasTaskCreated = ZW_ApplicationRegisterTask(
                                                     ApplicationTask,
@@ -103,7 +108,10 @@ ZW_APPLICATION_STATUS ApplicationInit(EResetReason_t eResetReason)
                                                     zaf_get_protocol_config()
                                                     );
   ASSERT(bWasTaskCreated);
+
+  uart_handler_init();
   return(APPLICATION_RUNNING);
+
 }
 
 /**

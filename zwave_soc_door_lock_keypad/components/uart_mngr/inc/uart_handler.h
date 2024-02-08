@@ -11,6 +11,9 @@
 #include "sl_iostream_usart_exp_config.h"
 #include "uart_handler_common_types.h"
 
+#include <ZW_UserTask.h>
+#include <ev_man.h>
+
 #define UART_DATA_FRAME_USING_CRC_REQ 1
 #define UART_DATA_FRAME_USING_CRC_RSP 1
 
@@ -18,10 +21,15 @@
 #define SET_BIT(p,n) ((p) |= (1 << (n)))
 #define CLR_BIT(p,n) ((p) &= (~(1) << (n)))
 
+  #define UART_HNDLR_RX_TASK_STACK_SIZE           1024  // [bytes]
+  #define UART_HNDLR_DATA_HNDLR_TASK_STACK_SIZE   1024  // [bytes]
+  #define UART_HNDLR_DATA_PROC_TASK_STACK_SIZE    1024 * 2 // [bytes]
+
+
 #define UART_TIMER_RX_WAIT_MS 1000
-#define UART_RX_TASK_DELAY_MS 5
-#define UART_DATA_HNDL_TASK_DELAY_MS 5
-#define UART_DATA_PROC_TASK_DELAY_MS 5
+#define UART_RX_TASK_DELAY_MS 100
+#define UART_DATA_HNDL_TASK_DELAY_MS 100
+#define UART_DATA_PROC_TASK_DELAY_MS 100
 
 #define UART_DATA_HNDL_RX_SYMBOL_WAIT_TIME  500
 #define UART_DATA_WAIT_RESPONCE_FROM_S_TIME 500
@@ -114,8 +122,7 @@ typedef struct
 void uart_handler_init(void);
 void UART_timer_init(void);
 void set_timer_flag(bool state);
-void uart_send_command_class_data(uint16_t parameter_number, uint8_t *msg);
-
+NO_RETURN void UARTDataHndlTask(void* pUserTaskParam);
 
 
 #endif /* COMPONENTS_UART_MNGR_INC_UART_HANDLER_H_ */

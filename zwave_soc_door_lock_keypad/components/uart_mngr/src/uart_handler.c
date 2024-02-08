@@ -54,15 +54,339 @@
 #include "ipc_notifications_class_adapter.h"
 #include "ipc_configuration_class_adapter.h"
 
-sl_iostream_t * exp_iostream = NULL;
-static bool timer_flag = false;
+#include <SizeOf.h>
+#include <zpal_power_manager.h>
 
+/****************************************************************
+ * STATIC VARIABLES
+ ***************************************************************/
+
+static zpal_pm_handle_t uart_rx_task_power_lock;
+static zpal_pm_handle_t uart_data_hndlr_task_power_lock;
+static zpal_pm_handle_t uart_data_proc_task_power_lock;
+
+static TaskHandle_t m_xUARTRxTask   = NULL;
+static StaticTask_t UARTRxTaskBuffer;
+static uint8_t      UARTRxStackBuffer[UART_HNDLR_RX_TASK_STACK_SIZE];
+
+static TaskHandle_t m_xUARTDataHndlTask   = NULL;
+static StaticTask_t UARTDataHndlrTaskBuffer;
+static uint8_t      UARTDataHndlrStackBuffer[UART_HNDLR_DATA_HNDLR_TASK_STACK_SIZE];
+
+static TaskHandle_t m_xUARTDataProcTask  = NULL;
+static StaticTask_t UARTDataProcTaskBuffer;
+static uint8_t      UARTDataProcStackBuffer[UART_HNDLR_DATA_PROC_TASK_STACK_SIZE];
+
+
+sl_iostream_t * exp_iostream = NULL;
+
+static bool timer_flag = false;
 
 static SSwTimer UARTCommTimer;
 
 QueueHandle_t UARTTxQueue;
 QueueHandle_t UARTSendToZwaveDataQueue;
+QueueHandle_t UARTSendToZwaveRespQueue;
 QueueHandle_t UARTSendFromZwaveDataQueue;
+
+
+static bool uart_data_parser(uint8_t *data);
+static bool uart_data_validator(uint8_t *data, uint8_t len);
+static void uart_send_request_data_frame(uart_command_data_t *data);
+static bool uart_data_from_z_parser(uart_command_data_t *current_data_from_z_to_s, uart_z_data_t data_from_z_wave);
+static void uart_send_responce_data_frame(uart_command_data_t data);
+static bool uart_all_data_is_received(uint8_t *data, uint16_t rx_data_len);
+static bool uart_check_responce_packet_from_s(uart_command_data_t responce_data, uart_command_data_t request_data);
+static bool uart_data_from_s_parser(uart_command_data_t *data_from_s_to_z);
+/****************************************************************
+ * STATIC FUNCTIONS
+ ***************************************************************/
+/**
+ * This function does the main operation of this task, which is defined by the User.
+ */
+NO_RETURN static void executeUARTRxTask(void)
+{
+  uint8_t rbuffer[SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE] = {0};
+  size_t bread;
+  BaseType_t ret;
+
+  for (;;)
+  {
+    zpal_pm_stay_awake(uart_rx_task_power_lock, 0);
+
+    ////////////////////////////////////
+    //Do something user specific
+    sl_iostream_read(exp_iostream, rbuffer, SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE, &bread);
+    //CC_WakeUp_stayAwake3s();
+
+    if (bread > 0)
+    {
+      for (size_t i = 0; i < bread; i++)
+      {
+        ret = xQueueSend(UARTTxQueue, &rbuffer[i], 1);
+        if (ret == pdFAIL) 
+        {
+          DebugPrintf("Failed to send RX data to queue\n");
+        }
+      }
+    }
+    ////////////////////////////////////
+
+    //zaf_event_distributor_enqueue_app_event(EVENT_APP_USERTASK_RX_DATA_DATA_FINISHED);  // An event to be send to the main app.
+    zpal_pm_cancel(uart_rx_task_power_lock);
+
+    vTaskDelay(pdMS_TO_TICKS(UART_RX_TASK_DELAY_MS));
+  }
+}
+
+NO_RETURN static void executeUARTDataHndlTask(void)
+{
+  static uart_handler_state_t uart_hndlr_state = UART_HNDLR_IDLE;
+  static uint8_t rx_data[SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE] = {'\0'};
+  static size_t data_tail = 0;
+  static size_t prev_data_tail = 0;
+  static uint32_t last_rx_time = 0;
+  static uint32_t task_time = 0;
+  uint8_t rx_symbol = 0x00;
+  BaseType_t ret;
+
+  for (;;)
+  {
+    zpal_pm_stay_awake(uart_data_hndlr_task_power_lock, 0);
+
+    ////////////////////////////////////
+    //Do something user specific
+      task_time += UART_DATA_HNDL_TASK_DELAY_MS;
+
+      switch (uart_hndlr_state)
+      {
+      case UART_HNDLR_IDLE:
+        // receive first symbol of data packet
+
+          ret = xQueueReceive(UARTTxQueue, &rx_symbol, 0);
+          if (ret == pdPASS)
+          {
+            if(0 == strlen(rx_data)) // if rx data is empty (start receiving)
+            {
+              uart_hndlr_state = UART_HNDLR_RX_IN_PROGRESS;
+              rx_data[data_tail] = rx_symbol;
+              data_tail ++;
+            }
+          }
+        break;
+      
+      case UART_HNDLR_RX_IN_PROGRESS:
+          // receive next rx sumbols
+          //ret = xQueueReceive(UARTTxQueue, &rx_symbol, 0);
+          if (ret == pdPASS)
+          {
+            rx_data[data_tail] = rx_symbol;
+            data_tail ++;
+          }
+          // update last symbol rx time
+          if (prev_data_tail != data_tail)
+          {
+            prev_data_tail = data_tail;
+            //last_rx_time = OS_Tick_GetCount();
+            last_rx_time = task_time;
+          }
+          // check RX timeout
+          //if ((OS_Tick_GetCount() - last_rx_time) > UART_DATA_HNDL_RX_SYMBOL_WAIT_TIME)
+          if (last_rx_time > task_time)
+          {
+            //rollback counter event
+            last_rx_time = task_time;
+          }
+          
+          if ((task_time - last_rx_time) > UART_DATA_HNDL_RX_SYMBOL_WAIT_TIME)
+          {
+            uart_hndlr_state = UART_HNDLR_RX_ERROR;
+          }// check if all data is received
+          else
+          {
+            if (true == uart_all_data_is_received(rx_data, data_tail))
+            {
+              uart_hndlr_state = UART_HNDLR_RX_COMPLITED;
+            }
+          }
+        break;
+
+      case UART_HNDLR_RX_COMPLITED:
+          // parse rx data and send command to command queue
+          if (true == uart_data_validator(rx_data, data_tail))
+          {
+            uart_hndlr_state = UART_HNDLR_RX_OK;
+          }
+          else
+          {
+            uart_hndlr_state = UART_HNDLR_RX_ERROR;
+          }
+        break;
+
+      case UART_HNDLR_RX_OK:
+          if (true == uart_data_parser(rx_data))
+          {
+            last_rx_time = 0;
+            prev_data_tail = 0;
+            data_tail = 0;
+            memset(rx_data, '\0', sizeof(rx_data));
+            uart_hndlr_state = UART_HNDLR_IDLE;
+          }
+          else
+          {
+            uart_hndlr_state = UART_HNDLR_RX_ERROR;
+          }
+        break;
+
+      case UART_HNDLR_RX_ERROR:
+          last_rx_time = 0;
+          prev_data_tail = 0;
+          data_tail = 0;
+          memset(rx_data, '\0', sizeof(rx_data));
+          //TODO: send error state to main chip. delete all wrong rx data
+          // reset system state
+          uart_hndlr_state = UART_HNDLR_IDLE;
+        break;
+
+      default:
+        break;
+      }
+    ////////////////////////////////////
+
+    //zaf_event_distributor_enqueue_app_event(EVENT_APP_USERTASK_RX_DATA_HNDL_FINISHED);  // An event to be send to the main app.
+   zpal_pm_cancel(uart_data_hndlr_task_power_lock);
+
+    vTaskDelay(pdMS_TO_TICKS(UART_DATA_HNDL_TASK_DELAY_MS));
+  }
+}
+
+NO_RETURN static void executeUARTDataProcTask(void)
+{
+  BaseType_t ret; 
+  static uint32_t task_time_cnt = 0;
+  static uint32_t start_resp_time_ms = 0;
+  static uint8_t request_cnt = 0;
+
+  static uart_command_data_t data_from_s_to_z = {0};
+  static uart_command_data_t current_data_from_z_to_s = {0};
+  static uart_z_data_t data_from_z_wave = {0};
+
+  static uart_data_proc_mode_t data_proc_current_state = UART_DATA_PROC_IDLE;
+
+  for (;;)
+  {
+    zpal_pm_stay_awake(uart_data_proc_task_power_lock, 0);
+
+    ////////////////////////////////////
+    //Do something user specific
+    task_time_cnt += UART_DATA_PROC_TASK_DELAY_MS;
+
+    switch (data_proc_current_state)
+    {
+    case UART_DATA_PROC_IDLE:
+      // if data to z-wave
+      ret = xQueueReceive(UARTSendToZwaveDataQueue, &data_from_s_to_z, 0);
+      if (ret == pdPASS)
+      {
+        if (data_from_s_to_z.packet_type == UART_REQUEST_PACKET)
+        {
+          DebugPrintf("Receive request packet from S \n");
+          if (true == uart_data_from_s_parser(&data_from_s_to_z))
+          {
+            data_proc_current_state = UART_DATA_PROC_SEND_RESP;
+          }
+        }
+      }
+
+      // if data from z-wawe
+      ret = xQueueReceive(UARTSendFromZwaveDataQueue, &data_from_z_wave, 0);
+      if (ret == pdPASS)
+      {
+        DebugPrintf("Get data from z-wave \n");
+        if (true == uart_data_from_z_parser(&current_data_from_z_to_s, data_from_z_wave))
+        {
+          DebugPrintf("Get data from z-wave is valid \n");
+          data_proc_current_state = UART_DATA_PROC_SEND_REQUEST;
+          request_cnt = 0;
+        }
+      }
+      break;
+    case UART_DATA_PROC_SEND_REQUEST:
+      //TODO: parsing data. created packet and send to stm, and go to wait start_resp_time_ms
+      DebugPrintf("send request \n");
+      uart_send_request_data_frame(&current_data_from_z_to_s);
+      start_resp_time_ms = task_time_cnt;
+      data_proc_current_state = UART_DATA_PROC_WAIT_TO_RESP;
+      request_cnt ++;
+      break;
+
+    case UART_DATA_PROC_SEND_RESP:
+      if (UART_FRAME_NO_ERROR == data_from_s_to_z.err_code)
+      {
+        uart_send_responce_data_frame(data_from_s_to_z);
+        memset(&data_from_s_to_z, 0, sizeof(uart_command_data_t));
+      }
+      else
+      {
+        //TODO: processing and send error
+      }
+
+      data_proc_current_state = UART_DATA_PROC_IDLE;
+      break;
+
+    case UART_DATA_PROC_WAIT_TO_RESP:
+      //processing responce packet
+      ret = xQueueReceive(UARTSendToZwaveRespQueue, &data_from_s_to_z, 0);
+      if (ret == pdPASS)
+      {
+        if (true == uart_check_responce_packet_from_s(data_from_s_to_z, current_data_from_z_to_s))
+        {
+          DebugPrintf("Received responce packet: %d, %d, %d \n", data_from_s_to_z.command, data_from_s_to_z.packet_type, data_from_s_to_z.err_code);
+          DebugPrintf("Received responce data len: %d \n", strlen(data_from_s_to_z.command_data));
+          for (size_t i = 0; i < strlen(data_from_s_to_z.command_data); i++)
+          {
+            DebugPrintf(" ,%d", data_from_s_to_z.command_data[i]);
+          }
+          
+          data_proc_current_state = UART_DATA_PROC_IDLE;
+          memset(&data_from_s_to_z, 0, sizeof(uart_command_data_t));
+          memset(&current_data_from_z_to_s, 0, sizeof(uart_command_data_t));
+        }
+      }
+
+      if (start_resp_time_ms > task_time_cnt)
+      {
+        // rollback counter events
+        start_resp_time_ms = task_time_cnt;
+      }
+      
+      if ((task_time_cnt - start_resp_time_ms) > UART_DATA_WAIT_RESPONCE_FROM_S_TIME)
+      {
+        DebugPrintf("Response timeout: %d\n" , request_cnt);
+        if( request_cnt < UART_TRY_TO_REQUEST_DATA_MAX_VAL)
+        {
+          data_proc_current_state = UART_DATA_PROC_SEND_REQUEST;
+        }
+        else
+        {
+          data_proc_current_state = UART_DATA_PROC_IDLE;
+          memset(&current_data_from_z_to_s, 0, sizeof(uart_command_data_t));
+        }
+      }      
+      break;  
+    
+    default:
+      break;
+    }
+    ////////////////////////////////////
+
+    //zaf_event_distributor_enqueue_app_event(EVENT_APP_USERTASK_RX_DATA_PROC_FINISHED);  // An event to be send to the main app.
+    zpal_pm_cancel(uart_data_proc_task_power_lock);
+
+    vTaskDelay(pdMS_TO_TICKS(UART_DATA_PROC_TASK_DELAY_MS));
+  }
+}
+
 
 static uint8_t calc_crc8(const uint8_t *buf, uint32_t len)
 {
@@ -113,11 +437,13 @@ static bool uart_init_queue(void)
   bool status = false;
   UARTTxQueue = xQueueCreate(UART_RX_QUEUE_SIZE, UART_RX_DATA_LEN);
   UARTSendToZwaveDataQueue = xQueueCreate(UART_DATA_TO_Z_WAWE_QUEUE_SIZE, UART_DATA_TO_Z_WAWE_QUEUE_LEN);
+  UARTSendToZwaveRespQueue = xQueueCreate(1, UART_DATA_TO_Z_WAWE_QUEUE_LEN);
   UARTSendFromZwaveDataQueue = xQueueCreate(UART_DATA_FROM_Z_WAWE_QUEUE_SIZE, UART_DATA_FROM_Z_WAWE_QUEUE_LEN);
   
   if ((NULL != UARTTxQueue) 
     && (NULL != UARTSendToZwaveDataQueue)
-    && (NULL != UARTSendFromZwaveDataQueue))
+    && (NULL != UARTSendFromZwaveDataQueue)
+    && (NULL != UARTSendToZwaveRespQueue))
   {
     status = true;
   }
@@ -292,7 +618,20 @@ static bool uart_data_parser(uint8_t *data)
 
   memcpy(data_to_z_wave.command_data, (data + UART_DATA_HEAD_LEN), (data[UART_DATA_LEN_POSITION] - UART_DATA_HEAD_LEN));
 
-  ret = xQueueSend(UARTSendToZwaveDataQueue, &data_to_z_wave, 1);
+  switch (data_to_z_wave.packet_type)
+  {
+  case UART_REQUEST_PACKET:
+    ret = xQueueSend(UARTSendToZwaveDataQueue, &data_to_z_wave, 1);
+    break;
+
+  case UART_RESPONCE_PACKET:
+    ret = xQueueSend(UARTSendToZwaveRespQueue, &data_to_z_wave, 1);
+    break;
+
+  default:
+    break;
+  }
+  
   if (ret == pdFAIL) 
   {
     DPRINT("Failed to send data to z_wave queue\n");
@@ -302,184 +641,6 @@ static bool uart_data_parser(uint8_t *data)
     status = true;
   }  
   return status;
-}
-
-void UARTRxTask(void)
-{
-  uint8_t rbuffer[SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE] = {0};
-  size_t bread;
-  BaseType_t ret;
-
-  //test
-  // char test_msg[15] = "USART 1 RX task start";
-  // sl_iostream_write(exp_iostream, test_msg, strlen(test_msg));
-  //test
-
-  //vTaskDelay(1000);
-  //memset(rbuffer, 0, sizeof(rbuffer));
-
-  for(;;)
-  {
-    sl_iostream_read(exp_iostream, rbuffer, SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE, &bread);
-    //CC_WakeUp_stayAwake3s();
-
-    if (bread > 0)
-    {
-      for (size_t i = 0; i < bread; i++)
-      {
-        ret = xQueueSend(UARTTxQueue, &rbuffer[i], 1);
-        if (ret == pdFAIL) 
-        {
-          DPRINT("Failed to send RX data to queue\n");
-        }
-      }
-    }
-    vTaskDelay(UART_RX_TASK_DELAY_MS);
-  }
-}
-
-void UARTDataHndlTask(void)
-{
-  static uart_handler_state_t uart_hndlr_state = UART_HNDLR_IDLE;
-  static uint8_t rx_data[SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE] = {'\0'};
-  static size_t data_tail = 0;
-  static size_t prev_data_tail = 0;
-  static uint32_t last_rx_time = 0;
-  static uint32_t task_time = 0;
-  uint8_t rx_symbol = 0x00;
-  BaseType_t ret;
-
-  //test
-  // char test_msg[15] = "USART 1 HNDL task start \r\n";
-  // sl_iostream_write(exp_iostream, test_msg, strlen(test_msg));
-  //test
-  //vTaskDelay(1000);
-  //memset(rx_data, 0, sizeof(rx_data));
-  
-  for(;;)
-    {
-      task_time += UART_DATA_HNDL_TASK_DELAY_MS;
-
-      switch (uart_hndlr_state)
-      {
-      case UART_HNDLR_IDLE:
-        // receive first symbol of data packet
-        ret = xQueueReceive(UARTTxQueue, &rx_symbol, 0);
-        if (ret == pdPASS)
-        {
-          if(0 == strlen(rx_data)) // if rx data is empty (start receiving)
-          {
-            uart_hndlr_state = UART_HNDLR_RX_IN_PROGRESS;
-            rx_data[data_tail] = rx_symbol;
-            data_tail ++;
-          }
-        }
-        break;
-      
-      case UART_HNDLR_RX_IN_PROGRESS:
-          // receive next rx sumbols
-          ret = xQueueReceive(UARTTxQueue, &rx_symbol, 0);
-          if (ret == pdPASS)
-          {
-            rx_data[data_tail] = rx_symbol;
-            data_tail ++;
-          } 
-          // update last symbol rx time
-          if (prev_data_tail != data_tail)
-          {
-            prev_data_tail = data_tail;
-            //last_rx_time = OS_Tick_GetCount();
-            last_rx_time = task_time;
-          }
-          // check RX timeout
-          //if ((OS_Tick_GetCount() - last_rx_time) > UART_DATA_HNDL_RX_SYMBOL_WAIT_TIME)
-          if (last_rx_time > task_time)
-          {
-            //rollback counter event
-            last_rx_time = task_time;
-          }
-          
-          if ((task_time - last_rx_time) > UART_DATA_HNDL_RX_SYMBOL_WAIT_TIME)
-          {
-            uart_hndlr_state = UART_HNDLR_RX_ERROR;
-          }// check if all data is received
-          else 
-          {
-            if (true == uart_all_data_is_received(rx_data, data_tail))
-            {
-              uart_hndlr_state = UART_HNDLR_RX_COMPLITED;
-            }
-          }         
-        break;
-
-      case UART_HNDLR_RX_COMPLITED:
-          // parse rx data and send command to command queue
-          if (true == uart_data_validator(rx_data, data_tail))
-          {
-            uart_hndlr_state = UART_HNDLR_RX_OK;
-          }
-          else
-          {
-            uart_hndlr_state = UART_HNDLR_RX_ERROR;
-          }           
-        break; 
-
-      case UART_HNDLR_RX_OK:
-          if (true == uart_data_parser(rx_data))
-          {
-            last_rx_time = 0;
-            prev_data_tail = 0;
-            data_tail = 0;
-            memset(rx_data, '\0', sizeof(rx_data));
-            uart_hndlr_state = UART_HNDLR_IDLE;
-          }
-          else
-          {
-            uart_hndlr_state = UART_HNDLR_RX_ERROR;
-          }
-        break;
-
-      case UART_HNDLR_RX_ERROR:
-          last_rx_time = 0;
-          prev_data_tail = 0;
-          data_tail = 0;
-          memset(rx_data, '\0', sizeof(rx_data));
-          //TODO: send error state to main chip. delete all wrong rx data
-          // reset system state
-          uart_hndlr_state = UART_HNDLR_IDLE;
-        break;  
-
-      default:
-        break;
-      }
-      
-      //TODO: IPC data processing
-      //test
-      // if (true == setting_hndrl_test(rx_data))
-      // {
-      //   data_tail = 0;
-      //   memset(rx_data, 0, sizeof(rx_data));
-      // } 
-      // else if (true == battery_class_send_status(rx_data, 0) )
-      // {
-      //   data_tail = 0;
-      //   memset(rx_data, 0, sizeof(rx_data));
-      // } 
-      // else if (true == notification_class_uart_data_proc(rx_data, strlen(rx_data)) )
-      // {
-      //   data_tail = 0;
-      //   memset(rx_data, 0, sizeof(rx_data));
-      // }  
-
-      // if (data_tail > (SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE - 1))
-      // {
-      //   data_tail = 0;
-      //   memset(rx_data, 0, sizeof(rx_data));
-      // }
-      //test
-
-      vTaskDelay(UART_DATA_HNDL_TASK_DELAY_MS);
-    }
 }
 
 /******* UART DATA processing functions ********/
@@ -612,161 +773,82 @@ static bool uart_check_responce_packet_from_s(uart_command_data_t responce_data,
   return status;
 }
 
-void UARTDataProcTask(void)
+/****************************************************************
+ * THREAD FUNCTION
+ ***************************************************************/
+
+/**
+ * A pointer to this function is passed to ZW_UserTask_CreateTask().
+ *
+ * ATTENTION: This task context shall never call a ZAF API function!
+ *
+ * The pointer passed to this function is user defined (void-pointer),
+ * but here casted to SApplicationHandles-pointer.
+ */
+NO_RETURN void
+UARTRxTask(void* pUserTaskParam)
 {
- BaseType_t ret; 
- static uint32_t task_time_cnt = 0;
- static uint32_t start_resp_time_ms = 0;
- static uint8_t request_cnt = 0;
+  const SApplicationHandles* pAppHandles = (SApplicationHandles*)pUserTaskParam;
+  UNUSED(pAppHandles);  // Suppose to be NULL anyway in this example app
 
- static uart_command_data_t data_from_s_to_z = {0};
- static uart_command_data_t current_data_from_z_to_s = {0};
- static uart_z_data_t data_from_z_wave = {0};
+  uart_rx_task_power_lock = zpal_pm_register(ZPAL_PM_TYPE_USE_RADIO);
 
- static uart_data_proc_mode_t data_proc_current_state = UART_DATA_PROC_IDLE;
-   
-  for(;;)
-  {
-    task_time_cnt += UART_DATA_PROC_TASK_DELAY_MS;
+  // Generate event that says the Data acquisition UserTask has started!
+  // if (zaf_event_distributor_enqueue_app_event(EVENT_APP_USERTASK_UART_RX_DATA_READY))
+  // {
+  //   DebugPrintf("UARTRxTask: Ready event is send to main app!\n");
+  // }
 
-    switch (data_proc_current_state)
-    {
-    case UART_DATA_PROC_IDLE:
-      // if data to z-wave
-      ret = xQueueReceive(UARTSendToZwaveDataQueue, &data_from_s_to_z, 0);
-      if (ret == pdPASS)
-      {
-        if (data_from_s_to_z.packet_type == UART_REQUEST_PACKET)
-        {
-          DebugPrintf("Receive request packet from S \n");
-          if (true == uart_data_from_s_parser(&data_from_s_to_z))
-          {
-            data_proc_current_state = UART_DATA_PROC_SEND_RESP;
-          }
-        }
-      }
+  executeUARTRxTask();
+}
 
-      // if data from z-wawe
-      ret = xQueueReceive(UARTSendFromZwaveDataQueue, &data_from_z_wave, 0);
-      if (ret == pdPASS)
-      {
-        DebugPrintf("Get data from z-wave \n");
-        if (true == uart_data_from_z_parser(&current_data_from_z_to_s, data_from_z_wave))
-        {
-          DebugPrintf("Get data from z-wave is valid \n");
-          data_proc_current_state = UART_DATA_PROC_SEND_REQUEST;
-          request_cnt = 0;
-        }
-      }
-      break;
-    case UART_DATA_PROC_SEND_REQUEST:
-      //TODO: parsing data. created packet and send to stm, and go to wait start_resp_time_ms
-      DebugPrintf("send request \n");
-      uart_send_request_data_frame(&current_data_from_z_to_s);
-      start_resp_time_ms = task_time_cnt;
-      data_proc_current_state = UART_DATA_PROC_WAIT_TO_RESP;
-      request_cnt ++;
-      break;
+NO_RETURN void
+UARTDataHndlTask(void* pUserTaskParam)
+{
+  const SApplicationHandles* pAppHandles = (SApplicationHandles*)pUserTaskParam;
+  UNUSED(pAppHandles);  // Suppose to be NULL anyway in this example app
 
-    case UART_DATA_PROC_SEND_RESP:
-      if (UART_FRAME_NO_ERROR == data_from_s_to_z.err_code)
-      {
-        uart_send_responce_data_frame(data_from_s_to_z);
-        memset(&data_from_s_to_z, 0, sizeof(uart_command_data_t));
-      }
-      else
-      {
-        //TODO: processing and send error
-      }
+  uart_data_hndlr_task_power_lock = zpal_pm_register(ZPAL_PM_TYPE_USE_RADIO);
 
-      data_proc_current_state = UART_DATA_PROC_IDLE;
-      break;
+  // Generate event that says the Data acquisition UserTask has started!
+//  if (zaf_event_distributor_enqueue_app_event(EVENT_APP_USERTASK_UART_DATA_HNDL_READY))
+//  {
+//     DebugPrintf("UARTDataHndlTask: Ready event is send to main app!\n");
+//  }
+  
+  executeUARTDataHndlTask();
+}
 
-    case UART_DATA_PROC_WAIT_TO_RESP:
-      //processing responce packet
-      ret = xQueueReceive(UARTSendToZwaveDataQueue, &data_from_s_to_z, 0);
-      if (ret == pdPASS)
-      {
-        if (true == uart_check_responce_packet_from_s(data_from_s_to_z, current_data_from_z_to_s))
-        {
-          DebugPrintf("Received responce packet: %d, %d, %d \n", data_from_s_to_z.command, data_from_s_to_z.packet_type, data_from_s_to_z.err_code);
-          DebugPrintf("Received responce data len: %d \n", strlen(data_from_s_to_z.command_data));
-          for (size_t i = 0; i < strlen(data_from_s_to_z.command_data); i++)
-          {
-            DebugPrintf(" ,%d", data_from_s_to_z.command_data[i]);
-          }
-          
-          data_proc_current_state = UART_DATA_PROC_IDLE;
-          memset(&data_from_s_to_z, 0, sizeof(uart_command_data_t));
-          memset(&current_data_from_z_to_s, 0, sizeof(uart_command_data_t));
-        }
-      }
+NO_RETURN void
+UARTDataProcTask(void* pUserTaskParam)
+{
 
-      if (start_resp_time_ms > task_time_cnt)
-      {
-        // rollback counter events
-        start_resp_time_ms = task_time_cnt;
-      }
-      
-      if ((task_time_cnt - start_resp_time_ms) > UART_DATA_WAIT_RESPONCE_FROM_S_TIME)
-      {
-        DebugPrintf("Response timeout: %d\n" , request_cnt);
-        if( request_cnt < UART_TRY_TO_REQUEST_DATA_MAX_VAL)
-        {
-          data_proc_current_state = UART_DATA_PROC_SEND_REQUEST;
-        }
-        else
-        {
-          data_proc_current_state = UART_DATA_PROC_IDLE;
-          memset(&current_data_from_z_to_s, 0, sizeof(uart_command_data_t));
-        }
-      }      
-      break;  
-    
-    default:
-      break;
-    }
-    vTaskDelay(UART_DATA_PROC_TASK_DELAY_MS);
-  }
+  const SApplicationHandles* pAppHandles = (SApplicationHandles*)pUserTaskParam;
+  UNUSED(pAppHandles);  // Suppose to be NULL anyway in this example app
+
+  uart_data_proc_task_power_lock = zpal_pm_register(ZPAL_PM_TYPE_USE_RADIO);
+
+  // Generate event that says the Data acquisition UserTask has started!
+  // if (zaf_event_distributor_enqueue_app_event(EVENT_APP_USERTASK_UART_DATA_PROC_READY))
+  // {
+  //   DebugPrintf("UARTDataProcTask: Ready event is send to main app!\n");
+  // }
+
+  executeUARTDataProcTask();
+
 }
 
 
 void uart_handler_init(void)
 {
+
   exp_iostream = sl_iostream_get_handle("exp");
-  BaseType_t xReturned;
   bool status = false;
 
-  xReturned = xTaskCreate((TaskFunction_t)UARTDataHndlTask, "UART_data_hndlr_task", 1024, NULL, 11, NULL);
-  if( xReturned == pdPASS )
-  {
-    DebugPrintf("UART_data_hndlr_task \n");
-  }
-  else
-  {
-    DebugPrintf("UART_data_hndlr_task not created \n");
-  }
+  // Create the buffer bundle!
+  ReturnCode_t xReturned;
 
-  xReturned = xTaskCreate((TaskFunction_t)UARTRxTask, "uart_rx_task", 1024, NULL, 12, NULL);
-  if( xReturned == pdPASS )
-  {
-    DebugPrintf("uart_rx_task \n");
-  }
-  else
-  {
-    DebugPrintf("uart_rx_task not created \n");
-  }
-
-  xReturned = xTaskCreate((TaskFunction_t)UARTDataProcTask, "uart_data_proc_task", (1024 * 2), NULL, 12, NULL);
-  if( xReturned == pdPASS )
-  {
-    DebugPrintf("uart_data_proc_task \n");
-  }
-  else
-  {
-    DebugPrintf("uart_data_proc_task not created \n");
-  }
-
+  /******* Created UART QUEUE *******/
   status = uart_init_queue();
   if (true == status)
   {
@@ -778,6 +860,88 @@ void uart_handler_init(void)
     DebugPrintf("UART  queues not created \n");
     status = false;
   }
+  /******* end Created UART QUEUE *******/
+
+  /******** uart rx task creating **********/
+  ZW_UserTask_Buffer_t RxTaskBuffer;
+  RxTaskBuffer.taskBuffer = &UARTRxTaskBuffer;
+  RxTaskBuffer.stackBuffer = UARTRxStackBuffer;
+  RxTaskBuffer.stackBufferLength = UART_HNDLR_RX_TASK_STACK_SIZE;
+
+  // Create the task setting-structure!
+  ZW_UserTask_t rx_task;
+  rx_task.pTaskFunc = (TaskFunction_t)UARTRxTask;
+  rx_task.pTaskName = "UART_rx_data";
+  rx_task.pUserTaskParam = NULL;  // We pass nothing here, as the EventHelper is already initialized and can be used for task IPC!
+  rx_task.priority = USERTASK_PRIORITY_NORMAL;  // The difficult example is with the HIGHEST priority.
+  rx_task.taskBuffer = &RxTaskBuffer;
+
+
+  // Create the UART RX task!
+  xReturned = ZW_UserTask_CreateTask(&rx_task, &m_xUARTRxTask);
+  if( xReturned == Code_Success )
+  {
+    DebugPrintf("uart_rx_task created \n");
+  }
+  else
+  {
+    DebugPrintf("uart_rx_task not created \n");
+  }
+  /******** end uart rx task creating **********/
+
+  /********* data handler task creating ********/ 
+  ZW_UserTask_Buffer_t hndlrTaskBuffer;
+  hndlrTaskBuffer.taskBuffer = &UARTDataHndlrTaskBuffer;
+  hndlrTaskBuffer.stackBuffer = UARTDataHndlrStackBuffer;
+  hndlrTaskBuffer.stackBufferLength = UART_HNDLR_DATA_HNDLR_TASK_STACK_SIZE;
+
+  // Create the task setting-structure!
+  ZW_UserTask_t hndlr_task;
+  hndlr_task.pTaskFunc = (TaskFunction_t)UARTDataHndlTask;
+  hndlr_task.pTaskName = "UART_data_hndlr";
+  hndlr_task.pUserTaskParam = NULL;  // We pass nothing here, as the EventHelper is already initialized and can be used for task IPC!
+  hndlr_task.priority = USERTASK_PRIORITY_NORMAL;  // The difficult example is with the HIGHEST priority.
+  hndlr_task.taskBuffer = &hndlrTaskBuffer;
+
+
+  // Create the UART RX task!
+  xReturned = ZW_UserTask_CreateTask(&hndlr_task, &m_xUARTDataHndlTask);
+  if( xReturned == Code_Success )
+  {
+    DebugPrintf("uart_hndlr task created \n");
+  }
+  else
+  {
+    DebugPrintf("uart_hndlr task not created \n");
+  }  
+  /********* end data handler task creating ********/ 
+
+  /********* data processing task creating ********/ 
+  ZW_UserTask_Buffer_t ProcTaskBuffer;
+  ProcTaskBuffer.taskBuffer = &UARTDataProcTaskBuffer;
+  ProcTaskBuffer.stackBuffer = UARTDataProcStackBuffer;
+  ProcTaskBuffer.stackBufferLength = UART_HNDLR_DATA_PROC_TASK_STACK_SIZE;
+
+  // Create the task setting-structure!
+  ZW_UserTask_t proc_task;
+  proc_task.pTaskFunc = (TaskFunction_t)UARTDataProcTask;
+  proc_task.pTaskName = "UART_data_proc";
+  proc_task.pUserTaskParam = NULL;  // We pass nothing here, as the EventHelper is already initialized and can be used for task IPC!
+  proc_task.priority = USERTASK_PRIORITY_NORMAL;  // The difficult example is with the HIGHEST priority.
+  proc_task.taskBuffer = &ProcTaskBuffer;
+
+
+  // Create the UART RX task!
+  xReturned = ZW_UserTask_CreateTask(&proc_task, &m_xUARTDataProcTask);
+  if( xReturned == Code_Success )
+  {
+    DebugPrintf("uart_proc task created \n");
+  }
+  else
+  {
+    DebugPrintf("uart_proc task not created \n");
+  } 
+  /********* end data processing task creating ********/ 
 
 }
 
