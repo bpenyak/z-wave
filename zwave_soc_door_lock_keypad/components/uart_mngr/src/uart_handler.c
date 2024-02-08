@@ -872,7 +872,7 @@ void uart_handler_init(void)
   rx_task.pTaskFunc = (TaskFunction_t)UARTRxTask;
   rx_task.pTaskName = "UART_rx_data";
   rx_task.pUserTaskParam = NULL;  // We pass nothing here, as the EventHelper is already initialized and can be used for task IPC!
-  rx_task.priority = USERTASK_PRIORITY_NORMAL;  // The difficult example is with the HIGHEST priority.
+  rx_task.priority = USERTASK_PRIORITY_HIGHEST;  // The difficult example is with the HIGHEST priority.
   rx_task.taskBuffer = &RxTaskBuffer;
 
 
@@ -926,7 +926,7 @@ void uart_handler_init(void)
   proc_task.pTaskFunc = (TaskFunction_t)UARTDataProcTask;
   proc_task.pTaskName = "UART_data_proc";
   proc_task.pUserTaskParam = NULL;  // We pass nothing here, as the EventHelper is already initialized and can be used for task IPC!
-  proc_task.priority = USERTASK_PRIORITY_NORMAL;  // The difficult example is with the HIGHEST priority.
+  proc_task.priority = USERTASK_PRIORITY_BACKGROUND;  // The difficult example is with the HIGHEST priority.
   proc_task.taskBuffer = &ProcTaskBuffer;
 
 
