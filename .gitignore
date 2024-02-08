@@ -4,6 +4,7 @@
 /.browser/
 /.metadata
 /.metadata/
+/zwave_soc_door_lock_keypad/GNU ARM*/
 *.zip
 *.hex
 *.bin
