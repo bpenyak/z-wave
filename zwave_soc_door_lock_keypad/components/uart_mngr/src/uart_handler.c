@@ -177,7 +177,7 @@ NO_RETURN static void executeUARTDataHndlTask(void)
       
       case UART_HNDLR_RX_IN_PROGRESS:
           // receive next rx sumbols
-          //ret = xQueueReceive(UARTTxQueue, &rx_symbol, 0);
+          ret = xQueueReceive(UARTTxQueue, &rx_symbol, 0);
           if (ret == pdPASS)
           {
             rx_data[data_tail] = rx_symbol;
@@ -187,7 +187,6 @@ NO_RETURN static void executeUARTDataHndlTask(void)
           if (prev_data_tail != data_tail)
           {
             prev_data_tail = data_tail;
-            //last_rx_time = OS_Tick_GetCount();
             last_rx_time = task_time;
           }
           // check RX timeout
