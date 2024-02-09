@@ -18,6 +18,7 @@ typedef enum
   Z_WAWE_CONFIGURATION_MODULE = 0x70,
   Z_WAWE_BATTERY_MODULE =       0x80,
   Z_WAWE_RESET_LOCALLY_MODULE = 0x5A,
+  Z_WAWE_INCLUSION_MODULE = 0xFE,
 }uart_z_data_module_t;
 
 typedef struct

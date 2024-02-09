@@ -15,6 +15,7 @@
 #include <zaf_config_api.h>
 #include <cc_firmware_update_config.h>
 #include "zaf_transport_tx.h"
+#include "uart_handler.h"
 
 //#define DEBUGPRINT
 #include "DebugPrint.h"
@@ -200,6 +201,7 @@ ZW_WEAK bool CC_FirmwareUpdate_SetStartCallback(uint16_t fwId, uint16_t CRC)
 {
   UNUSED(fwId);
   UNUSED(CRC);
+  uart_suspend_task();
   return true;
 }
 

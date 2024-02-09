@@ -34,7 +34,7 @@
 #include <zaf_config_api.h>
 #include <SizeOf.h>
 #include "cc_firmware_update_config.h"
-
+#include "uart_handler.h"
 //#define DEBUGPRINT
 #include "DebugPrint.h"
 
@@ -491,7 +491,7 @@ bool CC_FirmwareUpdate_Init(
   myOta.pOtaStart = pOtaStart;
   myOta.pOtaFinish = pOtaFinish;
   myOta.NVM_valid = true;
-
+  
   mdGetNumberOfReports = 1;
   if (NULL == m_radioPowerLock) {
     m_radioPowerLock = zpal_pm_register(ZPAL_PM_TYPE_USE_RADIO);

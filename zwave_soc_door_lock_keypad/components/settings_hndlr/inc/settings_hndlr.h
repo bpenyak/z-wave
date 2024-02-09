@@ -14,6 +14,7 @@
 #define SETTINGS_HNDLR_COMMAND_SOFT_START 0x01
 #define SETTINGS_HNDLR_COMMAND_DELETE_CONNECTION_INFO 0x02
 
+
 bool setting_hndrl_test(uint8_t * notifications);
 bool ipc_to_reset_device(uint8_t *data_from_s_to_z);
 
