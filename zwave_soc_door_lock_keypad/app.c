@@ -31,6 +31,7 @@
 #include "zpal_misc.h"
 #include "zw_build_no.h"
 #include "zaf_protocol_config.h"
+#include "ipc_inclusion_data_adapter.h"
 
 #ifdef DEBUGPRINT
 #include "ZAF_PrintAppInfo.h"
@@ -186,6 +187,20 @@ zaf_event_distributor_app_event_manager(const uint8_t event)
     {
       /* Outside door handle #1 deactivated? */
       CC_DoorLock_ClearOutsideDoorHandleState(DOOR_HANDLE_1);
+      break;
+    }
+
+    case INCLUSION_END_EVT:
+    {
+      uart_z_data_t conf_data ={0};
+
+      conf_data.z_wave_module = Z_WAWE_INCLUSION_MODULE;
+      conf_data.command = IPC_INCLUSION_SET_CMD;
+      conf_data.command_data_len = IPC_INCLUSION_DATA_LEN;
+      conf_data.command_data[IPC_INCLUSION_DATA_POS] = ((uint8_t) ZAF_GetInclusionState()) + 1;
+      uart_set_data_to_queue_from_z_to_s(conf_data);
+      DPRINTF("Inclusion end: %d\r\n",(uint8_t) ((uint8_t) ZAF_GetInclusionState()) + 1);
+
       break;
     }
     default:

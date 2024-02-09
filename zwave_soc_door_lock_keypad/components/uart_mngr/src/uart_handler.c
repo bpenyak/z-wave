@@ -53,6 +53,7 @@
 #include "settings_hndlr.h"
 #include "ipc_notifications_class_adapter.h"
 #include "ipc_configuration_class_adapter.h"
+#include "ipc_inclusion_data_adapter.h"
 
 #include <SizeOf.h>
 #include <zpal_power_manager.h>
@@ -687,6 +688,10 @@ static bool uart_data_from_z_parser(uart_command_data_t *current_data_from_z_to_
       /* code */
       break;
 
+    case Z_WAWE_INCLUSION_MODULE:
+      status = class_inclusion_to_ipc_parser(current_data_from_z_to_s, data_from_z_wave);
+      break;
+
     default:
 
       break;
@@ -950,4 +955,19 @@ void uart_send_command_class_data(uint16_t parameter_number, uint8_t *msg)
   char command_set_buf[32] = {0};
   sprintf(command_set_buf, "p_n:%d, p_d:%s \r\n", parameter_number, msg);
   sl_iostream_write(exp_iostream, command_set_buf, strlen(command_set_buf));
+}
+
+
+void uart_suspend_task(void)
+{
+  static bool is_suspend = false;
+
+  if (!is_suspend)
+  {
+    DebugPrintf("uart_hndlr task suspended \n");
+    vTaskSuspend(m_xUARTDataProcTask);
+    vTaskSuspend(m_xUARTDataHndlTask);
+    vTaskSuspend(m_xUARTRxTask);
+    is_suspend = true;
+  }
 }

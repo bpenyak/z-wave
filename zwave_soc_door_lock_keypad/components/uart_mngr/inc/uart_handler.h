@@ -83,6 +83,9 @@ typedef enum
   UART_CMD_FROM_S_TO_Z_BATT_LVL_SET =     0x06,
   UART_CMD_FROM_Z_TO_S_BATT_LVL_GET =     0x07,
   UART_CMD_FROM_S_TO_Z_RESET_Z_WAVE =     0x08,
+  //0x09 get FW
+  //0x0A set FW
+  UART_CMD_FROM_Z_TO_S_INCLUSION_STATUS_SET = 0x0B,
   UART_CMD_MAX_VAL, 
 }uart_command_type_t;
 
@@ -122,7 +125,6 @@ typedef struct
 void uart_handler_init(void);
 void UART_timer_init(void);
 void set_timer_flag(bool state);
-NO_RETURN void UARTDataHndlTask(void* pUserTaskParam);
-
+void uart_suspend_task(void);
 
 #endif /* COMPONENTS_UART_MNGR_INC_UART_HANDLER_H_ */
