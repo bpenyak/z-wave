@@ -17,6 +17,9 @@
     "zw_typedefs.h": "c",
     "zw_application_transport_interface.h": "c",
     "sizeof.h": "c",
-    "zw_basis_api.h": "c"
+    "zw_basis_api.h": "c",
+    "notification_class_hndlr.h": "c",
+    "ipc_notifications_class_adapter.h": "c",
+    "ipc_inclusion_data_adapter.h": "c"
   }
 }

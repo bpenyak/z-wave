@@ -86,6 +86,8 @@ typedef enum
   //0x09 get FW
   //0x0A set FW
   UART_CMD_FROM_Z_TO_S_INCLUSION_STATUS_SET = 0x0B,
+  UART_CMD_FROM_Z_TO_S_OTA_PACKET_SET   = 0x0C,
+  UART_CMD_FROM_S_TO_Z_OTA_PACKET_GET   = 0x0C,
   UART_CMD_MAX_VAL, 
 }uart_command_type_t;
 

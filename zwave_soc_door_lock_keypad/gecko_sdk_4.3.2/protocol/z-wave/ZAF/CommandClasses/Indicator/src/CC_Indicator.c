@@ -668,4 +668,4 @@ ZW_WEAK void cc_indicator_handler(uint32_t on_time_ms, uint32_t off_time_ms, uin
     UNUSED(num_cycles);
 }
 
-REGISTER_CC_V3(COMMAND_CLASS_INDICATOR, INDICATOR_VERSION_V3, CC_Indicator_handler, NULL, NULL, lifeline_reporting, 0);
+//REGISTER_CC_V3(COMMAND_CLASS_INDICATOR, INDICATOR_VERSION_V3, CC_Indicator_handler, NULL, NULL, lifeline_reporting, 0);

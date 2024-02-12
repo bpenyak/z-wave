@@ -965,9 +965,9 @@ void uart_suspend_task(void)
   if (!is_suspend)
   {
     DebugPrintf("uart_hndlr task suspended \n");
-    vTaskSuspend(m_xUARTDataProcTask);
-    vTaskSuspend(m_xUARTDataHndlTask);
-    vTaskSuspend(m_xUARTRxTask);
+    // vTaskSuspend(m_xUARTDataProcTask);
+    // vTaskSuspend(m_xUARTDataHndlTask);
+    // vTaskSuspend(m_xUARTRxTask);
     is_suspend = true;
   }
 }
