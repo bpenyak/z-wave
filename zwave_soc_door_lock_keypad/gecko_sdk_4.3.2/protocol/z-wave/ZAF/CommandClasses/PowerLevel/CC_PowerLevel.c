@@ -345,4 +345,4 @@ static void reset(void)
   loadInitStatusPowerLevel();
 }
 
-REGISTER_CC_V4(COMMAND_CLASS_POWERLEVEL, POWERLEVEL_VERSION, CC_Powerlevel_handler, NULL, NULL, NULL, 0, init, reset);
+//REGISTER_CC_V4(COMMAND_CLASS_POWERLEVEL, POWERLEVEL_VERSION, CC_Powerlevel_handler, NULL, NULL, NULL, 0, init, reset);
