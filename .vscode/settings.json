@@ -20,6 +20,7 @@
     "zw_basis_api.h": "c",
     "notification_class_hndlr.h": "c",
     "ipc_notifications_class_adapter.h": "c",
-    "ipc_inclusion_data_adapter.h": "c"
+    "ipc_inclusion_data_adapter.h": "c",
+    "ipc_ota_class_adapter.h": "c"
   }
 }

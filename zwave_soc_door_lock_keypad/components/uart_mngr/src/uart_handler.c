@@ -54,6 +54,7 @@
 #include "ipc_notifications_class_adapter.h"
 #include "ipc_configuration_class_adapter.h"
 #include "ipc_inclusion_data_adapter.h"
+#include "ipc_ota_class_adapter.h"
 
 #include <SizeOf.h>
 #include <zpal_power_manager.h>
@@ -341,11 +342,11 @@ NO_RETURN static void executeUARTDataProcTask(void)
       {
         if (true == uart_check_responce_packet_from_s(data_from_s_to_z, current_data_from_z_to_s))
         {
-          DebugPrintf("Received responce packet: %d, %d, %d \n", data_from_s_to_z.command, data_from_s_to_z.packet_type, data_from_s_to_z.err_code);
+          DebugPrintf("Received responce packet: %X, %X, %X \n", data_from_s_to_z.command, data_from_s_to_z.packet_type, data_from_s_to_z.err_code);
           DebugPrintf("Received responce data len: %d \n", strlen(data_from_s_to_z.command_data));
           for (size_t i = 0; i < strlen(data_from_s_to_z.command_data); i++)
           {
-            DebugPrintf(" ,%d", data_from_s_to_z.command_data[i]);
+            DebugPrintf(" ,%X", data_from_s_to_z.command_data[i]);
           }
           
           data_proc_current_state = UART_DATA_PROC_IDLE;
@@ -659,7 +660,7 @@ static void uart_send_responce_data_frame(uart_command_data_t data)
 #else
   data_buf[UART_DATA_CRC_POSITION] = 0;
 #endif
-  DebugPrintf("Send Responce: %d, %d, %d, %d \n", data_buf[UART_DATA_COMMAND_POS], data_buf[UART_DATA_COMMAND_TYPE_POS], data_buf[UART_DATA_LEN_POSITION], data_buf[UART_DATA_CRC_POSITION]);
+  DebugPrintf("Send Responce: %X, %X, %X, %X \n", data_buf[UART_DATA_COMMAND_POS], data_buf[UART_DATA_COMMAND_TYPE_POS], data_buf[UART_DATA_LEN_POSITION], data_buf[UART_DATA_CRC_POSITION]);
 
   sl_iostream_write(exp_iostream, data_buf, UART_DATA_FRAME_LEN_MIN);
 
@@ -690,6 +691,10 @@ static bool uart_data_from_z_parser(uart_command_data_t *current_data_from_z_to_
 
     case Z_WAWE_INCLUSION_MODULE:
       status = class_inclusion_to_ipc_parser(current_data_from_z_to_s, data_from_z_wave);
+      break;
+
+    case Z_WAWE_OTA_MODULE:
+      status = class_ota_to_ipc_parser(current_data_from_z_to_s, data_from_z_wave);
       break;
 
     default:
@@ -725,6 +730,10 @@ static bool uart_data_from_s_parser(uart_command_data_t *data_from_s_to_z)
       status = ipc_to_reset_device(data_from_s_to_z->command_data);
       break;
 
+    case UART_CMD_FROM_S_TO_Z_FW_VERSION_SET:
+      status = class_ipc_to_ota_parser(data_from_s_to_z);
+      break;
+
     default:
 
       break;
@@ -758,7 +767,7 @@ static void uart_send_request_data_frame(uart_command_data_t *data)
   DebugPrintf("Request_data: ");
   for (size_t i = 0; i < data_buf[UART_DATA_LEN_POSITION]; i++)
   {
-    DebugPrintf("%x ", data_buf[i]);
+    DebugPrintf("%X ", data_buf[i]);
   }
   DebugPrintf("\n");
 
@@ -965,9 +974,9 @@ void uart_suspend_task(void)
   if (!is_suspend)
   {
     DebugPrintf("uart_hndlr task suspended \n");
-    // vTaskSuspend(m_xUARTDataProcTask);
-    // vTaskSuspend(m_xUARTDataHndlTask);
-    // vTaskSuspend(m_xUARTRxTask);
+//    vTaskSuspend(m_xUARTDataProcTask);
+//    vTaskSuspend(m_xUARTDataHndlTask);
+//    vTaskSuspend(m_xUARTRxTask);
     is_suspend = true;
   }
 }
