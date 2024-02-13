@@ -11,6 +11,13 @@
 #include <string.h>
 #include "sl_iostream_usart_exp_config.h"
 
+typedef enum
+{
+  IPC_OTA_TARGET_0 = 0,
+  IPC_OTA_TARGET_1 = 1,
+  IPC_OTA_TARGET_2 = 2,
+  IPC_OTA_MAX_TARGET_VAL
+}ota_fw_target_number_t;
 
 typedef enum
 {
@@ -18,6 +25,7 @@ typedef enum
   Z_WAWE_CONFIGURATION_MODULE = 0x70,
   Z_WAWE_BATTERY_MODULE =       0x80,
   Z_WAWE_RESET_LOCALLY_MODULE = 0x5A,
+  Z_WAWE_OTA_MODULE =           0x7A,
   Z_WAWE_INCLUSION_MODULE = 0xFE,
 }uart_z_data_module_t;
 

@@ -32,6 +32,7 @@
 #include "zw_build_no.h"
 #include "zaf_protocol_config.h"
 #include "ipc_inclusion_data_adapter.h"
+#include "ipc_ota_class_adapter.h"
 
 #ifdef DEBUGPRINT
 #include "ZAF_PrintAppInfo.h"
@@ -111,6 +112,10 @@ ZW_APPLICATION_STATUS ApplicationInit(EResetReason_t eResetReason)
   ASSERT(bWasTaskCreated);
 
   uart_handler_init();
+
+  ipc_ota_request_fw_version(IPC_OTA_TARGET_1);
+  ipc_ota_request_fw_version(IPC_OTA_TARGET_2);
+
   return(APPLICATION_RUNNING);
 
 }
