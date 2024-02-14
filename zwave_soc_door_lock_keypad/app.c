@@ -217,6 +217,12 @@ zaf_event_distributor_app_event_manager(const uint8_t event)
       ipc_ota_request_fw_version(IPC_OTA_TARGET_2);
       break;
     }
+    case EVENT_APP_PROCESS_UART_COMMAND:
+    {
+      uart_mngr_process_rx_command();
+      break;
+    }
+
 
     default:
       break;
