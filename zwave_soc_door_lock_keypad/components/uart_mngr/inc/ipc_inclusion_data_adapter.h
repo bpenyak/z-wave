@@ -12,7 +12,7 @@
 #include <stdint.h>
 #include <string.h>
 
-#define INCLUSION_END_EVT       50
+#define EVENT_APP_INCLUSION_END_EVT   50
 
 #define IPC_INCLUSION_SET_CMD   0x11
 #define IPC_INCLUSION_DATA_LEN  1

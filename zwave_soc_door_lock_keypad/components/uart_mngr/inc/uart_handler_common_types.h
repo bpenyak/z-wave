@@ -38,5 +38,6 @@ typedef struct
 }uart_z_data_t;
 
 bool uart_set_data_to_queue_from_z_to_s(uart_z_data_t data);
+bool uart_set_to_back_data_to_queue_from_z_to_s(uart_z_data_t data);
 
 #endif /* COMPONENTS_UART_MNGR_INC_UART_HANDLER_COMMON_TYPES_H_ */
