@@ -12,7 +12,7 @@
 
 // <o APP_VERSION> Application Major Version <1..255:1> <f.d>
 // <i> Default: 1
-#define APP_VERSION  10
+#define APP_VERSION  11
 
 // <o APP_REVISION> Application Minor Version <1..255:1> <f.d>
 // <i> Default: 0

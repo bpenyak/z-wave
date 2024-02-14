@@ -35,9 +35,17 @@
 #include <SizeOf.h>
 #include "cc_firmware_update_config.h"
 #include "uart_handler.h"
+
+#include "sl_iostream.h"
+#include "sl_iostream_handles.h"
+#include "sl_iostream_usart_exp_config.h"
+
 //#define DEBUGPRINT
 #include "DebugPrint.h"
-
+#include "btl_errorcode.h"
+#include "em_wdog.h"
+#include "ota_data_hndlr.h"
+#include "ipc_ota_class_adapter.h"
 /**
  * @addtogroup CC
  * @{
@@ -107,7 +115,8 @@ typedef struct _OTA_UTIL_
   uint8_t activation_enabled;
   uint8_t requestReport;   /// Status to send in FW Update Request Report
   uint8_t statusReport;    /// Status to send in FW Update MD Status Report
-  uint8_t reportsReceived; /// counter to keep track of how many reports are received so far during one multiFrame session. (not from start)
+  uint8_t reportsReceived;/// counter to keep track of how many reports are received so far during one multiFrame session. (not from start)
+  uint8_t fwExtern;
 } OTA_UTIL;
 
 //If this struct is changed please increase FIRMWARE_UPDATE_FILE_VERSION in ota_util.c
@@ -441,40 +450,51 @@ static void cc_firmware_update_send_status_report()
   rxOpt.rxStatus            = file.rxStatus;
   rxOpt.securityKey         = (security_key_t) file.securityKey;
   rxOpt.destNode.endpoint   = 0; // Firmware update is part of the root device.
-
-  if (ACTIVATION_SUPPORT_ENABLED_MASK == file.activation_was_applied)
+  if(myOta.fwExtern != 0)
   {
-    // TX Activation Status Report including checksum
-    DPRINT("\nTX Activation Status Report!");
-
     uint8_t status;
-    if (updated_successfully)
-    {
-      status = FIRMWARE_UPDATE_ACTIVATION_STATUS_REPORT_FIRMWARE_UPDATE_COMPLETED_SUCCESSFULLY_V5;
-    }
-    else
-    {
-      status = FIRMWARE_UPDATE_ACTIVATION_STATUS_REPORT_ERROR_ACTIVATING_THE_FIRMWARE_V5;
-    }
-    CC_FirmwareUpdate_ActivationStatusReport_tx(&rxOpt, file.checksum, status);
+    status = FIRMWARE_UPDATE_ACTIVATION_STATUS_REPORT_FIRMWARE_UPDATE_COMPLETED_SUCCESSFULLY_V5;
+    CmdClassFirmwareUpdateMdStatusReport(&rxOpt,
+                                     status,
+                                     0,
+                                     NULL);
   }
   else
   {
-    uint8_t status;
-    if (updated_successfully)
+    if (ACTIVATION_SUPPORT_ENABLED_MASK == file.activation_was_applied)
     {
-      status = FIRMWARE_UPDATE_MD_STATUS_REPORT_SUCCESSFULLY_V5;
+      // TX Activation Status Report including checksum
+      DPRINT("\nTX Activation Status Report!");
+
+      uint8_t status;
+      if (updated_successfully)
+      {
+        status = FIRMWARE_UPDATE_ACTIVATION_STATUS_REPORT_FIRMWARE_UPDATE_COMPLETED_SUCCESSFULLY_V5;
+      }
+      else
+      {
+        status = FIRMWARE_UPDATE_ACTIVATION_STATUS_REPORT_ERROR_ACTIVATING_THE_FIRMWARE_V5;
+      }
+      CC_FirmwareUpdate_ActivationStatusReport_tx(&rxOpt, file.checksum, status);
     }
     else
     {
-      status = FIRMWARE_UPDATE_MD_STATUS_REPORT_INVALID_FILE_HEADER_INFORMATION_V5;
+      uint8_t status;
+      if (updated_successfully)
+      {
+        status = FIRMWARE_UPDATE_MD_STATUS_REPORT_SUCCESSFULLY_V5;
+      }
+      else
+      {
+        status = FIRMWARE_UPDATE_MD_STATUS_REPORT_INVALID_FILE_HEADER_INFORMATION_V5;
+      }
+      // Tx Status Report
+      DPRINT("\nTX Status Report!");
+      CmdClassFirmwareUpdateMdStatusReport(&rxOpt,
+                                           status,
+                                           0,
+                                           NULL);
     }
-    // Tx Status Report
-    DPRINT("\nTX Status Report!");
-    CmdClassFirmwareUpdateMdStatusReport(&rxOpt,
-                                         status,
-                                         0,
-                                         NULL);
   }
 }
 
@@ -529,7 +549,7 @@ bool CC_FirmwareUpdate_Init(
   status = ZAF_nvm_get_object_size( ZAF_FILE_ID_CC_FIRMWARE_UPDATE,
                                     &dataLen);
 
-  if (ZPAL_STATUS_OK != status)
+  if (ZPAL_STATUS_OK != status && (myOta.fwExtern == 0))
   {
     DPRINT("\nFile default!");
     SFirmwareUpdateFile file;
@@ -556,9 +576,10 @@ bool CC_FirmwareUpdate_Init(
     DPRINT("\r\n**Registering timer Failed for  the last report**");
   }
   DPRINTF("\r\nInit including bootloader init finished--bootloader init status 0x%x\n", retvalue);
-
+  if(myOta.fwExtern == 0)
+  {
   cc_firmware_update_send_status_report();
-
+  }
   return myOta.NVM_valid;
 }
 
@@ -714,8 +735,17 @@ handleCmdClassFirmwareUpdateMdReport( uint16_t crc16Result,
     // If mdReportsStorage size is > 1, then we expect multiple frames after single MD Get.
     // If so, write all incoming frames into mdReportsStorage,
     // and write entire content of it into NVM when all of them have been received
-    startAddress = myOta.reportsReceived * firmware_update_packetsize;
-    memcpy(&mdReportsStorage[startAddress], pData, fw_actualFrameSize);
+
+    if(myOta.fwExtern != 0)
+    {
+        // sl_iostream_write( sl_iostream_get_handle("exp"), pData, fw_actualFrameSize);
+         ota_data_add(pData, fw_actualFrameSize);
+    }
+    else
+    {
+      startAddress = myOta.reportsReceived * firmware_update_packetsize;
+      memcpy(&mdReportsStorage[startAddress], pData, fw_actualFrameSize);
+    }
   }
   else
   {
@@ -772,11 +802,13 @@ handleCmdClassFirmwareUpdateMdReport( uint16_t crc16Result,
           + fw_actualFrameSize);
 
       // Data is written to flash when the number of fragments as stated in mdGetNumberOfReports is received.
-
+      if(myOta.fwExtern == 0)
+      {
       // Find the starting address for writing to flash
-      startAddress = ((uint32_t)(firmwareUpdateReportNumber - myOta.reportsReceived) * firmware_update_packetsize);
-      zpal_status = zpal_bootloader_write_data(startAddress, mdReportsStorage, len);
-      ASSERT(zpal_status == ZPAL_STATUS_OK);
+        startAddress = ((uint32_t)(firmwareUpdateReportNumber - myOta.reportsReceived) * firmware_update_packetsize);
+        zpal_status = zpal_bootloader_write_data(startAddress, mdReportsStorage, len);
+        ASSERT(zpal_status == ZPAL_STATUS_OK);
+      }
     }
     // Delay verification of the firmware image
     // so we can transmit the ack or routed ack first
@@ -804,8 +836,11 @@ handleCmdClassFirmwareUpdateMdReport( uint16_t crc16Result,
 
         // Find the starting address for writing to flash
         startAddress = ((uint32_t)(firmwareUpdateReportNumber - myOta.reportsReceived) * firmware_update_packetsize);
-        zpal_status = zpal_bootloader_write_data(startAddress, mdReportsStorage, len);
-        ASSERT(zpal_status == ZPAL_STATUS_OK);
+        if(myOta.fwExtern == 0)
+          {
+              zpal_status = zpal_bootloader_write_data(startAddress, mdReportsStorage, len);
+              ASSERT(zpal_status == ZPAL_STATUS_OK);
+          }
         zaf_transport_resume();
       }
       else
@@ -839,9 +874,10 @@ handleFirmWareIdGetExtended(uint8_t n)
     uint32_t pid = (uint32_t)zaf_config_get_product_id();
     uint32_t v = (ptid << 8) | (pid & 0x000000FF);
     return (uint16_t)v;
-  } else {
-    // Unsupported firmware target - return firmware ID zero.
-    return 0;
+  }
+  else
+  {
+    return get_target_fw_version(n);
   }
 }
 
@@ -863,13 +899,13 @@ void handleCmdClassFirmwareUpdateMdReqGet(
     fragmentSize +=  (((uint32_t)pFrame->fragmentSize2) & 0xff);
   }
 
-  if(0 != fwTarget)
-  {
-    DPRINT("** External fwExtern is not supported, aborting.**");
-    *pStatus = FIRMWARE_UPDATE_MD_REQUEST_REPORT_NOT_UPGRADABLE_V5;
-    handleEvent(FW_EVENT_REQ_GET_RECEIVED_INVALID);
-    return;
-  }
+  // if(0 != fwTarget)
+  // {
+  //   DPRINT("** External fwExtern is not supported, aborting.**");
+  //   *pStatus = FIRMWARE_UPDATE_MD_REQUEST_REPORT_NOT_UPGRADABLE_V5;
+  //   handleEvent(FW_EVENT_REQ_GET_RECEIVED_INVALID);
+  //   return;
+  // }
 
   if (sizeof(ZW_FIRMWARE_UPDATE_MD_REQUEST_GET_V4_FRAME) <= cmdLength)
   {
@@ -937,7 +973,7 @@ void handleCmdClassFirmwareUpdateMdReqGet(
     return;
   }
 
-  if (false == myOta.NVM_valid)
+  if (false == myOta.NVM_valid && (myOta.fwExtern == 1))
   {
     *pStatus = FIRMWARE_UPDATE_MD_REQUEST_REPORT_NOT_UPGRADABLE_V5;
     myOta.requestReport = *pStatus;
@@ -969,6 +1005,8 @@ void handleCmdClassFirmwareUpdateMdReqGet(
   memcpy( (uint8_t*) &myOta.rxOpt, (uint8_t*)rxOpt, sizeof(RECEIVE_OPTIONS_TYPE_EX));
 
   // Save activation status, checksum and RX options
+  if(0 == myOta.fwExtern)
+  {
   SFirmwareUpdateFile file = {
                               .activation_was_applied = myOta.activation_enabled,
                               .fileVersion = FIRMWARE_UPDATE_FILE_VERSION,
@@ -981,6 +1019,21 @@ void handleCmdClassFirmwareUpdateMdReqGet(
   ZAF_nvm_write(ZAF_FILE_ID_CC_FIRMWARE_UPDATE, &file, ZAF_FILE_SIZE_CC_FIRMWARE_UPDATE);
 
   DPRINTF("\nF: %x", file.activation_was_applied);
+  }
+  if(0 != fwTarget) 
+  {
+	 DPRINT("**fwTarget external**");
+     ota_data_send_start(fwTarget);
+     myOta.fwExtern = true;
+  }
+  else
+  {
+	DPRINT("**fwTarget Internal**");
+    uart_suspend_task();
+    myOta.fwExtern = false;
+  }
+
+
 
   myOta.firmwareCrc = checksumIncoming;
   firmware_update_packetsize = (uint8_t)fragmentSize;
@@ -1084,8 +1137,21 @@ SendFirmwareUpdateStatusReport()
       break;
     case FIRMWARE_UPDATE_MD_STATUS_REPORT_SUCCESSFULLY_V5:
       // Reboot right away and report afterwards.
-      reboot_and_install();
-      return;
+      if(myOta.fwExtern == 0)
+      {
+        reboot_and_install();
+        return;
+      }
+      else
+      {
+
+          CmdClassFirmwareUpdateMdStatusReport(&myOta.rxOpt,
+                                                0xFF,
+                                                0,
+                                                NULL);
+        waitTime = 0;
+        return;
+      }
       break;
     case FIRMWARE_UPDATE_MD_STATUS_REPORT_SUCCESSFULLY_WAITING_FOR_ACTIVATION_V5:
       // Image is stored. Wait for activation.
@@ -1373,16 +1439,24 @@ static void fw_action_verify_image(void)
 {
   DPRINTF(">> %s() \n", __func__);
   resetReceivedReportsData();
-  if(ZPAL_STATUS_OK == zpal_bootloader_verify_image())
+  if (myOta.fwExtern == 1)
   {
+    //TODO: STM feedback logic here
+    ota_data_send_end(OTA_OK);
     UpdateStatusSuccess();
   }
-  else
-  {
-    DPRINT("FIRMWARE_UPDATE_MD_STATUS_REPORT_DOES_NOT_MATCH_THE_FIRMWARE_TARGET_V5");
-    myOta.finishStatus = OTA_STATUS_ABORT;
-    myOta.statusReport = FIRMWARE_UPDATE_MD_STATUS_REPORT_DOES_NOT_MATCH_THE_FIRMWARE_TARGET_V5;
-    SendFirmwareUpdateStatusReport();
+  else{
+    if(ZPAL_STATUS_OK == zpal_bootloader_verify_image())
+    {
+      UpdateStatusSuccess();
+    }
+    else
+    {
+      DPRINT("FIRMWARE_UPDATE_MD_STATUS_REPORT_DOES_NOT_MATCH_THE_FIRMWARE_TARGET_V5");
+      myOta.finishStatus = OTA_STATUS_ABORT;
+      myOta.statusReport = FIRMWARE_UPDATE_MD_STATUS_REPORT_DOES_NOT_MATCH_THE_FIRMWARE_TARGET_V5;
+      SendFirmwareUpdateStatusReport();
+    }
   }
 }
 

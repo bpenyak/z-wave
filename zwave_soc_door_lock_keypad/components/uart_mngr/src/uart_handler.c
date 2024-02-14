@@ -609,7 +609,7 @@ static bool uart_frame_crc_validator(uint8_t *data, uint8_t data_len)
   return status;
 }
 
-static uint8_t uart_frame_crc_calculator(uint8_t *data, uint8_t data_len)
+uint8_t uart_frame_crc_calculator(uint8_t *data, uint8_t data_len)
 {
   uint8_t calculate_crc = 0;
 
@@ -845,8 +845,8 @@ static void uart_send_request_data_frame(uart_command_data_t *data)
   data_buf[UART_DATA_CRC_POSITION] = uart_frame_crc_calculator(data_buf, data_buf[UART_DATA_LEN_POSITION]);
 #endif
 
-  DebugPrintf("Request_data len: %d \n",  data_buf[UART_DATA_LEN_POSITION]);
-  DebugPrintf("Request_data: ");
+  // DebugPrintf("Request_data len: %d \n",  data_buf[UART_DATA_LEN_POSITION]);
+  // DebugPrintf("Request_data: ");
   for (size_t i = 0; i < data_buf[UART_DATA_LEN_POSITION]; i++)
   {
     DebugPrintf("%X ", data_buf[i]);

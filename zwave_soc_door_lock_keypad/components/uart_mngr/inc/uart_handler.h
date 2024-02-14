@@ -129,6 +129,7 @@ typedef struct
 
 
 void uart_handler_init(void);
+uint8_t uart_frame_crc_calculator(uint8_t *data, uint8_t data_len);
 void UART_timer_init(void);
 void set_timer_flag(bool state);
 void uart_suspend_task(void);

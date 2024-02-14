@@ -29,7 +29,7 @@
 // <i> the application to implement CC_Version_GetFirmwareVersion_handler(). The default value is 1
 // <i> because firmware target 0 is the Z-Wave application firmware (including Z-Wave stack).
 // <i> Default: 1
-#define ZAF_CONFIG_FIRMWARE_TARGET_COUNT  1
+#define ZAF_CONFIG_FIRMWARE_TARGET_COUNT  3
 
 // </h>
 // <h> Command Class ZwavePlusInfo Configuration

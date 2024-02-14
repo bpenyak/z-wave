@@ -34,12 +34,20 @@
 #include "ipc_inclusion_data_adapter.h"
 #include "ipc_ota_class_adapter.h"
 
+#include "ota_util.h"
+
 #ifdef DEBUGPRINT
 #include "ZAF_PrintAppInfo.h"
 #endif
 
 #include "uart_handler.h"
 
+#include <btl_interface.h>
+#include <btl_interface_storage.h>
+#include <em_msc.h>
+#include <ctype.h>
+#include <stdio.h>
+#include "ZW_UserTask.h"
 #ifdef DEBUGPRINT
 static uint8_t m_aDebugPrintBuffer[96];
 #endif
