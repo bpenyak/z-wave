@@ -113,8 +113,6 @@ ZW_APPLICATION_STATUS ApplicationInit(EResetReason_t eResetReason)
 
   uart_handler_init();
 
-  ipc_ota_request_fw_version(IPC_OTA_TARGET_1);
-  ipc_ota_request_fw_version(IPC_OTA_TARGET_2);
 
   return(APPLICATION_RUNNING);
 
@@ -144,6 +142,10 @@ ApplicationTask(SApplicationHandles* pAppHandles)
   /* Enter SmartStart*/
   /* Protocol will commence SmartStart only if the node is NOT already included in the network */
   ZAF_setNetworkLearnMode(E_NETWORK_LEARN_MODE_INCLUSION_SMARTSTART);
+  if (true == zaf_event_distributor_enqueue_app_event(EVENT_APP_GET_FW_VERSION))
+  {
+    DebugPrintf("\r\n** Get FW event\r\n");
+  }
 
   // Wait for and process events
   DPRINT("DoorLockKeyPad Event processor Started\r\n");
@@ -174,28 +176,28 @@ zaf_event_distributor_app_event_manager(const uint8_t event)
   switch (event) {
     case EVENT_APP_BATTERY_REPORT:
       DPRINT("\r\nBattery Level report transmit (keypress trig)\r\n");
-      send_battery_level_report();
+      //send_battery_level_report();
       break;
     case EVENT_APP_PERIODIC_BATTERY_CHECK_TRIGGER:
       /* Check the battery level and send a report to lifeline if required */
       //if (cc_battery_check_level_changed()) {
-        send_battery_level_report();
+        //send_battery_level_report();
       //}
       break;
     case EVENT_APP_DOORHANDLE_ACTIVATED:
     {
       /* Outside door handle #1 activated? */
-      CC_DoorLock_SetOutsideDoorHandleState(DOOR_HANDLE_1);
+      //CC_DoorLock_SetOutsideDoorHandleState(DOOR_HANDLE_1);
       break;
     }
     case EVENT_APP_DOORHANDLE_DEACTIVATED:
     {
       /* Outside door handle #1 deactivated? */
-      CC_DoorLock_ClearOutsideDoorHandleState(DOOR_HANDLE_1);
+      //CC_DoorLock_ClearOutsideDoorHandleState(DOOR_HANDLE_1);
       break;
     }
 
-    case INCLUSION_END_EVT:
+    case EVENT_APP_INCLUSION_END_EVT:
     {
       uart_z_data_t conf_data ={0};
 
@@ -204,10 +206,18 @@ zaf_event_distributor_app_event_manager(const uint8_t event)
       conf_data.command_data_len = IPC_INCLUSION_DATA_LEN;
       conf_data.command_data[IPC_INCLUSION_DATA_POS] = ((uint8_t) ZAF_GetInclusionState()) + 1;
       uart_set_data_to_queue_from_z_to_s(conf_data);
-      DPRINTF("Inclusion end: %d\r\n",(uint8_t) ((uint8_t) ZAF_GetInclusionState()) + 1);
+      DebugPrintf("Inclusion end: %d\r\n",(uint8_t) ((uint8_t) ZAF_GetInclusionState()) + 1);
 
       break;
     }
+    case EVENT_APP_GET_FW_VERSION:
+    {
+      vTaskDelay(pdMS_TO_TICKS(1000));
+      ipc_ota_request_fw_version(IPC_OTA_TARGET_1);
+      ipc_ota_request_fw_version(IPC_OTA_TARGET_2);
+      break;
+    }
+
     default:
       break;
   }

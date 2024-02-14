@@ -500,7 +500,7 @@ reset(void)
   CC_UserCode_reset_data();
 }
 
-REGISTER_CC_V4(COMMAND_CLASS_USER_CODE, USER_CODE_VERSION, CC_UserCode_handler, NULL, NULL, lifeline_reporting, 0, init, reset);
+//REGISTER_CC_V4(COMMAND_CLASS_USER_CODE, USER_CODE_VERSION, CC_UserCode_handler, NULL, NULL, lifeline_reporting, 0, init, reset);
 
 static void
 user_code_event_handler(const uint8_t event, const void *data)
@@ -519,4 +519,4 @@ user_code_event_handler(const uint8_t event, const void *data)
   }
 }
 
-ZAF_EVENT_DISTRIBUTOR_REGISTER_CC_EVENT_HANDLER(COMMAND_CLASS_USER_CODE, user_code_event_handler);
+//ZAF_EVENT_DISTRIBUTOR_REGISTER_CC_EVENT_HANDLER(COMMAND_CLASS_USER_CODE, user_code_event_handler);

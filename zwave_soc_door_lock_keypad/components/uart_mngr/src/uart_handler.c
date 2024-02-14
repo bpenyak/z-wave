@@ -62,6 +62,11 @@
 /****************************************************************
  * STATIC VARIABLES
  ***************************************************************/
+static uart_command_type_t get_request_type[UART_CMD_MAX_VAL] = {UART_CMD_FROM_Z_TO_S_PARAMETER_GET, 
+                                                                  UART_CMD_FROM_Z_TO_S_NOTIFICATION_GET, 
+                                                                  UART_CMD_FROM_Z_TO_S_BATT_LVL_GET, 
+                                                                  UART_CMD_FROM_Z_TO_S_FW_VERSION_GET,
+                                                                  };
 
 static zpal_pm_handle_t uart_rx_task_power_lock;
 static zpal_pm_handle_t uart_data_hndlr_task_power_lock;
@@ -100,6 +105,7 @@ static void uart_send_responce_data_frame(uart_command_data_t data);
 static bool uart_all_data_is_received(uint8_t *data, uint16_t rx_data_len);
 static bool uart_check_responce_packet_from_s(uart_command_data_t responce_data, uart_command_data_t request_data);
 static bool uart_data_from_s_parser(uart_command_data_t *data_from_s_to_z);
+static bool check_request_is_get_tupe(uart_command_data_t request_data);
 /****************************************************************
  * STATIC FUNCTIONS
  ***************************************************************/
@@ -179,7 +185,7 @@ NO_RETURN static void executeUARTDataHndlTask(void)
       
       case UART_HNDLR_RX_IN_PROGRESS:
           // receive next rx sumbols
-          ret = xQueueReceive(UARTTxQueue, &rx_symbol, 0);
+          ret = xQueueReceive(UARTTxQueue, &rx_symbol, 2);
           if (ret == pdPASS)
           {
             rx_data[data_tail] = rx_symbol;
@@ -192,7 +198,6 @@ NO_RETURN static void executeUARTDataHndlTask(void)
             last_rx_time = task_time;
           }
           // check RX timeout
-          //if ((OS_Tick_GetCount() - last_rx_time) > UART_DATA_HNDL_RX_SYMBOL_WAIT_TIME)
           if (last_rx_time > task_time)
           {
             //rollback counter event
@@ -207,36 +212,56 @@ NO_RETURN static void executeUARTDataHndlTask(void)
           {
             if (true == uart_all_data_is_received(rx_data, data_tail))
             {
-              uart_hndlr_state = UART_HNDLR_RX_COMPLITED;
+              //uart_hndlr_state = UART_HNDLR_RX_COMPLITED;
+              if (true == uart_data_validator(rx_data, data_tail))
+              {
+                //uart_hndlr_state = UART_HNDLR_RX_OK;
+                if (true == uart_data_parser(rx_data))
+                {
+                  last_rx_time = 0;
+                  prev_data_tail = 0;
+                  data_tail = 0;
+                  memset(rx_data, '\0', sizeof(rx_data));
+                  uart_hndlr_state = UART_HNDLR_IDLE;
+                }
+                else
+                {
+                  uart_hndlr_state = UART_HNDLR_RX_ERROR;
+                }
+              }
+              else
+              {
+                uart_hndlr_state = UART_HNDLR_RX_ERROR;
+              }
             }
           }
         break;
 
       case UART_HNDLR_RX_COMPLITED:
-          // parse rx data and send command to command queue
-          if (true == uart_data_validator(rx_data, data_tail))
-          {
-            uart_hndlr_state = UART_HNDLR_RX_OK;
-          }
-          else
-          {
-            uart_hndlr_state = UART_HNDLR_RX_ERROR;
-          }
+          // // parse rx data and send command to command queue
+          // if (true == uart_data_validator(rx_data, data_tail))
+          // {
+          //   uart_hndlr_state = UART_HNDLR_RX_OK;
+          // }
+          // else
+          // {
+          //   uart_hndlr_state = UART_HNDLR_RX_ERROR;
+          // }
         break;
 
       case UART_HNDLR_RX_OK:
-          if (true == uart_data_parser(rx_data))
-          {
-            last_rx_time = 0;
-            prev_data_tail = 0;
-            data_tail = 0;
-            memset(rx_data, '\0', sizeof(rx_data));
-            uart_hndlr_state = UART_HNDLR_IDLE;
-          }
-          else
-          {
-            uart_hndlr_state = UART_HNDLR_RX_ERROR;
-          }
+          // if (true == uart_data_parser(rx_data))
+          // {
+          //   last_rx_time = 0;
+          //   prev_data_tail = 0;
+          //   data_tail = 0;
+          //   memset(rx_data, '\0', sizeof(rx_data));
+          //   uart_hndlr_state = UART_HNDLR_IDLE;
+          // }
+          // else
+          // {
+          //   uart_hndlr_state = UART_HNDLR_RX_ERROR;
+          // }
         break;
 
       case UART_HNDLR_RX_ERROR:
@@ -271,6 +296,7 @@ NO_RETURN static void executeUARTDataProcTask(void)
   static uart_command_data_t data_from_s_to_z = {0};
   static uart_command_data_t current_data_from_z_to_s = {0};
   static uart_z_data_t data_from_z_wave = {0};
+  static bool is_get_request = false;
 
   static uart_data_proc_mode_t data_proc_current_state = UART_DATA_PROC_IDLE;
 
@@ -294,7 +320,10 @@ NO_RETURN static void executeUARTDataProcTask(void)
           DebugPrintf("Receive request packet from S \n");
           if (true == uart_data_from_s_parser(&data_from_s_to_z))
           {
-            data_proc_current_state = UART_DATA_PROC_SEND_RESP;
+            //send responce
+            // uart_send_responce_data_frame(data_from_s_to_z);
+            memset(&data_from_s_to_z, 0, sizeof(uart_command_data_t));
+            //data_proc_current_state = UART_DATA_PROC_SEND_RESP;
           }
         }
       }
@@ -309,31 +338,19 @@ NO_RETURN static void executeUARTDataProcTask(void)
           DebugPrintf("Get data from z-wave is valid \n");
           data_proc_current_state = UART_DATA_PROC_SEND_REQUEST;
           request_cnt = 0;
+          DebugPrintf("send request \n");
         }
       }
       break;
+
     case UART_DATA_PROC_SEND_REQUEST:
-      //TODO: parsing data. created packet and send to stm, and go to wait start_resp_time_ms
-      DebugPrintf("send request \n");
-      uart_send_request_data_frame(&current_data_from_z_to_s);
-      start_resp_time_ms = task_time_cnt;
-      data_proc_current_state = UART_DATA_PROC_WAIT_TO_RESP;
-      request_cnt ++;
-      break;
+        xQueueReset(UARTSendToZwaveRespQueue);
+        uart_send_request_data_frame(&current_data_from_z_to_s);
+        start_resp_time_ms = task_time_cnt;
+        data_proc_current_state = UART_DATA_PROC_WAIT_TO_RESP;
+        request_cnt ++;
 
-    case UART_DATA_PROC_SEND_RESP:
-      if (UART_FRAME_NO_ERROR == data_from_s_to_z.err_code)
-      {
-        uart_send_responce_data_frame(data_from_s_to_z);
-        memset(&data_from_s_to_z, 0, sizeof(uart_command_data_t));
-      }
-      else
-      {
-        //TODO: processing and send error
-      }
-
-      data_proc_current_state = UART_DATA_PROC_IDLE;
-      break;
+    break;
 
     case UART_DATA_PROC_WAIT_TO_RESP:
       //processing responce packet
@@ -349,9 +366,14 @@ NO_RETURN static void executeUARTDataProcTask(void)
             DebugPrintf(" ,%X", data_from_s_to_z.command_data[i]);
           }
           
+          if (true == check_request_is_get_tupe(current_data_from_z_to_s))
+          {
+            vTaskDelay(pdMS_TO_TICKS(UART_DATA_WAIT_DATA_AFTER_GET_COMMAND));
+          }
           data_proc_current_state = UART_DATA_PROC_IDLE;
           memset(&data_from_s_to_z, 0, sizeof(uart_command_data_t));
           memset(&current_data_from_z_to_s, 0, sizeof(uart_command_data_t));
+
         }
       }
 
@@ -388,6 +410,21 @@ NO_RETURN static void executeUARTDataProcTask(void)
   }
 }
 
+static bool check_request_is_get_tupe(uart_command_data_t request_data)
+{
+  bool status = false;
+  for (size_t i = 0; i < UART_CMD_MAX_VAL; i++)
+  {
+    if (request_data.command == get_request_type[i])
+    {
+      status = true;
+      DebugPrintf("Request command is GET type\n");
+      break;
+    }
+    
+  }
+  return status;
+}
 
 static uint8_t calc_crc8(const uint8_t *buf, uint32_t len)
 {
@@ -438,7 +475,7 @@ static bool uart_init_queue(void)
   bool status = false;
   UARTTxQueue = xQueueCreate(UART_RX_QUEUE_SIZE, UART_RX_DATA_LEN);
   UARTSendToZwaveDataQueue = xQueueCreate(UART_DATA_TO_Z_WAWE_QUEUE_SIZE, UART_DATA_TO_Z_WAWE_QUEUE_LEN);
-  UARTSendToZwaveRespQueue = xQueueCreate(1, UART_DATA_TO_Z_WAWE_QUEUE_LEN);
+  UARTSendToZwaveRespQueue = xQueueCreate(UART_DATA_RESPONCE_QUEUE_SIZE, UART_DATA_TO_Z_WAWE_QUEUE_LEN);
   UARTSendFromZwaveDataQueue = xQueueCreate(UART_DATA_FROM_Z_WAWE_QUEUE_SIZE, UART_DATA_FROM_Z_WAWE_QUEUE_LEN);
   
   if ((NULL != UARTTxQueue) 
@@ -461,8 +498,27 @@ bool uart_set_data_to_queue_from_z_to_s(uart_z_data_t data)
   bool status = false;
   BaseType_t ret;
 
-  ret = xQueueSend(UARTSendFromZwaveDataQueue, &data, 1);
+  ret = xQueueSendToFront(UARTSendFromZwaveDataQueue, &data, 1);
+  //ret = xQueueSend(UARTSendFromZwaveDataQueue, &data, 1);
   if (ret == pdFAIL) 
+  {
+    DPRINT("Failed to set data from z_wave to queue\n");
+  }
+  else
+  {
+    status = true;
+  }
+  return status;
+}
+
+bool uart_set_to_back_data_to_queue_from_z_to_s(uart_z_data_t data)
+{
+  bool status = false;
+  BaseType_t ret;
+
+  //ret = xQueueSendToFront(UARTSendFromZwaveDataQueue, &data, 1);
+  ret = xQueueSend(UARTSendFromZwaveDataQueue, &data, 1);
+  if (ret == pdFAIL)
   {
     DPRINT("Failed to set data from z_wave to queue\n");
   }
@@ -580,13 +636,30 @@ static bool uart_data_validator(uint8_t *data, uint8_t len)
     if (data[UART_DATA_COMMAND_POS] == i)
     { 
       command_is_valid = true;  //reseived command is existing
+      #if UART_DATA_HNDLR_USING_LOG == 1
+      DebugPrintf("UART_DATA_VALIDATOR: command is valid \n");
+      #endif
     }
   }
+
+  if (!command_is_valid)
+  {
+    #if UART_DATA_HNDLR_USING_LOG == 1
+    DebugPrintf("UART_DATA_VALIDATOR: command not found \n");
+    #endif
+  }
+  
   // check is rx data frame len in range
   if ((data[UART_DATA_LEN_POSITION] <= UART_DATA_FRAME_LEN_MAX)
     && (data[UART_DATA_LEN_POSITION] >= UART_DATA_FRAME_LEN_MIN))
   {
     data_len_is_valid = true;
+  }
+  else
+  {
+    #if UART_DATA_HNDLR_USING_LOG == 1
+    DebugPrintf("UART_DATA_VALIDATOR: data len not valid \n");
+    #endif
   }
   // check data frame CRC  
   data_frame_crc_is_valid = uart_frame_crc_validator(data, len);
@@ -599,6 +672,12 @@ static bool uart_data_validator(uint8_t *data, uint8_t len)
     )
   {
     status = true;
+  }
+  else
+  {
+    #if UART_DATA_HNDLR_USING_LOG == 1
+    DebugPrintf("UART_DATA_VALIDATOR: CRC not valid \n");
+    #endif
   }
   
   return status;
@@ -622,11 +701,14 @@ static bool uart_data_parser(uint8_t *data)
   switch (data_to_z_wave.packet_type)
   {
   case UART_REQUEST_PACKET:
-    ret = xQueueSend(UARTSendToZwaveDataQueue, &data_to_z_wave, 1);
+    ret = xQueueSendToFront(UARTSendToZwaveDataQueue, &data_to_z_wave, 1);
+    uart_send_responce_data_frame(data_to_z_wave);
+    //ret = xQueueSend(UARTSendToZwaveDataQueue, &data_to_z_wave, 1);
     break;
 
   case UART_RESPONCE_PACKET:
-    ret = xQueueSend(UARTSendToZwaveRespQueue, &data_to_z_wave, 1);
+    //ret = xQueueSend(UARTSendToZwaveRespQueue, &data_to_z_wave, 1);
+    ret = xQueueSendToFront(UARTSendToZwaveRespQueue, &data_to_z_wave, 1);
     break;
 
   default:

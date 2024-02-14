@@ -104,7 +104,8 @@ bool ipc_ota_request_fw_version(uint8_t ota_target_number)
     conf_data.command_data_len = IPC_OTA_FW_VERSION_CMD_GET_LEN;
     DebugPrintf("GET FW target_%d version \n", ota_target_number);
     conf_data.command_data[IPC_OTA_FW_VERSION_TARGET_NAM_POS] = ota_target_number;
-    uart_set_data_to_queue_from_z_to_s(conf_data);
+
+     uart_set_to_back_data_to_queue_from_z_to_s(conf_data);
     status = true;
   }
   
