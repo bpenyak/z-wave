@@ -171,7 +171,7 @@ NO_RETURN static void executeUARTDataHndlTask(void)
       case UART_HNDLR_IDLE:
         // receive first symbol of data packet
 
-          ret = xQueueReceive(UARTTxQueue, &rx_symbol, 0);
+          ret = xQueueReceive(UARTTxQueue, &rx_symbol, portMAX_DELAY);
           if (ret == pdPASS)
           {
             if(0 == strlen(rx_data)) // if rx data is empty (start receiving)
@@ -185,7 +185,7 @@ NO_RETURN static void executeUARTDataHndlTask(void)
       
       case UART_HNDLR_RX_IN_PROGRESS:
           // receive next rx sumbols
-          ret = xQueueReceive(UARTTxQueue, &rx_symbol, 2);
+          ret = xQueueReceive(UARTTxQueue, &rx_symbol, 0);
           if (ret == pdPASS)
           {
             rx_data[data_tail] = rx_symbol;
@@ -280,7 +280,7 @@ NO_RETURN static void executeUARTDataHndlTask(void)
     ////////////////////////////////////
 
     //zaf_event_distributor_enqueue_app_event(EVENT_APP_USERTASK_RX_DATA_HNDL_FINISHED);  // An event to be send to the main app.
-   zpal_pm_cancel(uart_data_hndlr_task_power_lock);
+    zpal_pm_cancel(uart_data_hndlr_task_power_lock);
 
     vTaskDelay(pdMS_TO_TICKS(UART_DATA_HNDL_TASK_DELAY_MS));
   }
@@ -312,24 +312,24 @@ NO_RETURN static void executeUARTDataProcTask(void)
     {
     case UART_DATA_PROC_IDLE:
       // if data to z-wave
-      ret = xQueueReceive(UARTSendToZwaveDataQueue, &data_from_s_to_z, 0);
-      if (ret == pdPASS)
-      {
-        if (data_from_s_to_z.packet_type == UART_REQUEST_PACKET)
-        {
-          DebugPrintf("Receive request packet from S \n");
-          if (true == uart_data_from_s_parser(&data_from_s_to_z))
-          {
-            //send responce
-            // uart_send_responce_data_frame(data_from_s_to_z);
-            memset(&data_from_s_to_z, 0, sizeof(uart_command_data_t));
-            //data_proc_current_state = UART_DATA_PROC_SEND_RESP;
-          }
-        }
-      }
+      // ret = xQueueReceive(UARTSendToZwaveDataQueue, &data_from_s_to_z, 0);
+      // if (ret == pdPASS)
+      // {
+      //   if (data_from_s_to_z.packet_type == UART_REQUEST_PACKET)
+      //   {
+      //     DebugPrintf("Receive request packet from S \n");
+      //     if (true == uart_data_from_s_parser(&data_from_s_to_z))
+      //     {
+      //       //send responce
+      //       // uart_send_responce_data_frame(data_from_s_to_z);
+      //       memset(&data_from_s_to_z, 0, sizeof(uart_command_data_t));
+      //       //data_proc_current_state = UART_DATA_PROC_SEND_RESP;
+      //     }
+      //   }
+      // }
 
       // if data from z-wawe
-      ret = xQueueReceive(UARTSendFromZwaveDataQueue, &data_from_z_wave, 0);
+      ret = xQueueReceive(UARTSendFromZwaveDataQueue, &data_from_z_wave, portMAX_DELAY);
       if (ret == pdPASS)
       {
         DebugPrintf("Get data from z-wave \n");
@@ -703,6 +703,11 @@ static bool uart_data_parser(uint8_t *data)
   case UART_REQUEST_PACKET:
     ret = xQueueSendToFront(UARTSendToZwaveDataQueue, &data_to_z_wave, 1);
     uart_send_responce_data_frame(data_to_z_wave);
+
+    if (true == zaf_event_distributor_enqueue_app_event(EVENT_APP_PROCESS_UART_COMMAND))
+    {
+      DebugPrintf("** UART RX event\r\n");
+    }
     //ret = xQueueSend(UARTSendToZwaveDataQueue, &data_to_z_wave, 1);
     break;
 
@@ -1060,5 +1065,27 @@ void uart_suspend_task(void)
 //    vTaskSuspend(m_xUARTDataHndlTask);
 //    vTaskSuspend(m_xUARTRxTask);
     is_suspend = true;
+  }
+}
+
+void uart_mngr_process_rx_command(void)
+{
+  BaseType_t ret;
+  uart_command_data_t data_from_s_to_z = {0};
+
+  ret = xQueueReceive(UARTSendToZwaveDataQueue, &data_from_s_to_z, 0);
+  if (ret == pdPASS)
+  {
+    if (data_from_s_to_z.packet_type == UART_REQUEST_PACKET)
+    {
+      DebugPrintf("Receive request packet from S \n");
+      if (true == uart_data_from_s_parser(&data_from_s_to_z))
+      {
+        //send responce
+        // uart_send_responce_data_frame(data_from_s_to_z);
+        memset(&data_from_s_to_z, 0, sizeof(uart_command_data_t));
+        //data_proc_current_state = UART_DATA_PROC_SEND_RESP;
+      }
+    }
   }
 }
