@@ -493,41 +493,6 @@ static bool uart_init_queue(void)
   return status;
 }
 
-bool uart_set_data_to_queue_from_z_to_s(uart_z_data_t data)
-{
-  bool status = false;
-  BaseType_t ret;
-
-  ret = xQueueSendToFront(UARTSendFromZwaveDataQueue, &data, 1);
-  //ret = xQueueSend(UARTSendFromZwaveDataQueue, &data, 1);
-  if (ret == pdFAIL) 
-  {
-    DPRINT("Failed to set data from z_wave to queue\n");
-  }
-  else
-  {
-    status = true;
-  }
-  return status;
-}
-
-bool uart_set_to_back_data_to_queue_from_z_to_s(uart_z_data_t data)
-{
-  bool status = false;
-  BaseType_t ret;
-
-  //ret = xQueueSendToFront(UARTSendFromZwaveDataQueue, &data, 1);
-  ret = xQueueSend(UARTSendFromZwaveDataQueue, &data, 1);
-  if (ret == pdFAIL)
-  {
-    DPRINT("Failed to set data from z_wave to queue\n");
-  }
-  else
-  {
-    status = true;
-  }
-  return status;
-}
 
 void UARTTimerCallback(SSwTimer *pTimer)
 {
@@ -1088,4 +1053,66 @@ void uart_mngr_process_rx_command(void)
       }
     }
   }
+}
+
+bool uart_set_data_to_queue_from_z_to_s(uart_z_data_t data)
+{
+  bool status = false;
+  BaseType_t ret;
+
+  ret = xQueueSendToFront(UARTSendFromZwaveDataQueue, &data, 1);
+  //ret = xQueueSend(UARTSendFromZwaveDataQueue, &data, 1);
+  if (ret == pdFAIL) 
+  {
+    DPRINT("Failed to set data from z_wave to queue\n");
+  }
+  else
+  {
+    status = true;
+  }
+  return status;
+}
+
+bool uart_set_to_back_data_to_queue_from_z_to_s(uart_z_data_t data)
+{
+  bool status = false;
+  BaseType_t ret;
+
+  //ret = xQueueSendToFront(UARTSendFromZwaveDataQueue, &data, 1);
+  ret = xQueueSend(UARTSendFromZwaveDataQueue, &data, 1);
+  if (ret == pdFAIL)
+  {
+    DPRINT("Failed to set data from z_wave to queue\n");
+  }
+  else
+  {
+    status = true;
+  }
+  return status;
+}
+
+bool uart_mngr_permission_to_set_data_frame(void)
+{
+  bool status = false;
+  uint8_t free_space = 0;
+
+  free_space = uxQueueSpacesAvailable(UARTSendFromZwaveDataQueue);
+
+  DebugPrintf("UART TX queue free space: %d\n", free_space);
+
+  if (0 < free_space)
+  {
+    status = true;
+  }
+  
+  return status;
+}
+
+bool uart_mngr_set_ota_data_frame(uart_z_data_t data)
+{
+  bool status = false;
+
+  status = uart_set_to_back_data_to_queue_from_z_to_s(data);
+
+  return status;
 }
