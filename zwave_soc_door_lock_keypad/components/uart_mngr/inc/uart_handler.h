@@ -29,13 +29,13 @@
 
 
 #define UART_TIMER_RX_WAIT_MS 1000
-#define UART_RX_TASK_DELAY_MS 10
-#define UART_DATA_HNDL_TASK_DELAY_MS 20
-#define UART_DATA_PROC_TASK_DELAY_MS 30
+#define UART_RX_TASK_DELAY_MS 2
+#define UART_DATA_HNDL_TASK_DELAY_MS 2
+#define UART_DATA_PROC_TASK_DELAY_MS 5
 
 #define UART_DATA_HNDL_RX_SYMBOL_WAIT_TIME  100
 #define UART_DATA_WAIT_RESPONCE_FROM_S_TIME 500
-#define UART_DATA_WAIT_DATA_AFTER_GET_COMMAND 500
+#define UART_DATA_WAIT_DATA_AFTER_GET_COMMAND 300
 
 #define UART_DATA_COMMAND_POS       0
 #define UART_DATA_COMMAND_TYPE_POS  1
@@ -134,5 +134,7 @@ void UART_timer_init(void);
 void set_timer_flag(bool state);
 void uart_suspend_task(void);
 void uart_mngr_process_rx_command(void);
+bool uart_mngr_permission_to_set_data_frame(void);
+
 
 #endif /* COMPONENTS_UART_MNGR_INC_UART_HANDLER_H_ */
