@@ -24,17 +24,17 @@
 #define CLR_BIT(p,n) ((p) &= (~(1) << (n)))
 
   #define UART_HNDLR_RX_TASK_STACK_SIZE           1024  // [bytes]
-  #define UART_HNDLR_DATA_HNDLR_TASK_STACK_SIZE   1024  // [bytes]
-  #define UART_HNDLR_DATA_PROC_TASK_STACK_SIZE    1024 * 2 // [bytes]
+  #define UART_HNDLR_DATA_HNDLR_TASK_STACK_SIZE   1024 * 2 // [bytes]
+  #define UART_HNDLR_DATA_PROC_TASK_STACK_SIZE    1024 * 3 // [bytes]
 
 
 #define UART_TIMER_RX_WAIT_MS 1000
-#define UART_RX_TASK_DELAY_MS 2
-#define UART_DATA_HNDL_TASK_DELAY_MS 2
-#define UART_DATA_PROC_TASK_DELAY_MS 5
+#define UART_RX_TASK_DELAY_MS 10
+#define UART_DATA_HNDL_TASK_DELAY_MS 15
+#define UART_DATA_PROC_TASK_DELAY_MS 20
 
 #define UART_DATA_HNDL_RX_SYMBOL_WAIT_TIME  100
-#define UART_DATA_WAIT_RESPONCE_FROM_S_TIME 500
+#define UART_DATA_WAIT_RESPONCE_FROM_S_TIME 300
 #define UART_DATA_WAIT_DATA_AFTER_GET_COMMAND 300
 
 #define UART_DATA_COMMAND_POS       0
@@ -62,7 +62,7 @@
 #define UART_DATA_FROM_Z_WAWE_QUEUE_LEN     (sizeof(uart_z_data_t))
 
 #define UART_DATA_TO_Z_WAWE_QUEUE_SIZE    5
-#define UART_DATA_FROM_Z_WAWE_QUEUE_SIZE  5
+#define UART_DATA_FROM_Z_WAWE_QUEUE_SIZE  10
 #define UART_DATA_RESPONCE_QUEUE_SIZE  5
 
 #define UART_TRY_TO_REQUEST_DATA_MAX_VAL  5
@@ -135,6 +135,6 @@ void set_timer_flag(bool state);
 void uart_suspend_task(void);
 void uart_mngr_process_rx_command(void);
 bool uart_mngr_permission_to_set_data_frame(void);
-
+bool uart_mngr_set_ota_data_frame(uart_z_data_t data);
 
 #endif /* COMPONENTS_UART_MNGR_INC_UART_HANDLER_H_ */

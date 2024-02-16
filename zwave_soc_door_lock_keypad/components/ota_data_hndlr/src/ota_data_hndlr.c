@@ -10,21 +10,15 @@
 #define OTA_EXECUTION_HEADER_FRAME 3
 
 
-static uint16_t frame_number_counter = 0;
+static uint16_t frame_number_counter = 1;
 static uint8_t frame_data_bufer[MAX_PAYLOAD_DATA_LEN];
 static uint8_t frame_data_buffer_size_counter = 0;
 
 static void ota_data_transmit_packet(uint8_t *pData, uint8_t size)
 {
-  uint8_t full_size = size + UART_DATA_HEAD_LEN;
-  uart_command_data_t databuf = {0};
+  uint8_t full_size = size;
+#if IPC_PRESENT == 1
   uint8_t databufarray [UART_DATA_FRAME_LEN_MAX];
-//  databuf.command = UART_CMD_FROM_Z_TO_S_OTA_PACKET_SET;
-//  databuf.packet_type = UART_REQUEST_PACKET;
-//  databuf.command_data_len = full_size;
-//  memcpy(databuf.command_data, pData, size);
-
-
   databufarray[UART_DATA_COMMAND_POS] = UART_CMD_FROM_Z_TO_S_OTA_PACKET_SET;
   databufarray[UART_DATA_COMMAND_TYPE_POS] = UART_REQUEST_PACKET;
   databufarray[UART_DATA_LEN_POSITION] = full_size;
@@ -32,6 +26,28 @@ static void ota_data_transmit_packet(uint8_t *pData, uint8_t size)
 
   databufarray[UART_DATA_CRC_POSITION] = uart_frame_crc_calculator(databufarray,full_size);
   sl_iostream_write(sl_iostream_get_handle("exp"),databufarray, full_size);
+#else
+
+  uart_z_data_t databuf = {0};
+
+  databuf.command = UART_CMD_FROM_Z_TO_S_OTA_PACKET_SET;
+  databuf.z_wave_module = Z_WAWE_OTA_MODULE;
+  databuf.command_data_len = full_size;
+  memcpy(databuf.command_data, pData, size);
+    if(uart_mngr_permission_to_set_data_frame())
+      {
+//        vTaskDelay(pdMS_TO_TICKS(50));
+        uart_mngr_set_ota_data_frame(databuf);
+      }
+    else
+      {
+          do
+          {
+            vTaskDelay(pdMS_TO_TICKS(1000));
+          } while(!uart_mngr_permission_to_set_data_frame());
+          uart_mngr_set_ota_data_frame(databuf);
+      }
+#endif
 }
 
 void ota_data_send_start(uint8_t target)
@@ -44,12 +60,16 @@ void ota_data_send_start(uint8_t target)
 
 void ota_data_send_executing(void)
 {
+  uint16_t size = frame_data_buffer_size_counter;
+  frame_data_buffer_size_counter = 0;
   ota_executing_hndlr_data_t execution_frame = {0};
   execution_frame.cmd = OTA_EXECUTING;
   execution_frame.frame_number[0] = frame_number_counter >> 8;
   execution_frame.frame_number[1] = frame_number_counter;
-  memcpy(execution_frame.data, frame_data_bufer, frame_data_buffer_size_counter);
-  ota_data_transmit_packet((uint8_t*)(&execution_frame),frame_data_buffer_size_counter + OTA_EXECUTION_HEADER_FRAME);
+  memcpy(execution_frame.data, frame_data_bufer, size);
+  memset(frame_data_bufer,0,MAX_PAYLOAD_DATA_LEN);
+  DebugPrintf("Packet Number %d\n",frame_number_counter);
+  ota_data_transmit_packet((uint8_t*)(&execution_frame),size + OTA_EXECUTION_HEADER_FRAME);
 }
 
 void ota_data_send_end(ota_cmd_result_t error_code)
@@ -62,7 +82,7 @@ void ota_data_send_end(ota_cmd_result_t error_code)
   end_frame.cmd = OTA_END;
   end_frame.error_class = error_code;
   ota_data_transmit_packet((uint8_t*)(&end_frame), OTA_START_FRAME_LEN);
-  frame_number_counter = 0;
+  frame_number_counter = 1;
   frame_data_buffer_size_counter = 0;
   memset(frame_data_bufer,0,MAX_PAYLOAD_DATA_LEN);
 }
@@ -71,10 +91,10 @@ void ota_data_add(uint8_t* buf, uint8_t size)
 {
   if((frame_data_buffer_size_counter + size) > MAX_PAYLOAD_DATA_LEN)
     {
+      DebugPrintf("Ota trigger\n");
       ota_data_send_executing();
       frame_number_counter++;
       frame_data_buffer_size_counter = 0;
-      memset(frame_data_bufer,0,MAX_PAYLOAD_DATA_LEN);
     }
 
     memcpy(&(frame_data_bufer[frame_data_buffer_size_counter]), buf, size);

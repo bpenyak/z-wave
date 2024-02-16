@@ -329,6 +329,8 @@ NO_RETURN static void executeUARTDataProcTask(void)
       // }
 
       // if data from z-wawe
+//      uart_mngr_permission_to_set_data_frame();
+      DebugPrintf("wait data from queue\n");
       ret = xQueueReceive(UARTSendFromZwaveDataQueue, &data_from_z_wave, portMAX_DELAY);
       if (ret == pdPASS)
       {
@@ -341,11 +343,18 @@ NO_RETURN static void executeUARTDataProcTask(void)
           DebugPrintf("send request \n");
         }
       }
+      else
+        {
+          DebugPrintf("IPC Queue get an error \n");
+        }
       break;
 
     case UART_DATA_PROC_SEND_REQUEST:
+        DebugPrintf("reset resp Q \n");
         xQueueReset(UARTSendToZwaveRespQueue);
+        DebugPrintf("TRY TO SEND \n");
         uart_send_request_data_frame(&current_data_from_z_to_s);
+        DebugPrintf("SENDED \n");
         start_resp_time_ms = task_time_cnt;
         data_proc_current_state = UART_DATA_PROC_WAIT_TO_RESP;
         request_cnt ++;
@@ -681,7 +690,9 @@ static bool uart_data_parser(uint8_t *data)
     ret = xQueueSendToFront(UARTSendToZwaveRespQueue, &data_to_z_wave, 1);
     break;
 
+
   default:
+    ret = xQueueSendToFront(UARTSendToZwaveRespQueue, &data_to_z_wave, 1);
     break;
   }
   
@@ -713,7 +724,6 @@ static void uart_send_responce_data_frame(uart_command_data_t data)
   data_buf[UART_DATA_CRC_POSITION] = 0;
 #endif
   DebugPrintf("Send Responce: %X, %X, %X, %X \n", data_buf[UART_DATA_COMMAND_POS], data_buf[UART_DATA_COMMAND_TYPE_POS], data_buf[UART_DATA_LEN_POSITION], data_buf[UART_DATA_CRC_POSITION]);
-
   sl_iostream_write(exp_iostream, data_buf, UART_DATA_FRAME_LEN_MIN);
 
 }
@@ -822,7 +832,6 @@ static void uart_send_request_data_frame(uart_command_data_t *data)
     DebugPrintf("%X ", data_buf[i]);
   }
   DebugPrintf("\n");
-
   sl_iostream_write(exp_iostream, data_buf, data_buf[UART_DATA_LEN_POSITION]);
 }
 
@@ -965,7 +974,7 @@ void uart_handler_init(void)
   hndlr_task.pTaskFunc = (TaskFunction_t)UARTDataHndlTask;
   hndlr_task.pTaskName = "UART_data_hndlr";
   hndlr_task.pUserTaskParam = NULL;  // We pass nothing here, as the EventHelper is already initialized and can be used for task IPC!
-  hndlr_task.priority = USERTASK_PRIORITY_NORMAL;  // The difficult example is with the HIGHEST priority.
+  hndlr_task.priority = USERTASK_PRIORITY_HIGHEST;  // The difficult example is with the HIGHEST priority.
   hndlr_task.taskBuffer = &hndlrTaskBuffer;
 
 
@@ -992,7 +1001,7 @@ void uart_handler_init(void)
   proc_task.pTaskFunc = (TaskFunction_t)UARTDataProcTask;
   proc_task.pTaskName = "UART_data_proc";
   proc_task.pUserTaskParam = NULL;  // We pass nothing here, as the EventHelper is already initialized and can be used for task IPC!
-  proc_task.priority = USERTASK_PRIORITY_BACKGROUND;  // The difficult example is with the HIGHEST priority.
+  proc_task.priority = USERTASK_PRIORITY_HIGHEST;  // The difficult example is with the HIGHEST priority.
   proc_task.taskBuffer = &ProcTaskBuffer;
 
 
