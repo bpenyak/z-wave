@@ -8,7 +8,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
-#include "sl_iostream_usart_exp_config.h"
+#include "sl_iostream_leuart_exp_config.h"
 #include "uart_handler_common_types.h"
 
 #include <ZW_UserTask.h>
@@ -56,7 +56,7 @@
 #define UART_DATA_HEAD_LEN          4
 #define UART_DATA_HEAD_WITHOUT_CRC_LEN      3
 
-#define UART_RX_QUEUE_SIZE                  SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE
+#define UART_RX_QUEUE_SIZE                  SL_IOSTREAM_LEUART_EXP_RX_BUFFER_SIZE
 #define UART_RX_DATA_LEN                    (sizeof(uint8_t))
 #define UART_DATA_TO_Z_WAWE_QUEUE_LEN       (sizeof(uart_command_data_t))
 #define UART_DATA_FROM_Z_WAWE_QUEUE_LEN     (sizeof(uart_z_data_t))
@@ -124,7 +124,7 @@ typedef struct
   uart_data_packet_type_t packet_type;
   uart_data_packet_err_code_t err_code;
   uint8_t command_data_len;
-  uint8_t command_data[SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE];
+  uint8_t command_data[SL_IOSTREAM_LEUART_EXP_RX_BUFFER_SIZE];
 }uart_command_data_t;
 
 

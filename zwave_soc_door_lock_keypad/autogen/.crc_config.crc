@@ -24,6 +24,7 @@ sl_device_init_dcdc_config.h=691767287
 sl_device_init_emu_config.h=-1216436781
 sl_device_init_hfxo_config.h=1040636962
 sl_fem_util_config.h=1966322631
+sl_iostream_leuart_exp_config.h=-1673616611
 sl_iostream_usart_exp_config.h=-167597056
 sl_iostream_usart_vcom_config.h=200501784
 sl_mbedtls_config.h=-1988466528

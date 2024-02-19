@@ -17,7 +17,7 @@
 
 #include "sl_iostream.h"
 #include "sl_iostream_handles.h"
-#include "sl_iostream_usart_exp_config.h"
+#include "sl_iostream_leuart_exp_config.h"
 #include "FreeRTOS.h"
 #include "task.h"
 #include "timers.h"

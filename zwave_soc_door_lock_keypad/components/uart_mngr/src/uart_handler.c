@@ -19,7 +19,7 @@
 
 #include "sl_iostream.h"
 #include "sl_iostream_handles.h"
-#include "sl_iostream_usart_exp_config.h"
+#include "sl_iostream_leuart_exp_config.h"
 #include "FreeRTOS.h"
 #include "task.h"
 #include "timers.h"
@@ -114,7 +114,7 @@ static bool check_request_is_get_tupe(uart_command_data_t request_data);
  */
 NO_RETURN static void executeUARTRxTask(void)
 {
-  uint8_t rbuffer[SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE] = {0};
+  uint8_t rbuffer[SL_IOSTREAM_LEUART_EXP_RX_BUFFER_SIZE] = {0};
   size_t bread;
   BaseType_t ret;
 
@@ -124,7 +124,7 @@ NO_RETURN static void executeUARTRxTask(void)
 
     ////////////////////////////////////
     //Do something user specific
-    sl_iostream_read(exp_iostream, rbuffer, SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE, &bread);
+    sl_iostream_read(exp_iostream, rbuffer, SL_IOSTREAM_LEUART_EXP_RX_BUFFER_SIZE, &bread);
     //CC_WakeUp_stayAwake3s();
 
     if (bread > 0)
@@ -150,7 +150,7 @@ NO_RETURN static void executeUARTRxTask(void)
 NO_RETURN static void executeUARTDataHndlTask(void)
 {
   static uart_handler_state_t uart_hndlr_state = UART_HNDLR_IDLE;
-  static uint8_t rx_data[SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE] = {'\0'};
+  static uint8_t rx_data[SL_IOSTREAM_LEUART_EXP_RX_BUFFER_SIZE] = {'\0'};
   static size_t data_tail = 0;
   static size_t prev_data_tail = 0;
   static uint32_t last_rx_time = 0;
@@ -724,7 +724,7 @@ static void uart_send_responce_data_frame(uart_command_data_t data)
   data_buf[UART_DATA_CRC_POSITION] = 0;
 #endif
   DebugPrintf("Send Responce: %X, %X, %X, %X \n", data_buf[UART_DATA_COMMAND_POS], data_buf[UART_DATA_COMMAND_TYPE_POS], data_buf[UART_DATA_LEN_POSITION], data_buf[UART_DATA_CRC_POSITION]);
-  sl_iostream_write(exp_iostream, data_buf, UART_DATA_FRAME_LEN_MIN);
+//  sl_iostream_write(exp_iostream, data_buf, UART_DATA_FRAME_LEN_MIN);
 
 }
 
@@ -832,7 +832,7 @@ static void uart_send_request_data_frame(uart_command_data_t *data)
     DebugPrintf("%X ", data_buf[i]);
   }
   DebugPrintf("\n");
-  sl_iostream_write(exp_iostream, data_buf, data_buf[UART_DATA_LEN_POSITION]);
+//  sl_iostream_write(exp_iostream, data_buf, data_buf[UART_DATA_LEN_POSITION]);
 }
 
 static bool uart_check_responce_packet_from_s(uart_command_data_t responce_data, uart_command_data_t request_data)

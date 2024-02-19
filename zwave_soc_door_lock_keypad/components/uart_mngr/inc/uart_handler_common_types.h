@@ -9,7 +9,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
-#include "sl_iostream_usart_exp_config.h"
+#include "sl_iostream_leuart_exp_config.h"
 
 typedef enum
 {
@@ -34,7 +34,7 @@ typedef struct
   uart_z_data_module_t z_wave_module;
   uint8_t command;
   uint8_t command_data_len;
-  uint8_t command_data[SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE];
+  uint8_t command_data[SL_IOSTREAM_LEUART_EXP_RX_BUFFER_SIZE];
 }uart_z_data_t;
 
 bool uart_set_data_to_queue_from_z_to_s(uart_z_data_t data);
