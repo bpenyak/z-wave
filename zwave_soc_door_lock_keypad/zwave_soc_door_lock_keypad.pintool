@@ -13,6 +13,7 @@
     <property object="PA5" propertyId="ABModule.selectedRequirement" value="gpio%T%SL_BOARD_ENABLE_VCOM%T%sl_board_control_config.h"/>
     <property object="PA5" propertyId="pin.name" value=""/>
     <property object="PA5" propertyId="pin.reserve" value="Reserved"/>
+    <property object="PB13" propertyId="pin.name" value=""/>
     <property object="PC10" propertyId="ABModule.selectedRequirement" value="gpio%T%PB3_GPIO%T%extension_board_8029a_efr32xg13_button.h"/>
     <property object="PC10" propertyId="pin.name" value=""/>
     <property object="PC10" propertyId="pin.reserve" value="Reserved"/>
@@ -22,7 +23,7 @@
     <property object="PC9" propertyId="ABModule.selectedRequirement" value="gpio%T%SLIDER1_GPIO%T%extension_board_8029a_efr32xg13_slider.h"/>
     <property object="PC9" propertyId="pin.name" value=""/>
     <property object="PC9" propertyId="pin.reserve" value="Reserved"/>
-    <property object="PD15" propertyId="ABModule.selectedRequirement" value="gpio%T%SL_BOARD_ENABLE_SENSOR_RHT%T%sl_board_control_config.h"/>
+    <property object="PD15" propertyId="ABModule.selectedRequirement" value="gpio%T%SL_BOARD_ENABLE_DISPLAY%T%sl_board_control_config.h"/>
     <property object="PD15" propertyId="pin.name" value=""/>
     <property object="PD15" propertyId="pin.reserve" value="Reserved"/>
     <property object="PF2" propertyId="pin.name" value=""/>

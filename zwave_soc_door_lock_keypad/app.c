@@ -171,6 +171,8 @@ send_battery_level_report(void)
 void
 zaf_event_distributor_app_event_manager(const uint8_t event)
 {
+  static bool flag = false;
+
   DPRINTF("zaf_event_distributor_app_event_manager Ev: %d\r\n", event);
 
   switch (event) {
@@ -179,6 +181,17 @@ zaf_event_distributor_app_event_manager(const uint8_t event)
       //send_battery_level_report();
       break;
     case EVENT_APP_PERIODIC_BATTERY_CHECK_TRIGGER:
+      DebugPrintf("\r\n** task wake up \r\n");
+      if (!flag)
+        {
+          flag = true;
+          uart_suspend_task();
+        }
+      else
+        {
+          flag = false;
+          uart_resume_task();
+        }
       /* Check the battery level and send a report to lifeline if required */
       //if (cc_battery_check_level_changed()) {
         //send_battery_level_report();
@@ -212,7 +225,7 @@ zaf_event_distributor_app_event_manager(const uint8_t event)
     }
     case EVENT_APP_GET_FW_VERSION:
     {
-      vTaskDelay(pdMS_TO_TICKS(1000));
+//      vTaskDelay(pdMS_TO_TICKS(1000));
       ipc_ota_request_fw_version(IPC_OTA_TARGET_1);
       ipc_ota_request_fw_version(IPC_OTA_TARGET_2);
       break;

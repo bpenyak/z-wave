@@ -14,6 +14,7 @@
 #include <ZW_UserTask.h>
 #include <ev_man.h>
 
+#define UART_USE_WAKE_UT_FOR_TIMING   1
 #define UART_DATA_HNDLR_USING_LOG     0
 
 #define UART_DATA_FRAME_USING_CRC_REQ 1
@@ -24,14 +25,14 @@
 #define CLR_BIT(p,n) ((p) &= (~(1) << (n)))
 
   #define UART_HNDLR_RX_TASK_STACK_SIZE           1024  // [bytes]
-  #define UART_HNDLR_DATA_HNDLR_TASK_STACK_SIZE   1024  // [bytes]
-  #define UART_HNDLR_DATA_PROC_TASK_STACK_SIZE    1024 * 2 // [bytes]
+  #define UART_HNDLR_DATA_HNDLR_TASK_STACK_SIZE   1024 * 2 // [bytes]
+  #define UART_HNDLR_DATA_PROC_TASK_STACK_SIZE    1024 * 3 // [bytes]
 
 
 #define UART_TIMER_RX_WAIT_MS 1000
-#define UART_RX_TASK_DELAY_MS 2
-#define UART_DATA_HNDL_TASK_DELAY_MS 2
-#define UART_DATA_PROC_TASK_DELAY_MS 5
+#define UART_RX_TASK_DELAY_MS 10
+#define UART_DATA_HNDL_TASK_DELAY_MS 15
+#define UART_DATA_PROC_TASK_DELAY_MS 20
 
 #define UART_DATA_HNDL_RX_SYMBOL_WAIT_TIME  100
 #define UART_DATA_WAIT_RESPONCE_FROM_S_TIME 500
@@ -129,11 +130,15 @@ typedef struct
 
 
 void uart_handler_init(void);
+uint8_t uart_frame_crc_calculator(uint8_t *data, uint8_t data_len);
 void UART_timer_init(void);
 void set_timer_flag(bool state);
 void uart_suspend_task(void);
+void uart_resume_task(void);
+void uart_resume_task_from_z_wave(void);
+void uart_suspend_task_from_z_wave(void);
 void uart_mngr_process_rx_command(void);
 bool uart_mngr_permission_to_set_data_frame(void);
-
+bool uart_mngr_set_ota_data_frame(uart_z_data_t data);
 
 #endif /* COMPONENTS_UART_MNGR_INC_UART_HANDLER_H_ */
