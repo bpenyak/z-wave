@@ -34,6 +34,7 @@ static void ota_data_transmit_packet(uint8_t *pData, uint8_t size)
   databuf.z_wave_module = Z_WAWE_OTA_MODULE;
   databuf.command_data_len = full_size;
   memcpy(databuf.command_data, pData, size);
+  uart_resume_task();
     if(uart_mngr_permission_to_set_data_frame())
       {
 //        vTaskDelay(pdMS_TO_TICKS(50));
