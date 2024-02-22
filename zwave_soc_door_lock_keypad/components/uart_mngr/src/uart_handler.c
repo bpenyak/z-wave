@@ -59,6 +59,8 @@
 #include <SizeOf.h>
 #include <zpal_power_manager.h>
 
+static bool is_task_resumed = false;
+
 /****************************************************************
  * STATIC VARIABLES
  ***************************************************************/
@@ -728,6 +730,7 @@ static void uart_send_responce_data_frame(uart_command_data_t data)
   data_buf[UART_DATA_CRC_POSITION] = 0;
 #endif
   DebugPrintf("Send Responce: %X, %X, %X, %X \n", data_buf[UART_DATA_COMMAND_POS], data_buf[UART_DATA_COMMAND_TYPE_POS], data_buf[UART_DATA_LEN_POSITION], data_buf[UART_DATA_CRC_POSITION]);
+  uart_mngr_start_tx();
   sl_iostream_write(exp_iostream, data_buf, UART_DATA_FRAME_LEN_MIN);
 
 }
@@ -836,6 +839,7 @@ static void uart_send_request_data_frame(uart_command_data_t *data)
   //   DebugPrintf("%X ", data_buf[i]);
   // }
   // DebugPrintf("\n");
+  uart_mngr_start_tx();
   sl_iostream_write(exp_iostream, data_buf, data_buf[UART_DATA_LEN_POSITION]);
 }
 
@@ -1031,6 +1035,7 @@ void uart_send_command_class_data(uint16_t parameter_number, uint8_t *msg)
 {
   char command_set_buf[32] = {0};
   sprintf(command_set_buf, "p_n:%d, p_d:%s \r\n", parameter_number, msg);
+  uart_mngr_start_tx();
   sl_iostream_write(exp_iostream, command_set_buf, strlen(command_set_buf));
 }
 
@@ -1038,6 +1043,7 @@ void uart_send_command_class_data(uint16_t parameter_number, uint8_t *msg)
 void uart_suspend_task(void)
 {
   DebugPrintf("uart_hndlr task suspended \n");
+  is_task_resumed = false;
   vTaskSuspend(m_xUARTDataProcTask);
   vTaskSuspend(m_xUARTDataHndlTask);
   vTaskSuspend(m_xUARTRxTask);
@@ -1046,31 +1052,50 @@ void uart_suspend_task(void)
 
 void uart_resume_task(void)
 {
-  zpal_pm_stay_awake(uart_ipc_lock, 0);
+  zpal_pm_stay_awake(uart_ipc_lock, 2000);
   DebugPrintf("uart_hndlr task resume \n");
-  vTaskResume(m_xUARTDataProcTask);
-  vTaskResume(m_xUARTDataHndlTask);
-  vTaskResume(m_xUARTRxTask);
+
+#if UART_USE_TRACKING_TASK_STATE == 1
+  if (false == is_task_resumed)
+  {
+#endif
+    is_task_resumed = true;
+    vTaskResume(m_xUARTDataProcTask);
+    vTaskResume(m_xUARTDataHndlTask);
+    vTaskResume(m_xUARTRxTask);
+#if UART_USE_TRACKING_TASK_STATE == 1  
+  }
+#endif
 }
 
 void uart_resume_task_from_z_wave(void)
 {
-#if UART_USE_WAKE_UT_FOR_TIMING == 1
+#if UART_USE_WAKE_UP_FOR_TIMING == 1
   zpal_pm_stay_awake(uart_ipc_lock, 2000);  
 #elif
   zpal_pm_stay_awake(uart_ipc_lock, 0);
 #endif
-  DebugPrintf("uart_hndlr task resume \n");
-  vTaskResume(m_xUARTDataProcTask);
-  vTaskResume(m_xUARTDataHndlTask);
-  vTaskResume(m_xUARTRxTask);
+  DebugPrintf("uart_hndlr task resume from z-wave \n");
+
+#if UART_USE_TRACKING_TASK_STATE == 1
+  if (false == is_task_resumed)
+  {
+#endif
+    is_task_resumed = true;
+    vTaskResume(m_xUARTDataProcTask);
+    vTaskResume(m_xUARTDataHndlTask);
+    vTaskResume(m_xUARTRxTask);
+#if UART_USE_TRACKING_TASK_STATE == 1
+  }
+#endif  
 }
 
 
 
 void uart_suspend_task_from_z_wave(void)
 {
-  DebugPrintf("uart_hndlr task suspended \n");
+  DebugPrintf("uart_hndlr task suspended from zvave \n");
+  is_task_resumed = false;
   vTaskSuspend(m_xUARTDataProcTask);
   vTaskSuspend(m_xUARTDataHndlTask);
   vTaskSuspend(m_xUARTRxTask);
@@ -1160,4 +1185,11 @@ bool uart_mngr_set_ota_data_frame(uart_z_data_t data)
   status = uart_set_to_back_data_to_queue_from_z_to_s(data);
 
   return status;
+}
+
+void uart_mngr_start_tx(void)
+{
+  GPIO_PinOutToggle(UART_MNGR_INT_PORT, UART_MNGR_INT_PIN);
+  vTaskDelay(pdMS_TO_TICKS(2));
+  GPIO_PinOutToggle(UART_MNGR_INT_PORT, UART_MNGR_INT_PIN);
 }

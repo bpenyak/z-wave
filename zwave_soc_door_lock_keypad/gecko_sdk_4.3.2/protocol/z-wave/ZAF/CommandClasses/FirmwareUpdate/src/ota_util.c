@@ -738,6 +738,7 @@ handleCmdClassFirmwareUpdateMdReport( uint16_t crc16Result,
 
     if(myOta.fwExtern != 0)
     {
+        //  sl_iostream_write();
         // sl_iostream_write( sl_iostream_get_handle("exp"), pData, fw_actualFrameSize);
          ota_data_add(pData, fw_actualFrameSize);
     }
@@ -1029,7 +1030,6 @@ void handleCmdClassFirmwareUpdateMdReqGet(
   else
   {
 	DPRINT("**fwTarget Internal**");
-    uart_suspend_task();
     myOta.fwExtern = false;
   }
 

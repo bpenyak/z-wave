@@ -10,12 +10,17 @@
 #include <string.h>
 #include "sl_iostream_usart_exp_config.h"
 #include "uart_handler_common_types.h"
+#include "em_gpio.h"
 
 #include <ZW_UserTask.h>
 #include <ev_man.h>
 
-#define UART_USE_WAKE_UT_FOR_TIMING   1
+#define UART_USE_TRACKING_TASK_STATE  0
+#define UART_USE_WAKE_UP_FOR_TIMING   1
 #define UART_DATA_HNDLR_USING_LOG     0
+
+#define UART_MNGR_INT_PIN             13
+#define UART_MNGR_INT_PORT            gpioPortB
 
 #define UART_DATA_FRAME_USING_CRC_REQ 1
 #define UART_DATA_FRAME_USING_CRC_RSP 1
@@ -35,7 +40,7 @@
 #define UART_DATA_PROC_TASK_DELAY_MS 20
 
 #define UART_DATA_HNDL_RX_SYMBOL_WAIT_TIME  100
-#define UART_DATA_WAIT_RESPONCE_FROM_S_TIME 500
+#define UART_DATA_WAIT_RESPONCE_FROM_S_TIME 100
 #define UART_DATA_WAIT_DATA_AFTER_GET_COMMAND 300
 
 #define UART_DATA_COMMAND_POS       0
@@ -62,8 +67,8 @@
 #define UART_DATA_TO_Z_WAWE_QUEUE_LEN       (sizeof(uart_command_data_t))
 #define UART_DATA_FROM_Z_WAWE_QUEUE_LEN     (sizeof(uart_z_data_t))
 
-#define UART_DATA_TO_Z_WAWE_QUEUE_SIZE    5
-#define UART_DATA_FROM_Z_WAWE_QUEUE_SIZE  5
+#define UART_DATA_TO_Z_WAWE_QUEUE_SIZE    10
+#define UART_DATA_FROM_Z_WAWE_QUEUE_SIZE  10
 #define UART_DATA_RESPONCE_QUEUE_SIZE  5
 
 #define UART_TRY_TO_REQUEST_DATA_MAX_VAL  5
@@ -140,5 +145,6 @@ void uart_suspend_task_from_z_wave(void);
 void uart_mngr_process_rx_command(void);
 bool uart_mngr_permission_to_set_data_frame(void);
 bool uart_mngr_set_ota_data_frame(uart_z_data_t data);
+void uart_mngr_start_tx(void);
 
 #endif /* COMPONENTS_UART_MNGR_INC_UART_HANDLER_H_ */

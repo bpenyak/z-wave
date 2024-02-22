@@ -60,7 +60,7 @@
 
 // <o PB3_INT_NO> Button3 interrupt pin number
 // <d> 10
-#define PB3_INT_NO       10
+#define PB3_INT_NO       13
 
 // <q PB3_CAN_WAKEUP_EM4> Button3 wake up from EM4
 // <d> 1
@@ -111,10 +111,10 @@
 // <gpio> PB3_GPIO
 // $[GPIO_PB3_GPIO]
 #ifndef PB3_GPIO_PORT                           
-#define PB3_GPIO_PORT                            gpioPortC
+#define PB3_GPIO_PORT                            gpioPortB
 #endif
 #ifndef PB3_GPIO_PIN                            
-#define PB3_GPIO_PIN                             10
+#define PB3_GPIO_PIN                             13
 #endif
 // [GPIO_PB3_GPIO]$
 

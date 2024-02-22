@@ -76,7 +76,7 @@ static void button_handler(BUTTON_EVENT event, bool is_called_from_isr)
   }
   else if (BTN_EVENT_SHORT_PRESS(BATTERY_REPORT_BTN) == event)
   {
-    app_event = EVENT_APP_BATTERY_REPORT;
+    app_event = EVENT_APP_UART_RX_INT;
   }
   else if (BTN_EVENT_SHORT_PRESS(ENTER_USER_CODE) == event)
   {

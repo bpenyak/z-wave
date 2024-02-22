@@ -176,22 +176,12 @@ zaf_event_distributor_app_event_manager(const uint8_t event)
   DPRINTF("zaf_event_distributor_app_event_manager Ev: %d\r\n", event);
 
   switch (event) {
-    case EVENT_APP_BATTERY_REPORT:
-      DPRINT("\r\nBattery Level report transmit (keypress trig)\r\n");
-      //send_battery_level_report();
+    case EVENT_APP_UART_RX_INT:
+      DebugPrintf("UART Wake Up by interrupt\r\n");
+      uart_resume_task();
       break;
     case EVENT_APP_PERIODIC_BATTERY_CHECK_TRIGGER:
-      DebugPrintf("\r\n** task wake up \r\n");
-      if (!flag)
-        {
-          flag = true;
-          uart_suspend_task();
-        }
-      else
-        {
-          flag = false;
-          uart_resume_task();
-        }
+      // DebugPrintf("\r\n** task wake up \r\n");
       /* Check the battery level and send a report to lifeline if required */
       //if (cc_battery_check_level_changed()) {
         //send_battery_level_report();

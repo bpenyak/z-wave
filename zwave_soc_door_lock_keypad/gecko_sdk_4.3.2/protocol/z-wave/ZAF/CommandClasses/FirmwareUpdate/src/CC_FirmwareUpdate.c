@@ -201,7 +201,6 @@ ZW_WEAK bool CC_FirmwareUpdate_SetStartCallback(uint16_t fwId, uint16_t CRC)
 {
   UNUSED(fwId);
   UNUSED(CRC);
-  uart_suspend_task();
   return true;
 }
 
