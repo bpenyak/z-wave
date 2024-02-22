@@ -180,7 +180,9 @@ void app_hw_init(void)
   Board_EnableButton(DOORHANDLE_BTN);
   Board_EnableButton(BATTERY_REPORT_BTN);
   Board_EnableButton(ENTER_USER_CODE);
-
+//  GPIO_PinModeSet(gpioPortB,13,gpioModeInputPull,1);
+  GPIO_EM4EnablePinWakeup(GPIO_EXTILEVEL_EM4WU9, 0);
+//  GPIOINT_CallbackRegister(4,&IrqCallbackWakeUpYourMom);
   AppTimerRegister(&door_lock_operation_set_timer, false, door_lock_operation_set_callback);
 }
 

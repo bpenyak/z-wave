@@ -29,6 +29,15 @@
 #define SET_BIT(p,n) ((p) |= (1 << (n)))
 #define CLR_BIT(p,n) ((p) &= (~(1) << (n)))
 
+  #define UART_HNDLR_RX_TASK_STACK_SIZE           1024 * 4 // [bytes]
+  #define UART_HNDLR_DATA_HNDLR_TASK_STACK_SIZE   1024 * 4 // [bytes]
+  #define UART_HNDLR_DATA_PROC_TASK_STACK_SIZE    1024 * 4 // [bytes]
+
+
+#define UART_TIMER_RX_WAIT_MS 1000
+#define UART_RX_TASK_DELAY_MS 2
+#define UART_DATA_HNDL_TASK_DELAY_MS 2
+#define UART_DATA_PROC_TASK_DELAY_MS 5
   #define UART_HNDLR_RX_TASK_STACK_SIZE           1024  // [bytes]
   #define UART_HNDLR_DATA_HNDLR_TASK_STACK_SIZE   1024 * 2 // [bytes]
   #define UART_HNDLR_DATA_PROC_TASK_STACK_SIZE    1024 * 3 // [bytes]

@@ -56,6 +56,8 @@
 #include "ipc_inclusion_data_adapter.h"
 #include "ipc_ota_class_adapter.h"
 
+#include "em_gpio.h"
+
 #include <SizeOf.h>
 #include <zpal_power_manager.h>
 

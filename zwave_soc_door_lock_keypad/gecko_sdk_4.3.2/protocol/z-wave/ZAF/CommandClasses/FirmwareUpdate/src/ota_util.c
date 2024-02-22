@@ -576,10 +576,10 @@ bool CC_FirmwareUpdate_Init(
     DPRINT("\r\n**Registering timer Failed for  the last report**");
   }
   DPRINTF("\r\nInit including bootloader init finished--bootloader init status 0x%x\n", retvalue);
-  if(myOta.fwExtern == 0)
-  {
+  // if(myOta.fwExtern == 0)
+  // {
   cc_firmware_update_send_status_report();
-  }
+  // }
   return myOta.NVM_valid;
 }
 
@@ -1443,6 +1443,7 @@ static void fw_action_verify_image(void)
   {
     //TODO: STM feedback logic here
     ota_data_send_end(OTA_OK);
+    zpal_pm_stay_awake(m_radioPowerLock, OTA_AWAKE_PERIOD_GRACEFUL_OFF);
     UpdateStatusSuccess();
   }
   else{
