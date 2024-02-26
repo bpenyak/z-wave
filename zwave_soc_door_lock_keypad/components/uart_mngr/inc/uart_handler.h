@@ -29,18 +29,20 @@
 #define SET_BIT(p,n) ((p) |= (1 << (n)))
 #define CLR_BIT(p,n) ((p) &= (~(1) << (n)))
 
-  #define UART_HNDLR_RX_TASK_STACK_SIZE           1024 * 4 // [bytes]
-  #define UART_HNDLR_DATA_HNDLR_TASK_STACK_SIZE   1024 * 4 // [bytes]
-  #define UART_HNDLR_DATA_PROC_TASK_STACK_SIZE    1024 * 4 // [bytes]
+
+
+#define UART_HNDLR_RX_TASK_STACK_SIZE           1024 * 4 // [bytes]
+#define UART_HNDLR_DATA_HNDLR_TASK_STACK_SIZE   1024 * 4 // [bytes]
+#define UART_HNDLR_DATA_PROC_TASK_STACK_SIZE    1024 * 4 // [bytes]
 
 
 #define UART_TIMER_RX_WAIT_MS 1000
 #define UART_RX_TASK_DELAY_MS 2
 #define UART_DATA_HNDL_TASK_DELAY_MS 2
 #define UART_DATA_PROC_TASK_DELAY_MS 5
-  #define UART_HNDLR_RX_TASK_STACK_SIZE           1024  // [bytes]
-  #define UART_HNDLR_DATA_HNDLR_TASK_STACK_SIZE   1024 * 2 // [bytes]
-  #define UART_HNDLR_DATA_PROC_TASK_STACK_SIZE    1024 * 3 // [bytes]
+#define UART_HNDLR_RX_TASK_STACK_SIZE           1024  // [bytes]
+#define UART_HNDLR_DATA_HNDLR_TASK_STACK_SIZE   1024 * 2 // [bytes]
+#define UART_HNDLR_DATA_PROC_TASK_STACK_SIZE    1024 * 3 // [bytes]
 
 
 #define UART_TIMER_RX_WAIT_MS 1000
@@ -155,5 +157,6 @@ void uart_mngr_process_rx_command(void);
 bool uart_mngr_permission_to_set_data_frame(void);
 bool uart_mngr_set_ota_data_frame(uart_z_data_t data);
 void uart_mngr_start_tx(void);
+void uart_mngr_end_tx(void);
 
 #endif /* COMPONENTS_UART_MNGR_INC_UART_HANDLER_H_ */

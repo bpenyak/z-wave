@@ -22,6 +22,7 @@
 #define IPC_OTA_FW_VERSION_FW_SIZE_POS    1
 #define IPC_OTA_FW_VERSION_MAJ_POS        2
 #define IPC_OTA_FW_VERSION_MIN_POS        3
+#define IPC_OTA_FW_ABORT_BIT_POSITION     5
 
 bool class_ota_to_ipc_parser(uart_command_data_t *current_data_from_z_to_s, uart_z_data_t data_from_z_wave);
 bool class_ipc_to_ota_parser(uart_command_data_t *data_from_s_to_z);

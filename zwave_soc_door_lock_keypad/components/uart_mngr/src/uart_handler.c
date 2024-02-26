@@ -111,6 +111,7 @@ static bool uart_all_data_is_received(uint8_t *data, uint16_t rx_data_len);
 static bool uart_check_responce_packet_from_s(uart_command_data_t responce_data, uart_command_data_t request_data);
 static bool uart_data_from_s_parser(uart_command_data_t *data_from_s_to_z);
 static bool check_request_is_get_tupe(uart_command_data_t request_data);
+static bool uart_mngr_check_ota_terminate(uart_command_data_t responce_data);
 /****************************************************************
  * STATIC FUNCTIONS
  ***************************************************************/
@@ -390,6 +391,14 @@ NO_RETURN static void executeUARTDataProcTask(void)
           memset(&data_from_s_to_z, 0, sizeof(uart_command_data_t));
           memset(&current_data_from_z_to_s, 0, sizeof(uart_command_data_t));
 
+        }
+        else
+        {
+          if (true == uart_mngr_check_ota_terminate(data_from_s_to_z))
+          {
+            // TODO: start OTA termination process
+            vTaskDelay(pdMS_TO_TICKS(UART_DATA_WAIT_DATA_AFTER_GET_COMMAND));
+          }
         }
       }
 
@@ -734,6 +743,7 @@ static void uart_send_responce_data_frame(uart_command_data_t data)
   DebugPrintf("Send Responce: %X, %X, %X, %X \n", data_buf[UART_DATA_COMMAND_POS], data_buf[UART_DATA_COMMAND_TYPE_POS], data_buf[UART_DATA_LEN_POSITION], data_buf[UART_DATA_CRC_POSITION]);
   uart_mngr_start_tx();
   sl_iostream_write(exp_iostream, data_buf, UART_DATA_FRAME_LEN_MIN);
+  uart_mngr_end_tx();
 
 }
 
@@ -843,6 +853,7 @@ static void uart_send_request_data_frame(uart_command_data_t *data)
   // DebugPrintf("\n");
   uart_mngr_start_tx();
   sl_iostream_write(exp_iostream, data_buf, data_buf[UART_DATA_LEN_POSITION]);
+  uart_mngr_end_tx();
 }
 
 static bool uart_check_responce_packet_from_s(uart_command_data_t responce_data, uart_command_data_t request_data)
@@ -854,6 +865,19 @@ static bool uart_check_responce_packet_from_s(uart_command_data_t responce_data,
   {
     status = true;
   }
+  return status;
+}
+
+static bool uart_mngr_check_ota_terminate(uart_command_data_t responce_data)
+{
+  bool status = false;
+
+  if (true == IS_BIT_SET(responce_data.packet_type, IPC_OTA_FW_ABORT_BIT_POSITION))
+  {
+    DebugPrintf("*** Aborting OTA *** \n");
+    status = true;
+  }
+  
   return status;
 }
 
@@ -1039,6 +1063,7 @@ void uart_send_command_class_data(uint16_t parameter_number, uint8_t *msg)
   sprintf(command_set_buf, "p_n:%d, p_d:%s \r\n", parameter_number, msg);
   uart_mngr_start_tx();
   sl_iostream_write(exp_iostream, command_set_buf, strlen(command_set_buf));
+  uart_mngr_end_tx();
 }
 
 
@@ -1056,18 +1081,10 @@ void uart_resume_task(void)
 {
   zpal_pm_stay_awake(uart_ipc_lock, 2000);
   DebugPrintf("uart_hndlr task resume \n");
+  vTaskResume(m_xUARTDataProcTask);
+  vTaskResume(m_xUARTDataHndlTask);
+  vTaskResume(m_xUARTRxTask);
 
-#if UART_USE_TRACKING_TASK_STATE == 1
-  if (false == is_task_resumed)
-  {
-#endif
-    is_task_resumed = true;
-    vTaskResume(m_xUARTDataProcTask);
-    vTaskResume(m_xUARTDataHndlTask);
-    vTaskResume(m_xUARTRxTask);
-#if UART_USE_TRACKING_TASK_STATE == 1  
-  }
-#endif
 }
 
 void uart_resume_task_from_z_wave(void)
@@ -1192,6 +1209,13 @@ bool uart_mngr_set_ota_data_frame(uart_z_data_t data)
 void uart_mngr_start_tx(void)
 {
   GPIO_PinOutToggle(UART_MNGR_INT_PORT, UART_MNGR_INT_PIN);
-  vTaskDelay(pdMS_TO_TICKS(2));
+  vTaskDelay(pdMS_TO_TICKS(1));
+  //GPIO_PinOutToggle(UART_MNGR_INT_PORT, UART_MNGR_INT_PIN);
+}
+
+void uart_mngr_end_tx(void)
+{
+  vTaskDelay(pdMS_TO_TICKS(1));
   GPIO_PinOutToggle(UART_MNGR_INT_PORT, UART_MNGR_INT_PIN);
+  //GPIO_PinOutToggle(UART_MNGR_INT_PORT, UART_MNGR_INT_PIN);
 }
