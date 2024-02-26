@@ -26,6 +26,7 @@
 
 #include <hal-config.h>
 #include <system_startup.h>
+#include "uart_handler.h"
 
 /****************************************************************************/
 /*                      PRIVATE TYPES and DEFINITIONS                       */
@@ -883,6 +884,7 @@ void Board_PushbuttonEventHandlerEx(button_id_t btn,
                                     bool is_called_from_isr,
                                     bool was_activated_in_em4)
 {
+  uart_resume_task();
   if (true == Board_GetButtonCanWakeupEm4(btn))
   {
 #ifdef ZWAVE_SERIES_800
