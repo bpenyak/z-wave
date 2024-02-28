@@ -30,28 +30,17 @@
 #define CLR_BIT(p,n) ((p) &= (~(1) << (n)))
 
 
-
-#define UART_HNDLR_RX_TASK_STACK_SIZE           1024 * 4 // [bytes]
-#define UART_HNDLR_DATA_HNDLR_TASK_STACK_SIZE   1024 * 4 // [bytes]
-#define UART_HNDLR_DATA_PROC_TASK_STACK_SIZE    1024 * 4 // [bytes]
-
-
 #define UART_TIMER_RX_WAIT_MS 1000
-#define UART_RX_TASK_DELAY_MS 2
-#define UART_DATA_HNDL_TASK_DELAY_MS 2
-#define UART_DATA_PROC_TASK_DELAY_MS 5
+#define UART_RX_TASK_DELAY_MS 50
+#define UART_DATA_HNDL_TASK_DELAY_MS 100
+#define UART_DATA_PROC_TASK_DELAY_MS 110
 #define UART_HNDLR_RX_TASK_STACK_SIZE           1024  // [bytes]
 #define UART_HNDLR_DATA_HNDLR_TASK_STACK_SIZE   1024 * 2 // [bytes]
 #define UART_HNDLR_DATA_PROC_TASK_STACK_SIZE    1024 * 3 // [bytes]
 
 
-#define UART_TIMER_RX_WAIT_MS 1000
-#define UART_RX_TASK_DELAY_MS 10
-#define UART_DATA_HNDL_TASK_DELAY_MS 15
-#define UART_DATA_PROC_TASK_DELAY_MS 20
-
-#define UART_DATA_HNDL_RX_SYMBOL_WAIT_TIME  100
-#define UART_DATA_WAIT_RESPONCE_FROM_S_TIME 100
+#define UART_DATA_HNDL_RX_SYMBOL_WAIT_TIME  150
+#define UART_DATA_WAIT_RESPONCE_FROM_S_TIME 150
 #define UART_DATA_WAIT_DATA_AFTER_GET_COMMAND 300
 
 #define UART_DATA_COMMAND_POS       0
@@ -73,8 +62,8 @@
 #define UART_DATA_HEAD_LEN          4
 #define UART_DATA_HEAD_WITHOUT_CRC_LEN      3
 
-#define UART_RX_QUEUE_SIZE                  SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE
-#define UART_RX_DATA_LEN                    (sizeof(uint8_t))
+#define UART_RX_QUEUE_SIZE                  2
+#define UART_RX_DATA_LEN                    (sizeof(uart_rx_data_t))
 #define UART_DATA_TO_Z_WAWE_QUEUE_LEN       (sizeof(uart_command_data_t))
 #define UART_DATA_FROM_Z_WAWE_QUEUE_LEN     (sizeof(uart_z_data_t))
 
@@ -83,6 +72,7 @@
 #define UART_DATA_RESPONCE_QUEUE_SIZE  5
 
 #define UART_TRY_TO_REQUEST_DATA_MAX_VAL  5
+#define UART_HNDLR_Z_WAVE_QUEUE_CNT_TO_LOW_SPEED_PROC 30
 
 typedef enum
 {
@@ -93,6 +83,13 @@ typedef enum
   UART_HNDLR_RX_ERROR,
   UART_HNDLR_MAX_VAL,
 }uart_handler_state_t;
+
+typedef struct 
+{
+  uint8_t rbuffer[SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE];
+  uint8_t rlen;
+}uart_rx_data_t;
+
 
 typedef enum
 {

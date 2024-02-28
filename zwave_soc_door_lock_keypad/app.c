@@ -47,12 +47,6 @@ static uint8_t m_aDebugPrintBuffer[96];
 /* Interval for checking and reporting battery status (in minutes) */
 #define PERIODIC_BATTERY_CHECKING_INTERVAL_MINUTES 1
 
-static zpal_pm_handle_t uart_data_hndlr_task_power_lock;
-static TaskHandle_t m_xUARTDataHndlTask   = NULL;
-static StaticTask_t UARTDataHndlrTaskBuffer;
-static uint8_t      UARTDataHndlrStackBuffer[UART_HNDLR_DATA_HNDLR_TASK_STACK_SIZE];
-
-
 static SSwTimer BatteryCheckTimer;
 
 void ApplicationTask(SApplicationHandles* pAppHandles);
@@ -112,7 +106,7 @@ ZW_APPLICATION_STATUS ApplicationInit(EResetReason_t eResetReason)
   ASSERT(bWasTaskCreated);
 
   uart_handler_init();
-
+  DebugPrintf("VERSION: 1.2.32\r\n");
 
   return(APPLICATION_RUNNING);
 
@@ -215,7 +209,7 @@ zaf_event_distributor_app_event_manager(const uint8_t event)
     }
     case EVENT_APP_GET_FW_VERSION:
     {
-//    vTaskDelay(pdMS_TO_TICKS(1000));
+      vTaskDelay(pdMS_TO_TICKS(1000));
       ipc_ota_request_fw_version(IPC_OTA_TARGET_1);
       ipc_ota_request_fw_version(IPC_OTA_TARGET_2);
       break;

@@ -221,7 +221,13 @@
 #define SysTick_Handler                         xPortSysTickHandler
 
 /* Implement FreeRTOS configASSERT as emlib assert. */
-#define configASSERT(x)                               EFM_ASSERT(x)
+//#define configASSERT(x)                               EFM_ASSERT(x)
+/* Assert call defined for debug builds. */
+void vAssertCalled( const char * pcFile, uint32_t ulLine );
+
+/* Normal assert() semantics without relying on the provision of an assert.h
+ * header file. */
+#define configASSERT( x ) if( ( x ) == 0 ) { vAssertCalled( __FILE__, __LINE__ ); for( ; ; ) {; }}
 
 /* Energy saving modes. */
 #if defined(SL_CATALOG_POWER_MANAGER_PRESENT)

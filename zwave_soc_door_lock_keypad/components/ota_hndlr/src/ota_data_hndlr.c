@@ -6,6 +6,7 @@
 #include "uart_handler.h"
 #include "sl_iostream.h"
 
+
 #define OTA_START_FRAME_LEN 2
 #define OTA_EXECUTION_HEADER_FRAME 3
 
@@ -13,6 +14,7 @@
 static uint16_t frame_number_counter = 1;
 static uint8_t frame_data_bufer[MAX_PAYLOAD_DATA_LEN];
 static uint8_t frame_data_buffer_size_counter = 0;
+
 
 static void ota_data_transmit_packet(uint8_t *pData, uint8_t size)
 {
@@ -37,7 +39,7 @@ static void ota_data_transmit_packet(uint8_t *pData, uint8_t size)
   uart_resume_task();
     if(uart_mngr_permission_to_set_data_frame())
       {
-//        vTaskDelay(pdMS_TO_TICKS(50));
+        vTaskDelay(pdMS_TO_TICKS(50));
         uart_mngr_set_ota_data_frame(databuf);
       }
     else
