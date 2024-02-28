@@ -34,7 +34,7 @@
 #define UART_RX_TASK_DELAY_MS 50
 #define UART_DATA_HNDL_TASK_DELAY_MS 100
 #define UART_DATA_PROC_TASK_DELAY_MS 110
-#define UART_HNDLR_RX_TASK_STACK_SIZE           1024  // [bytes]
+#define UART_HNDLR_RX_TASK_STACK_SIZE           1024 * 1 // [bytes]
 #define UART_HNDLR_DATA_HNDLR_TASK_STACK_SIZE   1024 * 2 // [bytes]
 #define UART_HNDLR_DATA_PROC_TASK_STACK_SIZE    1024 * 3 // [bytes]
 

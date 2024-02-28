@@ -39,7 +39,7 @@ static void ota_data_transmit_packet(uint8_t *pData, uint8_t size)
   uart_resume_task();
     if(uart_mngr_permission_to_set_data_frame())
       {
-        vTaskDelay(pdMS_TO_TICKS(50));
+        //vTaskDelay(pdMS_TO_TICKS(50));
         uart_mngr_set_ota_data_frame(databuf);
       }
     else
