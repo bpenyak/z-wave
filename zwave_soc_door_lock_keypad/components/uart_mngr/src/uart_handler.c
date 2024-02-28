@@ -973,7 +973,7 @@ void uart_handler_init(void)
   rx_task.pTaskFunc = (TaskFunction_t)UARTRxTask;
   rx_task.pTaskName = "UART_rx_data";
   rx_task.pUserTaskParam = NULL;  // We pass nothing here, as the EventHelper is already initialized and can be used for task IPC!
-  rx_task.priority = USERTASK_PRIORITY_BACKGROUND;  // The difficult example is with the HIGHEST priority.
+  rx_task.priority = USERTASK_PRIORITY_NORMAL;  
   rx_task.taskBuffer = &RxTaskBuffer;
 
 
@@ -1000,7 +1000,7 @@ void uart_handler_init(void)
   hndlr_task.pTaskFunc = (TaskFunction_t)UARTDataHndlTask;
   hndlr_task.pTaskName = "UART_data_hndlr";
   hndlr_task.pUserTaskParam = NULL;  // We pass nothing here, as the EventHelper is already initialized and can be used for task IPC!
-  hndlr_task.priority = USERTASK_PRIORITY_BACKGROUND;  // The difficult example is with the HIGHEST priority.
+  hndlr_task.priority = USERTASK_PRIORITY_NORMAL;  
   hndlr_task.taskBuffer = &hndlrTaskBuffer;
 
 
@@ -1027,7 +1027,7 @@ void uart_handler_init(void)
   proc_task.pTaskFunc = (TaskFunction_t)UARTDataProcTask;
   proc_task.pTaskName = "UART_data_proc";
   proc_task.pUserTaskParam = NULL;  // We pass nothing here, as the EventHelper is already initialized and can be used for task IPC!
-  proc_task.priority = USERTASK_PRIORITY_BACKGROUND;  // The difficult example is with the HIGHEST priority.
+  proc_task.priority = USERTASK_PRIORITY_NORMAL;  
   proc_task.taskBuffer = &ProcTaskBuffer;
 
 
@@ -1176,7 +1176,7 @@ bool uart_set_to_back_data_to_queue_from_z_to_s(uart_z_data_t data)
   {
     status = true;
   }
-  return status;
+     return status;
 }
 
 bool uart_mngr_permission_to_set_data_frame(void)
