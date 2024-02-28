@@ -176,6 +176,7 @@ void sl_iostream_usart_irq_handler(sl_iostream_uart_t *iostream_uart);
 /** @} (end addtogroup iostream_usart) */
 /** @} (end addtogroup iostream) */
 
+void usart_tx_byte(void *context, char c);
 #ifdef __cplusplus
 }
 #endif

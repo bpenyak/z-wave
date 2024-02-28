@@ -328,6 +328,12 @@ static sl_status_t usart_tx(void *context,
   return SL_STATUS_OK;
 }
 
+void usart_tx_byte(void *context,
+                            char c)
+{
+  usart_tx(context, c);
+}
+
 /***************************************************************************//**
  * Enable USART Rx Data Valid (RXDATAV) Interrupt
  ******************************************************************************/

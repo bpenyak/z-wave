@@ -55,8 +55,12 @@ bool class_ota_to_ipc_parser(uart_command_data_t *current_data_from_z_to_s, uart
     current_data_from_z_to_s->command_data_len = data_from_z_wave.command_data_len;
 
     DebugPrintf("OTA fw version_get len: %d\n",current_data_from_z_to_s->command_data_len);
-    memcpy(current_data_from_z_to_s->command_data, data_from_z_wave.command_data, data_from_z_wave.command_data_len);
-    status = true;
+    
+    if (UART_DATA_FRAME_LEN_MAX > data_from_z_wave.command_data_len)
+    {
+      memcpy(current_data_from_z_to_s->command_data, data_from_z_wave.command_data, data_from_z_wave.command_data_len);
+      status = true;
+    }
     break;
 
   case UART_CMD_FROM_Z_TO_S_OTA_PACKET_SET:
@@ -67,8 +71,14 @@ bool class_ota_to_ipc_parser(uart_command_data_t *current_data_from_z_to_s, uart
     current_data_from_z_to_s->command_data_len = data_from_z_wave.command_data_len;
 
     DebugPrintf("OTA fw packet len: %d\n",current_data_from_z_to_s->command_data_len);
-    memcpy(current_data_from_z_to_s->command_data, data_from_z_wave.command_data, data_from_z_wave.command_data_len);
-    status = true;
+
+    if (UART_DATA_FRAME_LEN_MAX > data_from_z_wave.command_data_len)
+    {
+      memcpy(current_data_from_z_to_s->command_data, data_from_z_wave.command_data, data_from_z_wave.command_data_len);
+      status = true;
+    }
+    
+
     break;
 
   default:
