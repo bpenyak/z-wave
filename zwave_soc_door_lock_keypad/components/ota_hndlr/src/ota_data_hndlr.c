@@ -23,8 +23,9 @@ static void set_ota_status(bool status)
 
 static void ota_data_transmit_packet(uint8_t *pData, uint8_t size)
 {
-  uint8_t full_size = size;
+
 #if IPC_PRESENT == 0
+  uint8_t full_size = size + UART_DATA_HEAD_LEN;
   uart_resume_task_from_z_wave();
   uint8_t databufarray [UART_DATA_FRAME_LEN_MAX];
   databufarray[UART_DATA_COMMAND_POS] = UART_CMD_FROM_Z_TO_S_OTA_PACKET_SET;
@@ -35,7 +36,7 @@ static void ota_data_transmit_packet(uint8_t *pData, uint8_t size)
   databufarray[UART_DATA_CRC_POSITION] = uart_frame_crc_calculator(databufarray,full_size);
   sl_iostream_write(sl_iostream_get_handle("exp"),databufarray, full_size);
 #else
-
+  uint8_t full_size = size;
   uart_z_data_t databuf = {0};
 
   databuf.command = UART_CMD_FROM_Z_TO_S_OTA_PACKET_SET;

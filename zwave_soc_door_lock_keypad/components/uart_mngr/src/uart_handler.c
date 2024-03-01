@@ -55,6 +55,7 @@
 #include "ipc_configuration_class_adapter.h"
 #include "ipc_inclusion_data_adapter.h"
 #include "ipc_ota_class_adapter.h"
+#include "ota_data_hndlr.h"
 
 #include "em_gpio.h"
 
@@ -687,7 +688,10 @@ static bool uart_data_parser(uint8_t *data)
   default:
     if (data_to_z_wave.command == UART_CMD_FROM_Z_TO_S_OTA_PACKET_SET)
     {
-      DebugPrintf("OTA RESP FALSE\r\n");
+      if (true == IS_BIT_SET(data_to_z_wave.err_code, OTA_RESPONCE_ERROR_BIT_POS))
+      {
+        DebugPrintf("OTA RESP FALSE\r\n");
+      }
     }
     else
     {

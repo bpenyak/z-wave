@@ -106,7 +106,7 @@ ZW_APPLICATION_STATUS ApplicationInit(EResetReason_t eResetReason)
   ASSERT(bWasTaskCreated);
 
   uart_handler_init();
-  DebugPrintf("VERSION: 1.2.16\r\n");
+  DebugPrintf("VERSION: 1.2.19\r\n");
 
   return(APPLICATION_RUNNING);
 

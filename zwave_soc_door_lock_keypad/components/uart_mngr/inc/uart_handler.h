@@ -25,6 +25,7 @@
 #define UART_DATA_FRAME_USING_CRC_REQ 1
 #define UART_DATA_FRAME_USING_CRC_RSP 1
 
+
 #define IS_BIT_SET(n,x)   ((n&(1<<x)!=0)?1:0)
 #define SET_BIT(p,n) ((p) |= (1 << (n)))
 #define CLR_BIT(p,n) ((p) &= (~(1) << (n)))
