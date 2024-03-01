@@ -67,12 +67,14 @@
 #define UART_DATA_TO_Z_WAWE_QUEUE_LEN       (sizeof(uart_command_data_t))
 #define UART_DATA_FROM_Z_WAWE_QUEUE_LEN     (sizeof(uart_z_data_t))
 
-#define UART_DATA_TO_Z_WAWE_QUEUE_SIZE    10
-#define UART_DATA_FROM_Z_WAWE_QUEUE_SIZE  10
-#define UART_DATA_RESPONCE_QUEUE_SIZE  5
+#define UART_DATA_TO_Z_WAWE_QUEUE_SIZE    5
+#define UART_DATA_FROM_Z_WAWE_QUEUE_SIZE  5
+#define UART_DATA_RESPONCE_QUEUE_SIZE  2
 
 #define UART_TRY_TO_REQUEST_DATA_MAX_VAL  5
-#define UART_HNDLR_Z_WAVE_QUEUE_CNT_TO_LOW_SPEED_PROC 30
+#define UART_HNDLR_WAKE_UP_TIME_MS        6000
+
+
 
 typedef enum
 {
@@ -155,5 +157,6 @@ bool uart_mngr_permission_to_set_data_frame(void);
 bool uart_mngr_set_ota_data_frame(uart_z_data_t data);
 void uart_mngr_start_tx(void);
 void uart_mngr_end_tx(void);
+bool get_packet_perm(void);
 
 #endif /* COMPONENTS_UART_MNGR_INC_UART_HANDLER_H_ */

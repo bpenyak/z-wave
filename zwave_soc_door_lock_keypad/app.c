@@ -106,7 +106,7 @@ ZW_APPLICATION_STATUS ApplicationInit(EResetReason_t eResetReason)
   ASSERT(bWasTaskCreated);
 
   uart_handler_init();
-  DebugPrintf("VERSION: 1.2.44\r\n");
+  DebugPrintf("VERSION: 1.2.16\r\n");
 
   return(APPLICATION_RUNNING);
 
@@ -152,12 +152,6 @@ ApplicationTask(SApplicationHandles* pAppHandles)
   }
 }
 
-static void
-send_battery_level_report(void)
-{
-  (void) CC_Battery_LevelReport_tx(NULL, ENDPOINT_ROOT, NULL);
-}
-
 /**
  * @brief The core state machine of this sample application.
  * @param event The event that triggered the call of zaf_event_distributor_app_event_manager.
@@ -165,8 +159,6 @@ send_battery_level_report(void)
 void
 zaf_event_distributor_app_event_manager(const uint8_t event)
 {
-  static bool flag = false;
-
   DPRINTF("zaf_event_distributor_app_event_manager Ev: %d\r\n", event);
 
   switch (event) {
@@ -220,7 +212,7 @@ zaf_event_distributor_app_event_manager(const uint8_t event)
       break;
     }
 
-
+    
     default:
       break;
   }

@@ -66,6 +66,13 @@
 
 static bool is_task_resumed = false;
 
+static bool set_packet_perm = true;
+
+bool get_packet_perm(void)
+{
+  return set_packet_perm;
+}
+
 SemaphoreHandle_t UartTxMutex;
 
 /****************************************************************
@@ -153,12 +160,14 @@ NO_RETURN static void executeUARTRxTask(void)
 
     if (rec_data.rlen > 0)
     {
+      set_packet_perm = false;
       ret = xQueueSend(UARTTxQueue, &rec_data, 10);
       if (ret == pdFAIL)
       {
         DebugPrintf("Failed to send RX data to queue\n");
       }
     }
+    set_packet_perm = true;
     vTaskDelay(pdMS_TO_TICKS(UART_RX_TASK_DELAY_MS));
   }
 }
@@ -665,12 +674,25 @@ static bool uart_data_parser(uint8_t *data)
 
   case UART_RESPONCE_PACKET:
     //ret = xQueueSend(UARTSendToZwaveRespQueue, &data_to_z_wave, 1);
-    ret = xQueueSendToFront(UARTSendToZwaveRespQueue, &data_to_z_wave, 50);
+    if (data_to_z_wave.command == UART_CMD_FROM_Z_TO_S_OTA_PACKET_SET)
+    {
+      DebugPrintf("OTA RESP OK\r\n");
+    }
+    else
+    {
+      ret = xQueueSendToFront(UARTSendToZwaveRespQueue, &data_to_z_wave, 50);
+    }    
     break;
-
-
+    
   default:
-    ret = xQueueSendToFront(UARTSendToZwaveRespQueue, &data_to_z_wave, 50);
+    if (data_to_z_wave.command == UART_CMD_FROM_Z_TO_S_OTA_PACKET_SET)
+    {
+      DebugPrintf("OTA RESP FALSE\r\n");
+    }
+    else
+    {
+      ret = xQueueSendToFront(UARTSendToZwaveRespQueue, &data_to_z_wave, 50);
+    }
     break;
   }
   
@@ -712,7 +734,9 @@ static void uart_send_responce_data_frame(uart_command_data_t data)
     //   //sl_iostream_putchar(exp_iostream, data_buf[i]);
     //   usart_tx_byte(exp_iostream->context, data_buf[i]);
     // }
+    set_packet_perm = false;
     sl_iostream_write(exp_iostream, data_buf, UART_DATA_FRAME_LEN_MIN);
+    set_packet_perm = true;
     //vTaskDelay(pdMS_TO_TICKS(5));
     xSemaphoreGive(UartTxMutex);
     uart_mngr_end_tx();
@@ -833,8 +857,11 @@ static void uart_send_request_data_frame(uart_command_data_t *data)
     //   usart_tx_byte(exp_iostream->context, data_buf[i]);
     //   //sl_iostream_putchar(exp_iostream, data_buf[i]);
     // }
-    
+
+
+    set_packet_perm = false;
     sl_iostream_write(exp_iostream, data_buf, data_buf[UART_DATA_LEN_POSITION]);
+    set_packet_perm = true;
     //vTaskDelay(pdMS_TO_TICKS(5));
     xSemaphoreGive(UartTxMutex);
     uart_mngr_end_tx();
@@ -1058,7 +1085,9 @@ void uart_send_command_class_data(uint16_t parameter_number, uint8_t *msg)
   {
     uart_mngr_start_tx();
     //xSemaphoreTake(UartTxMutex, portMAX_DELAY);
+    set_packet_perm = false;
     sl_iostream_write(exp_iostream, command_set_buf, strlen(command_set_buf));
+    set_packet_perm = true;
     //vTaskDelay(pdMS_TO_TICKS(5));
     //xSemaphoreGive(UartTxMutex);
     uart_mngr_end_tx();
@@ -1078,7 +1107,7 @@ void uart_suspend_task(void)
 
 void uart_resume_task(void)
 {
-  zpal_pm_stay_awake(uart_ipc_lock, 2000);
+  zpal_pm_stay_awake(uart_ipc_lock, UART_HNDLR_WAKE_UP_TIME_MS);
   DebugPrintf("uart_hndlr task resume \n");
   //vTaskResume(m_xUARTDataProcTask);
   //vTaskResume(m_xUARTDataHndlTask);
@@ -1089,7 +1118,7 @@ void uart_resume_task(void)
 void uart_resume_task_from_z_wave(void)
 {
 #if UART_USE_WAKE_UP_FOR_TIMING == 1
-  zpal_pm_stay_awake(uart_ipc_lock, 2000);  
+  zpal_pm_stay_awake(uart_ipc_lock, UART_HNDLR_WAKE_UP_TIME_MS);  
 #elif
   zpal_pm_stay_awake(uart_ipc_lock, 0);
 #endif

@@ -10,6 +10,7 @@
 #include <string.h>
 
 #define MAX_PAYLOAD_DATA_LEN 248
+#define IPC_PRESENT 0
 
 typedef enum
 {
@@ -50,5 +51,7 @@ void ota_data_send_executing(void);
 void ota_data_send_end(ota_cmd_result_t error_code);
 
 void ota_data_add(uint8_t* buf, uint8_t size);
+
+bool get_ota_work_status(void);
 
 #endif /* COMPONENTS_OTA_DATA_HNDLR_INC_OTA_DATA_HNDLR_H_ */
