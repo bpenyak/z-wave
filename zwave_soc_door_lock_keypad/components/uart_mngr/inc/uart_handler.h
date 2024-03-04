@@ -159,5 +159,9 @@ bool uart_mngr_set_ota_data_frame(uart_z_data_t data);
 void uart_mngr_start_tx(void);
 void uart_mngr_end_tx(void);
 bool get_packet_perm(void);
+void set_packet_perm(bool status);
+
+bool get_next_packet_perm(void);
+void set_next_packet_perm(bool status);
 
 #endif /* COMPONENTS_UART_MNGR_INC_UART_HANDLER_H_ */
