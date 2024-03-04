@@ -10,7 +10,7 @@
 #include <string.h>
 
 #define MAX_PAYLOAD_DATA_LEN 248
-#define IPC_PRESENT 0
+#define IPC_PRESENT   0
 #define OTA_RESPONCE_ERROR_BIT_POS  5
 
 typedef enum

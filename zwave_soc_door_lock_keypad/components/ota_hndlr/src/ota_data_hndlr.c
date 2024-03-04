@@ -34,7 +34,29 @@ static void ota_data_transmit_packet(uint8_t *pData, uint8_t size)
   memcpy(&(databufarray[UART_DATA_POSITION]), pData, size);
 
   databufarray[UART_DATA_CRC_POSITION] = uart_frame_crc_calculator(databufarray,full_size);
+
+  set_packet_perm(false);
+
+  uint32_t cnt = 0;
+  while (false == get_next_packet_perm()
+      && (cnt < 1000))
+  {
+    vTaskDelay(pdMS_TO_TICKS(10));
+    cnt ++;
+  }
+
+  if(cnt < 1000)
+  {
+    DebugPrintf("send next packet \n");
+  }
+  else
+  {
+    DebugPrintf("Wait time expired \n");
+  }
+
+  set_next_packet_perm(false);
   sl_iostream_write(sl_iostream_get_handle("exp"),databufarray, full_size);
+  set_packet_perm(true);
 #else
   uint8_t full_size = size;
   uart_z_data_t databuf = {0};
@@ -105,10 +127,10 @@ void ota_data_add(uint8_t* buf, uint8_t size)
 {
   if((frame_data_buffer_size_counter + size) > MAX_PAYLOAD_DATA_LEN)
     {
-      while (false == get_packet_perm())
-      {
-        /* code */
-      }
+      // while (false == get_packet_perm())
+      // {
+      //   /* code */
+      // }
       
       DebugPrintf("Ota trigger\n");
       ota_data_send_executing();
