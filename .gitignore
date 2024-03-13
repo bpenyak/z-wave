@@ -4,7 +4,14 @@
 /.browser/
 /.metadata
 /.metadata/
+/zwave_soc_door_lock_keypad/.setings/
+/zwave_soc_door_lock_keypad/.uceditor/
+/*/.vscode/
 /zwave_soc_door_lock_keypad/GNU ARM*/
+/bootloader-storage-internal-single-zwave/.pdm/
+/bootloader-storage-internal-single-zwave/.uceditor/
+/bootloader-storage-internal-single-zwave/GNU ARM*/
+/bootloader-storage-internal-single-zwave/trashed_modified_files/
 *.zip
 *.hex
 *.bin
@@ -14,3 +21,5 @@
 *.map
 *.out
 *.o
+*.mk
+*.d
