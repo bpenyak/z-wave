@@ -17,6 +17,8 @@
 #include <zpal_power_manager.h>
 #include <FreeRTOSConfig.h>
 
+#include "events.h"
+#include "ota_util.h"
 /****************************************************************************/
 /*                      PRIVATE TYPES and DEFINITIONS                       */
 /****************************************************************************/
@@ -86,7 +88,7 @@ void Board_IndicateStatus(board_status_t status)
 void Board_IndicatorInit(void)
 {
   Board_IndicatorInitLed(APP_LED_INDICATOR);
-  Board_IndicateStatus(BOARD_STATUS_IDLE);
+//  Board_IndicateStatus(BOARD_STATUS_IDLE);
 }
 
 void Board_IndicatorInitLed(led_id_t led)
@@ -252,7 +254,7 @@ bool Board_IndicatorControl(uint32_t on_time_ms,
      * Board_IndicatorControl() or LETIMER0_IRQHandler() is called on
      * blink cycle completion.
      */
-    zpal_pm_stay_awake(indicator_io_power_lock, 0);
+//    zpal_pm_stay_awake(indicator_io_power_lock, 0);
   }
   return true;
 }
@@ -279,33 +281,7 @@ bool Board_IsIndicatorActive(void)
  * Also we release the power lock to enable deep sleep (EM4).
  *
  */
-void LETIMER0_IRQHandler(void)
-{
-  DPRINT("LETIMER0_IRQHandler()\n");
-  uint32_t letimerInts = LETIMER_IntGet(LETIMER0);
-  if (letimerInts & LETIMER_IF_REP0)
-  {
-    LETIMER_IntClear(LETIMER0, LETIMER_IF_REP0);
-    DPRINT("LETIMER0_IRQHandler() IF = LETIMER_IF_REP0\n");
 
-    // Turn of LETIMER OUT0 route to pin
-#ifdef ZWAVE_SERIES_800
-    GPIO->LETIMERROUTE.ROUTEEN &= ~GPIO_LETIMER_ROUTEEN_OUT0PEN;
-#else
-    LETIMER0->ROUTEPEN &= ~LETIMER_ROUTEPEN_OUT0PEN;
-#endif
-    LETIMER_Enable(LETIMER0, false);
-    //Reset LETIMER0 to avoid power consumption in EM2 sleep
-    LETIMER_Reset(LETIMER0);
-
-    m_indicator_active_from_cc = false;
-
-    /* We're done blinking and can go back to deep sleep */
-    zpal_pm_cancel(indicator_io_power_lock);
-  }
-  // Clear any other LETIMER0 Int source
-  LETIMER_IntClear(LETIMER0, letimerInts & ~LETIMER_IF_REP0);
-}
 
 void cc_indicator_handler(uint32_t on_time_ms, uint32_t off_time_ms, uint32_t num_cycles)
 {

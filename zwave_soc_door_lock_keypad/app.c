@@ -34,6 +34,10 @@
 #include "ipc_inclusion_data_adapter.h"
 #include "ipc_ota_class_adapter.h"
 
+#include "ota_util.h"
+#include "events.h"
+#include "em_letimer.h"
+#include "em_cmu.h"
 #ifdef DEBUGPRINT
 #include "ZAF_PrintAppInfo.h"
 #endif
@@ -51,6 +55,23 @@ static SSwTimer BatteryCheckTimer;
 
 void ApplicationTask(SApplicationHandles* pAppHandles);
 void ZCB_BatteryCheckTimerCallback(SSwTimer *pTimer);
+
+void letimer_init(void)
+{
+  CMU_CLOCK_SELECT_SET(LFA, ULFRCO);
+  CMU_ClockEnable(cmuClock_HFLE, true);
+  CMU_ClockPrescSet(cmuClock_LETIMER0, cmuClkDiv_4);
+  CMU_ClockEnable(cmuClock_LETIMER0, true);
+  LETIMER_IntEnable(LETIMER0, LETIMER_IF_COMP0);
+  NVIC_SetPriority(LETIMER0_IRQn, (1 << __NVIC_PRIO_BITS) - 1);
+  NVIC_EnableIRQ(LETIMER0_IRQn);
+  LETIMER_Init_TypeDef letimerInit = LETIMER_INIT_DEFAULT;
+  letimerInit.enable = false;
+  letimerInit.repMode = letimerRepeatFree;
+  LETIMER_IntEnable(LETIMER0, LETIMER_IF_UF);
+  LETIMER_Init(LETIMER0, &letimerInit);
+  LETIMER_CounterSet(LETIMER0,OTA_TIMEOUT_IN_SECONDS);
+}
 /**
  * @brief See description for function prototype in ZW_basis_api.h.
  */
@@ -106,7 +127,7 @@ ZW_APPLICATION_STATUS ApplicationInit(EResetReason_t eResetReason)
   ASSERT(bWasTaskCreated);
 
   uart_handler_init();
-  DebugPrintf("VERSION: 1.2.3\r\n");
+  DebugPrintf("VERSION: 1.3.0\r\n");
 
   return(APPLICATION_RUNNING);
 
@@ -130,7 +151,7 @@ ApplicationTask(SApplicationHandles* pAppHandles)
   /* Timer for periodic battery level checking */
   //AppTimerRegister(&BatteryCheckTimer, true, ZCB_BatteryCheckTimerCallback);
   //TimerStart(&BatteryCheckTimer, PERIODIC_BATTERY_CHECKING_INTERVAL_MINUTES * 60 * 1000);
-
+  letimer_init();
   //UART_timer_init();
 
   /* Enter SmartStart*/
