@@ -711,6 +711,7 @@ static bool uart_data_parser(uint8_t *data)
       if (true == IS_BIT_SET(data_to_z_wave.packet_type, OTA_RESPONCE_ERROR_BIT_POS))
       {
         DebugPrintf("OTA RESP FALSE\r\n");
+        cancel_ota();
       }
     }
     else

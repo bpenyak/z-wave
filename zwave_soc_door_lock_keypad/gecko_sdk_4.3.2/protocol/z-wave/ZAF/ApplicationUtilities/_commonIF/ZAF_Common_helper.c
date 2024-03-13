@@ -91,7 +91,7 @@ void ZAF_Init(TaskHandle_t AppTaskHandle, SApplicationHandles *pAppHandles)
   Board_Init();
 
   /* board led initialiaztion */
-  Board_IndicatorInit();
+//  Board_IndicatorInit();
 
   // Init file system
   ZAF_nvm_app_init();

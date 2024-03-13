@@ -39,6 +39,7 @@
 #include "sl_iostream.h"
 #include "sl_iostream_handles.h"
 #include "sl_iostream_usart_exp_config.h"
+#include "SwTimer.h"
 
 //#define DEBUGPRINT
 #include "DebugPrint.h"
@@ -46,6 +47,9 @@
 #include "em_wdog.h"
 #include "ota_data_hndlr.h"
 #include "ipc_ota_class_adapter.h"
+
+#include "em_letimer.h"
+
 /**
  * @addtogroup CC
  * @{
@@ -240,6 +244,8 @@ static OTA_UTIL myOta = {
     .reportsReceived = 0 // reportsReceived
 };
 
+
+static bool reboot = false;
 /****************************************************************************/
 /*                              EXPORTED DATA                               */
 /****************************************************************************/
@@ -272,6 +278,8 @@ static char* getEventAsString(FW_EVENT event);
 static void resetReceivedReportsData();
 static bool useMultiFrames();
 
+static bool get_reboot_flag(void);
+static void set_reboot_flag(bool state);
 static JOB_STATUS
 CmdClassFirmwareUpdateMdStatusReport(RECEIVE_OPTIONS_TYPE_EX *rxOpt,
                                       uint8_t status, uint16_t waitTime,
@@ -930,7 +938,7 @@ void handleCmdClassFirmwareUpdateMdReqGet(
     return;
   }
 
-  if (pFrame->firmwareTarget >= zaf_config_get_firmware_target_count())
+  if ((fwTarget) >= (zaf_config_get_firmware_target_count()))
   {
     /*wrong target!!*/
     *pStatus = FIRMWARE_UPDATE_MD_REQUEST_REPORT_NOT_UPGRADABLE_V5;
@@ -974,7 +982,7 @@ void handleCmdClassFirmwareUpdateMdReqGet(
     return;
   }
 
-  if (false == myOta.NVM_valid && (myOta.fwExtern == 1))
+  if ((false == myOta.NVM_valid) && (fwTarget == 0))
   {
     *pStatus = FIRMWARE_UPDATE_MD_REQUEST_REPORT_NOT_UPGRADABLE_V5;
     myOta.requestReport = *pStatus;
@@ -1006,7 +1014,7 @@ void handleCmdClassFirmwareUpdateMdReqGet(
   memcpy( (uint8_t*) &myOta.rxOpt, (uint8_t*)rxOpt, sizeof(RECEIVE_OPTIONS_TYPE_EX));
 
   // Save activation status, checksum and RX options
-  if(0 == myOta.fwExtern)
+  if(0 == fwTarget)
   {
   SFirmwareUpdateFile file = {
                               .activation_was_applied = myOta.activation_enabled,
@@ -1026,6 +1034,8 @@ void handleCmdClassFirmwareUpdateMdReqGet(
 	 DPRINT("**fwTarget external**");
      ota_data_send_start(fwTarget);
      myOta.fwExtern = true;
+     DebugPrintf("Timer start\n");
+     LETIMER_Enable(LETIMER0,true);
   }
   else
   {
@@ -1199,6 +1209,21 @@ static void ZCB_FinishFwUpdate(TRANSMISSION_RESULT * pTransmissionResult)
     // Reboot to avoid situation where device gets stuck for any unpredicted reason.
     zpal_reboot();
   }
+      
+  if ((FIRMWARE_UPDATE_MD_STATUS_REPORT_UNABLE_TO_RECEIVE_V5 == myOta.statusReport ||
+       FIRMWARE_UPDATE_MD_STATUS_REPORT_UNABLE_TO_RECEIVE_WITHOUT_CHECKSUM_ERROR_V5 == myOta.statusReport)&&
+       myOta.fwExtern != 0)
+  {
+    // Device unable to receive new frames.
+    // Reboot to avoid situation where device gets stuck for any unpredicted reason.
+    ota_data_send_end(OTA_ERROR);
+    volatile  uint16_t i;
+    while(i<10000)
+      {
+        i++;
+      }
+    zpal_reboot();
+  }  
 
   /*
    * Remove lock on power manager to allow going back to sleep with a delay
@@ -1439,7 +1464,7 @@ static void fw_action_verify_image(void)
 {
   DPRINTF(">> %s() \n", __func__);
   resetReceivedReportsData();
-  if (myOta.fwExtern == 1)
+  if (myOta.fwExtern != 0)
   {
     //TODO: STM feedback logic here
     ota_data_send_end(OTA_OK);
@@ -1544,6 +1569,29 @@ uint8_t getFWUpdateMDGetNumberOfReports()
   return mdGetNumberOfReports - myOta.reportsReceived;
 }
 
+void reboot_on_timer(void)
+{
+  DebugPrintf("FW_EVENT_REPORT_RECEIVED_LAST_INVALID\n");
+  handleEvent(FW_EVENT_REPORT_RECEIVED_LAST_INVALID);
+}
+
+
+void cancel_ota(void)
+{
+  myOta.finishStatus = OTA_STATUS_ABORT;
+  myOta.currentState = FW_STATE_AWAIT_REPORT;
+  myOta.statusReport = FIRMWARE_UPDATE_MD_STATUS_REPORT_UNABLE_TO_RECEIVE_V5;
+    if(JOB_STATUS_SUCCESS != CmdClassFirmwareUpdateMdStatusReport(&myOta.rxOpt, myOta.statusReport, 0, NULL))
+      {
+        DebugPrintf("Failed to terminate\n");
+      }
+  ota_data_send_end(OTA_ERROR);
+  set_reboot_flag(true);
+  LETIMER_CounterSet(LETIMER0,REBOOT_DELAY);
+  DebugPrintf("\n!!!! Timer set reboot delay !!!\n");
+//  handleEvent(FW_EVENT_REPORT_RECEIVED_LAST_INVALID);
+}
+
 /// Called after all reports requested in one GET are received,
 /// or entire transfer is complete.
 static void resetReceivedReportsData()
@@ -1558,4 +1606,29 @@ static void resetReceivedReportsData()
 static bool useMultiFrames()
 {
   return CC_FIRMWARE_UPDATE_CONFIG_OTA_MULTI_FRAME && ( mdGetNumberOfReports > 1 );
+}
+
+static bool get_reboot_flag(void)
+{
+  return reboot;
+}
+
+static void set_reboot_flag(bool state)
+{
+  reboot = state;
+}
+
+void LETIMER0_IRQHandler(void)
+{
+  if(get_reboot_flag() == true)
+    {
+      zpal_reboot();
+    }
+  uint32_t letimerInts = LETIMER_IntGet(LETIMER0);
+  if (letimerInts & LETIMER_IF_UF)
+    {
+      LETIMER_IntClear(LETIMER0, LETIMER_IF_UF);
+      LETIMER_IntClear(LETIMER0, letimerInts & ~LETIMER_IF_UF);
+    }
+    cancel_ota();
 }

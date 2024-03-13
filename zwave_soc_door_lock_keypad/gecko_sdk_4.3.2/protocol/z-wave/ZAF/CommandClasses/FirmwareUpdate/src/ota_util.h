@@ -16,6 +16,8 @@
 #include "ZAF_types.h"
 #include "CC_FirmwareUpdate.h"
 
+#define OTA_TIMEOUT_IN_SECONDS 250 * 60
+#define REBOOT_DELAY 250 * 10
 /**
  * @addtogroup CC
  * @{
@@ -170,6 +172,9 @@ handleCmdClassFirmwareUpdateMdReport(uint16_t crc16Result,
                                      uint8_t* pData,
                                      uint8_t fw_actualFrameSize);
 
+
+void reboot_on_timer(void);
+void cancel_ota(void);
 /**
  * @}
  * @}
