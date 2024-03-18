@@ -56,6 +56,7 @@
 #include "ipc_inclusion_data_adapter.h"
 #include "ipc_ota_class_adapter.h"
 #include "ota_data_hndlr.h"
+#include "ipc_user_code_class_adapter.h"
 
 #include "em_gpio.h"
 
@@ -584,6 +585,7 @@ static bool uart_frame_crc_validator(uint8_t *data, uint8_t data_len)
     status = true;
   }
 
+  DebugPrintf("CRC: %x\n", calculate_crc);
   return status;
 }
 
@@ -682,13 +684,14 @@ static bool uart_data_parser(uint8_t *data)
   switch (data_to_z_wave.packet_type)
   {
   case UART_REQUEST_PACKET:
-    ret = xQueueSendToFront(UARTSendToZwaveDataQueue, &data_to_z_wave, 50);
+    //ret = xQueueSendToFront(UARTSendToZwaveDataQueue, &data_to_z_wave, 50);
     uart_send_responce_data_frame(data_to_z_wave);
 
-    if (true == zaf_event_distributor_enqueue_app_event(EVENT_APP_PROCESS_UART_COMMAND))
-    {
-      DebugPrintf("** UART RX event\r\n");
-    }
+    uart_data_from_s_parser(&data_to_z_wave);
+    // if (true == zaf_event_distributor_enqueue_app_event(EVENT_APP_PROCESS_UART_COMMAND))
+    // {
+    //   DebugPrintf("** UART RX event\r\n");
+    // }
     //ret = xQueueSend(UARTSendToZwaveDataQueue, &data_to_z_wave, 1);
     break;
 
@@ -780,6 +783,10 @@ static bool uart_data_from_z_parser(uart_command_data_t *current_data_from_z_to_
 
   switch (data_from_z_wave.z_wave_module)
   {
+    case Z_WAWE_USER_CODE_MODULE:
+      status = class_user_code_to_ipc_parser(current_data_from_z_to_s, data_from_z_wave);
+      break;
+      
     case Z_WAWE_NOTIFICATION_MODULE:
       status = class_notifications_to_ipc_parser(current_data_from_z_to_s, data_from_z_wave);
       break;
@@ -840,6 +847,11 @@ static bool uart_data_from_s_parser(uart_command_data_t *data_from_s_to_z)
 
     case UART_CMD_FROM_S_TO_Z_FW_VERSION_SET:
       status = class_ipc_to_ota_parser(data_from_s_to_z);
+      break;
+
+    case UART_CMD_FROM_S_TO_Z_USER_CODE_REPORT:
+    case UART_CMD_FROM_S_TO_Z_USER_NUMBER_REPORT:
+      status = class_ipc_to_user_code_parser(data_from_s_to_z);
       break;
 
     default:

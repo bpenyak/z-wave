@@ -27,6 +27,7 @@ component:
 - {id: bootloader_common_storage}
 - {id: brd4001a}
 - {id: bootloader_internal_storage}
+- {id: bootloader_gbl_compression_lz4}
 - {id: bootloader_app_upgrade_version}
 - {id: brd4207a}
 - {id: bootloader_storage_slots}

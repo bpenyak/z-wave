@@ -2046,6 +2046,7 @@
   ZW_USER_CODE_REPORT_2BYTE_FRAME                              ZW_UserCodeReport2byteFrame;\
   ZW_USER_CODE_REPORT_3BYTE_FRAME                              ZW_UserCodeReport3byteFrame;\
   ZW_USER_CODE_REPORT_4BYTE_FRAME                              ZW_UserCodeReport4byteFrame;\
+  ZW_USER_CODE_REPORT_10BYTE_FRAME                             ZW_UserCodeReport10byteFrame;\
   ZW_USER_CODE_SET_1BYTE_FRAME                                 ZW_UserCodeSet1byteFrame;\
   ZW_USER_CODE_SET_2BYTE_FRAME                                 ZW_UserCodeSet2byteFrame;\
   ZW_USER_CODE_SET_3BYTE_FRAME                                 ZW_UserCodeSet3byteFrame;\
@@ -39782,6 +39783,27 @@ typedef struct _ZW_USER_CODE_REPORT_3BYTE_FRAME_
 } ZW_USER_CODE_REPORT_3BYTE_FRAME;
 
 /************************************************************/
+/* User Code Report 10byte command class structs */
+/************************************************************/
+typedef struct _ZW_USER_CODE_REPORT_10BYTE_FRAME_
+{
+    uint8_t   cmdClass;                     /* The command class */
+    uint8_t   cmd;                          /* The command */
+    uint8_t   userIdentifier;               /**/
+    uint8_t   userIdStatus;                 /**/
+    uint8_t   userCode1;                    /* MSB */
+    uint8_t   userCode2;
+    uint8_t   userCode3;
+    uint8_t   userCode4;                    /* LSB */
+    uint8_t   userCode5;                    /* MSB */
+    uint8_t   userCode6;
+    uint8_t   userCode7;
+    uint8_t   userCode8;                    /* LSB */
+    uint8_t   userCode9;
+    uint8_t   userCode10;                    /* LSB */
+} ZW_USER_CODE_REPORT_10BYTE_FRAME;
+
+/************************************************************/
 /* User Code Report 4byte command class structs */          
 /************************************************************/
 typedef struct _ZW_USER_CODE_REPORT_4BYTE_FRAME_
@@ -39834,6 +39856,27 @@ typedef struct _ZW_USER_CODE_SET_3BYTE_FRAME_
     uint8_t   userCode2;                    
     uint8_t   userCode3;                    /* LSB */
 } ZW_USER_CODE_SET_3BYTE_FRAME;
+
+/************************************************************/
+/* User Code Set 10byte command class structs */
+/************************************************************/
+typedef struct _ZW_USER_CODE_SET_10BYTE_FRAME_
+{
+    uint8_t   cmdClass;                     /* The command class */
+    uint8_t   cmd;                          /* The command */
+    uint8_t   userIdentifier;               /**/
+    uint8_t   userIdStatus;                 /**/
+    uint8_t   userCode1;                    /* MSB */
+    uint8_t   userCode2;
+    uint8_t   userCode3;
+    uint8_t   userCode4;                    /* LSB */
+    uint8_t   userCode5;                    /* MSB */
+    uint8_t   userCode6;
+    uint8_t   userCode7;
+    uint8_t   userCode8;                    /* LSB */
+    uint8_t   userCode9;
+    uint8_t   userCode10;
+} ZW_USER_CODE_SET_10BYTE_FRAME;
 
 /************************************************************/
 /* User Code Set 4byte command class structs */             

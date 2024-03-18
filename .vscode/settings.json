@@ -21,6 +21,10 @@
     "notification_class_hndlr.h": "c",
     "ipc_notifications_class_adapter.h": "c",
     "ipc_inclusion_data_adapter.h": "c",
-    "ipc_ota_class_adapter.h": "c"
+    "ipc_ota_class_adapter.h": "c",
+    "zpal_power_manager.h": "c",
+    "settings_hndlr.h": "c",
+    "sl_iostream_usart.h": "c",
+    "ipc_user_code_class_adapter.h": "c"
   }
 }
