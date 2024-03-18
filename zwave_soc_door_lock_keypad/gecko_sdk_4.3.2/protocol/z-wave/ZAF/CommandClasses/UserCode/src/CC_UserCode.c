@@ -20,6 +20,9 @@
 #include "ZW_typedefs.h"
 #include <ZAF_TSE.h>
 #include "zaf_transport_tx.h"
+#include "uart_handler_common_types.h"
+#include "ipc_user_code_class_adapter.h"
+#include <stdio.h>
 
 /****************************************************************************/
 /*                      PRIVATE TYPES and DEFINITIONS                       */
@@ -38,6 +41,7 @@ user_code_report_t;
 /****************************************************************************/
 
 static s_CC_userCode_data_t userCodeData;
+static uart_z_data_t conf_data ={0};
 
 /****************************************************************************/
 /*                              EXPORTED DATA                               */
@@ -57,6 +61,9 @@ CC_UserCode_handler(
   ZW_APPLICATION_TX_BUFFER *pFrameOut,
   uint8_t * pFrameOutLength)
 {
+  UNUSED(pFrameOutLength);
+  UNUSED(pFrameOut);
+
   switch (pCmd->ZW_Common.cmd)
   {
     case USER_CODE_GET:
@@ -80,27 +87,16 @@ CC_UserCode_handler(
       }
       else
       {
-        if(false == CC_UserCode_getId_handler(
-            pCmd->ZW_UserCodeGetFrame.userIdentifier,
-            (user_id_status_t*)&(pFrameOut->ZW_UserCodeReport1byteFrame.userIdStatus),
-            rxOpt->destNode.endpoint))
-        {
-          return RECEIVED_FRAME_STATUS_FAIL;
-        }
-
-        if(false == CC_UserCode_Report_handler(
-            pCmd->ZW_UserCodeGetFrame.userIdentifier,
-            &(pFrameOut->ZW_UserCodeReport1byteFrame.userCode1),
-            &len,
-            rxOpt->destNode.endpoint))
-        {
-          /*Job failed */
-          return RECEIVED_FRAME_STATUS_FAIL; /*failing*/
-        }
+        set_user_code_rx_opt(rxOpt);
+        memset(&conf_data, 0, sizeof(uart_z_data_t));
+        conf_data.z_wave_module = Z_WAWE_USER_CODE_MODULE;
+        conf_data.command = IPC_USER_CODE_CLASS_COMMAND_GET;
+        conf_data.command_data_len = IPC_USER_CODE_GET_COMMAND_LEN;
+        DebugPrintf("USER_CODE_GET is triggered \n");
+        conf_data.command_data[IPC_USER_CODE_ID_POS] = pCmd->ZW_UserCodeGetFrame.userIdentifier;
+        uart_set_data_to_queue_from_z_to_s(conf_data);
       }
-
-      *pFrameOutLength = sizeof(ZW_USER_CODE_REPORT_1BYTE_FRAME) + len - 1;
-
+      
       return RECEIVED_FRAME_STATUS_SUCCESS;
 
     case USER_CODE_SET:
@@ -109,128 +105,86 @@ CC_UserCode_handler(
         uint16_t i;
         uint8_t user_code_length = cmdLength - 4;
 
-        if (!((pCmd->ZW_UserCodeSet1byteFrame.userIdentifier <= CC_UserCode_UsersNumberReport_handler(rxOpt->destNode.endpoint)) &&
-            ((USERCODE_MIN_LEN <= user_code_length) && (USERCODE_MAX_LEN >= user_code_length)))
-          )
-        {
-          return RECEIVED_FRAME_STATUS_FAIL;
-        }
-
         switch (pCmd->ZW_UserCodeSet1byteFrame.userIdStatus)
         {
           case USER_ID_AVAILABLE:
-            for (i = 0; i < 4; i++)
-            {
-              *(&pCmd->ZW_UserCodeSet1byteFrame.userCode1 + i) = 0x00;
-            }
-            user_code_length = 4;
+            // for (i = 0; i < user_code_length; i++)
+            // {
+            //   *(&pCmd->ZW_UserCodeSet1byteFrame.userCode1 + i) = 0x00;
+            // }
+            //user_code_length = 4;
             break;
 
           case USER_ID_OCCUPIED:
-          case USER_ID_RESERVED:
-            // Validate user code are digits
-            for(i = 0; i < user_code_length; i++)
+
+            if (!((pCmd->ZW_UserCodeSet1byteFrame.userIdentifier <= CC_UserCode_UsersNumberReport_handler(rxOpt->destNode.endpoint)) &&
+            ((USERCODE_MIN_LEN <= user_code_length) && (USERCODE_MAX_LEN >= user_code_length)))
+            )
             {
-              if( ((0x30 > (uint8_t)*(&pCmd->ZW_UserCodeSet1byteFrame.userCode1 + i)) || (0x39 < (uint8_t)*(&pCmd->ZW_UserCodeSet1byteFrame.userCode1 + i))))
-              {
-                status = false;
-                break;
-              }
+              return RECEIVED_FRAME_STATUS_FAIL;
+              status = false;
             }
+            // Validate user code are digits
+            // for(i = 0; i < user_code_length; i++)
+            // {
+            //   // if( ((0x30 > (uint8_t)*(&pCmd->ZW_UserCodeSet1byteFrame.userCode1 + i)) || (0x39 < (uint8_t)*(&pCmd->ZW_UserCodeSet1byteFrame.userCode1 + i))))
+            //   // {
+            //   //   status = false;
+            //   //   break;
+            //   // }
+            //   if (0 == isxdigit((uint8_t)*(&pCmd->ZW_UserCodeSet1byteFrame.userCode1 + i)))
+            //   {
+            //     status = false;
+            //     break;
+            //   }
+            // }
             break;
 
           default:
             return RECEIVED_FRAME_STATUS_FAIL;
+            status = false;
             break;
         }
 
         if (true == status)
         {
-          e_cmd_handler_return_code_t return_code;
-          if (0 == pCmd->ZW_UserCodeSet1byteFrame.userIdentifier)
+          memset(&conf_data, 0, sizeof(uart_z_data_t));
+          conf_data.z_wave_module = Z_WAWE_USER_CODE_MODULE;
+          conf_data.command = IPC_USER_CODE_CLASS_COMMAND_SET;
+          conf_data.command_data_len = user_code_length + IPC_USER_CODE_GET_HEADER_LEN;
+          conf_data.command_data[IPC_USER_CODE_ID_POS] = pCmd->ZW_UserCodeSet1byteFrame.userIdentifier;
+          conf_data.command_data[IPC_USER_CODE_STATUS_POS] = pCmd->ZW_UserCodeSet1byteFrame.userIdStatus;
+          conf_data.command_data[IPC_USER_CODE_SIZE_POS] = user_code_length;
+          
+          for (size_t i = 0; i < user_code_length; i++)
           {
-            uint8_t max_users = CC_UserCode_UsersNumberReport_handler(rxOpt->destNode.endpoint);
-            for (uint8_t user_id = 1; user_id <= max_users; user_id++)
-            {
-              return_code = CC_UserCode_Set_handler(user_id,
-                                                    pCmd->ZW_UserCodeSet1byteFrame.userIdStatus,
-                                                    &(pCmd->ZW_UserCodeSet1byteFrame.userCode1),
-                                                    user_code_length,
-                                                    rxOpt->destNode.endpoint);
-
-              if (E_CMD_HANDLER_RETURN_CODE_FAIL == return_code || E_CMD_HANDLER_RETURN_CODE_HANDLED == return_code)
-              {
-                // Build up new CC data structure
-                memset(&userCodeData, 0, sizeof(s_CC_userCode_data_t));
-                userCodeData.rxOptions = *rxOpt;
-                userCodeData.userIdentifier = user_id;
-
-                /* We cannot know if the same User Identifier was modified several times
-                or not, so do not overwrite_previous_trigger. Also we want to know if a
-                User Code was updated, even for a very short time */
-                if (false == ZAF_TSE_Trigger(CC_UserCode_report_stx,
-                                             (void*)&userCodeData,
-                                             false))
-                {
-                  DPRINTF("%s(): ZAF_TSE_Trigger failed\n", __func__);
-                }
-              }
-
-              if (E_CMD_HANDLER_RETURN_CODE_FAIL == return_code)
-              {
-                return RECEIVED_FRAME_STATUS_FAIL;
-              }
-            }
-            return RECEIVED_FRAME_STATUS_SUCCESS;
+            conf_data.command_data[IPC_USER_CODE_DATA_POS + i] = (uint8_t)*(&pCmd->ZW_UserCodeSet1byteFrame.userCode1 + i);
           }
-          else
-          {
-            return_code = CC_UserCode_Set_handler(pCmd->ZW_UserCodeSet1byteFrame.userIdentifier,
-                                                  pCmd->ZW_UserCodeSet1byteFrame.userIdStatus,
-                                                  &(pCmd->ZW_UserCodeSet1byteFrame.userCode1),
-                                                  user_code_length,
-                                                  rxOpt->destNode.endpoint);
+          
+          DebugPrintf("USER_CODE_SET is triggered \n");
+          uart_set_data_to_queue_from_z_to_s(conf_data);
 
-            if (E_CMD_HANDLER_RETURN_CODE_FAIL == return_code || E_CMD_HANDLER_RETURN_CODE_HANDLED == return_code)
-            {
-              // Build up new CC data structure
-              memset(&userCodeData, 0, sizeof(s_CC_userCode_data_t));
-              userCodeData.rxOptions = *rxOpt;
-              userCodeData.userIdentifier = pCmd->ZW_UserCodeGetFrame.userIdentifier;
-              /* We cannot know if the same User Identifier was modified several times
-                or not, so do not overwrite_previous_trigger. Also we want to know if a
-                User Code was updated, even for a very short time */
-              if (false == ZAF_TSE_Trigger(CC_UserCode_report_stx,
-                                           (void*)&userCodeData,
-                                           false))
-              {
-                DPRINTF("%s(): ZAF_TSE_Trigger failed\n", __func__);
-              }
-            }
-
-            if (E_CMD_HANDLER_RETURN_CODE_HANDLED == return_code)
-            {
-              return RECEIVED_FRAME_STATUS_SUCCESS;
-            }
-          }
-        }
-        return RECEIVED_FRAME_STATUS_FAIL;
+          return RECEIVED_FRAME_STATUS_SUCCESS;
+        }      
       }
       break;
 
     case USERS_NUMBER_GET:
-      if(false == Check_not_legal_response_job(rxOpt))
-      {
-        pFrameOut->ZW_UsersNumberReportFrame.cmdClass = COMMAND_CLASS_USER_CODE;
-        pFrameOut->ZW_UsersNumberReportFrame.cmd = USERS_NUMBER_REPORT;
-        pFrameOut->ZW_UsersNumberReportFrame.supportedUsers =
-          CC_UserCode_UsersNumberReport_handler( rxOpt->destNode.endpoint );
+     if(false == Check_not_legal_response_job(rxOpt))
+     {
+        set_user_code_rx_opt(rxOpt);
+        memset(&conf_data, 0, sizeof(uart_z_data_t));
+        conf_data.z_wave_module = Z_WAWE_USER_CODE_MODULE;
+        conf_data.command = IPC_USER_NUMBER_COMMAND_GET;
+        conf_data.command_data_len = IPC_USER_NUMBER_GET_COMMAND_LEN;
+        conf_data.command_data[IPC_USER_NUMBER_COMMAND_GET_POS] = IPC_USER_NUMBER_COMMAND_GET_VAL;
+          
+        DebugPrintf("USER_NUMBER_GET is triggered \n");
+        uart_set_data_to_queue_from_z_to_s(conf_data);
 
-        *pFrameOutLength = sizeof(ZW_USERS_NUMBER_REPORT_FRAME);
-
-        return RECEIVED_FRAME_STATUS_SUCCESS;
-      }
-      return RECEIVED_FRAME_STATUS_FAIL;
+      return RECEIVED_FRAME_STATUS_SUCCESS;
+     }
+     return RECEIVED_FRAME_STATUS_FAIL;
       break;
   }
   return RECEIVED_FRAME_STATUS_NO_SUPPORT;
@@ -417,17 +371,19 @@ CC_UserCode_reset_data(void)
   userCodeDefaultData.userCodeLen = sizeof(defaultUserCode);
   memcpy(userCodeDefaultData.userCode, defaultUserCode, userCodeDefaultData.userCodeLen);
 
-  status = CC_UserCode_Write(1, &userCodeDefaultData);
+  //status = CC_UserCode_Write(1, &userCodeDefaultData);
+  status = true;
   ASSERT(status);
 
   if (CC_USER_CODE_MAX_IDS > 1) {
-    for (i = 1; i < CC_USER_CODE_MAX_IDS; i++) {
-      userCodeDefaultData.user_id_status = USER_ID_AVAILABLE;
-      userCodeDefaultData.userCodeLen = sizeof(defaultUserCode);
-      memset(userCodeDefaultData.userCode, 0xFF, userCodeDefaultData.userCodeLen);
-      status = CC_UserCode_Write(i + 1, &userCodeDefaultData);
-      ASSERT(status);
-    }
+  for (i = 1; i < CC_USER_CODE_MAX_IDS; i++) {
+  userCodeDefaultData.user_id_status = USER_ID_AVAILABLE;
+  userCodeDefaultData.userCodeLen = sizeof(defaultUserCode);
+  memset(userCodeDefaultData.userCode, 0xFF, userCodeDefaultData.userCodeLen);
+  //status = CC_UserCode_Write(i + 1, &userCodeDefaultData);
+  status = true;
+  ASSERT(status);
+  }
   }
 }
 
@@ -442,20 +398,23 @@ CC_UserCode_UsersNumberReport_handler(uint8_t endpoint)
 static bool
 CC_UserCode_Validate(uint8_t identifier, const uint8_t *pCode, uint8_t len)
 {
-  bool status;
-  SUserCode userCodeData;
+  UNUSED(identifier);
+  UNUSED(pCode);
+  UNUSED(len);
+  // bool status;
+  // SUserCode userCodeData;
 
-  status = CC_UserCode_Read(identifier, &userCodeData);
-  ASSERT(status);
+  // status = CC_UserCode_Read(identifier, &userCodeData);
+  // ASSERT(status);
 
-  if ((len == userCodeData.userCodeLen)
-      && ((USER_ID_OCCUPIED == userCodeData.user_id_status)
-          || (USER_ID_RESERVED == userCodeData.user_id_status))) {
-    if (0 == memcmp(pCode, userCodeData.userCode, len)) {
-      return true;
-    }
-  }
-  return false;
+  // if ((len == userCodeData.userCodeLen)
+  //     && ((USER_ID_OCCUPIED == userCodeData.user_id_status))) {
+  //   if (0 == memcmp(pCode, userCodeData.userCode, len)) {
+  //     return true;
+  //   }
+  // }
+  // return false;
+  return true;
 }
 
 ZW_WEAK void
@@ -500,7 +459,7 @@ reset(void)
   CC_UserCode_reset_data();
 }
 
-//REGISTER_CC_V4(COMMAND_CLASS_USER_CODE, USER_CODE_VERSION, CC_UserCode_handler, NULL, NULL, lifeline_reporting, 0, init, reset);
+REGISTER_CC_V4(COMMAND_CLASS_USER_CODE, USER_CODE_VERSION, CC_UserCode_handler, NULL, NULL, lifeline_reporting, 0, 0, reset);
 
 static void
 user_code_event_handler(const uint8_t event, const void *data)
@@ -519,4 +478,4 @@ user_code_event_handler(const uint8_t event, const void *data)
   }
 }
 
-//ZAF_EVENT_DISTRIBUTOR_REGISTER_CC_EVENT_HANDLER(COMMAND_CLASS_USER_CODE, user_code_event_handler);
+ZAF_EVENT_DISTRIBUTOR_REGISTER_CC_EVENT_HANDLER(COMMAND_CLASS_USER_CODE, user_code_event_handler);

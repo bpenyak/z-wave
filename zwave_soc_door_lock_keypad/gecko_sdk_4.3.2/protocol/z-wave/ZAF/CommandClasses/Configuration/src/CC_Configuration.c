@@ -354,38 +354,38 @@ init_and_reset()
   cc_config_parameter_buffer_t parameter_buffer;
   configuration_pool = cc_configuration_get_configuration();
 
-  for(uint16_t loop_cnt = 0; loop_cnt < configuration_pool->numberOfParameters ; loop_cnt++)
-  {
-    is_migrated = false;
+  // for(uint16_t loop_cnt = 0; loop_cnt < configuration_pool->numberOfParameters ; loop_cnt++)
+  // {
+  //   is_migrated = false;
 
-    parameter_buffer.metadata = &configuration_pool->parameters[loop_cnt];
+  //   parameter_buffer.metadata = &configuration_pool->parameters[loop_cnt];
 
-    retval = cc_configuration_io_read( parameter_buffer.metadata->file_id,
-                                        (uint8_t*)&parameter_buffer.data_buffer,
-                                          sizeof(cc_config_parameter_value_t));
+  //   retval = cc_configuration_io_read( parameter_buffer.metadata->file_id,
+  //                                       (uint8_t*)&parameter_buffer.data_buffer,
+  //                                         sizeof(cc_config_parameter_value_t));
 
-    if(retval == false)
-    {
-      /*Parameter is not stored, let's write it*/
-      retval = cc_configuration_io_write( parameter_buffer.metadata->file_id,
-                                            (const uint8_t*)&configuration_pool->parameters[loop_cnt].attributes.default_value,
-                                            sizeof(cc_config_parameter_value_t));
-    }
-    else if(configuration_pool->parameters[loop_cnt].migration_handler != NULL)
-    {
-      is_migrated = configuration_pool->parameters[loop_cnt].migration_handler(&parameter_buffer);
-    }
+  //   if(retval == false)
+  //   {
+  //     /*Parameter is not stored, let's write it*/
+  //     retval = cc_configuration_io_write( parameter_buffer.metadata->file_id,
+  //                                           (const uint8_t*)&configuration_pool->parameters[loop_cnt].attributes.default_value,
+  //                                           sizeof(cc_config_parameter_value_t));
+  //   }
+  //   else if(configuration_pool->parameters[loop_cnt].migration_handler != NULL)
+  //   {
+  //     is_migrated = configuration_pool->parameters[loop_cnt].migration_handler(&parameter_buffer);
+  //   }
 
-    if(is_migrated == true)
-    {
-      /*Parameter is not stored, let's write it*/
-      retval = cc_configuration_io_write( parameter_buffer.metadata->file_id,
-                                            (const uint8_t*)&parameter_buffer.data_buffer,
-                                            sizeof(cc_config_parameter_value_t));
-    }
-  }
+  //   if(is_migrated == true)
+  //   {
+  //     /*Parameter is not stored, let's write it*/
+  //     retval = cc_configuration_io_write( parameter_buffer.metadata->file_id,
+  //                                           (const uint8_t*)&parameter_buffer.data_buffer,
+  //                                           sizeof(cc_config_parameter_value_t));
+  //   }
+  // }
 
-  ASSERT(retval == true);
+  //ASSERT(retval == true);
 }
 
 static void
@@ -425,7 +425,7 @@ static received_frame_status_t CC_Configuration_handler(RECEIVE_OPTIONS_TYPE_EX 
 
   switch (pCmd->ZW_Common.cmd) {
     case CONFIGURATION_INFO_GET_V4:
-      frame_status = cc_configuration_command_info(pRxOpt, pCmd, cmdLength);
+      //frame_status = cc_configuration_command_info(pRxOpt, pCmd, cmdLength);
       break;
     case CONFIGURATION_GET_V4:
       frame_status = cc_configuration_command_get(pRxOpt, pCmd, cmdLength);
@@ -434,19 +434,19 @@ static received_frame_status_t CC_Configuration_handler(RECEIVE_OPTIONS_TYPE_EX 
       frame_status = cc_configuration_command_set(pRxOpt, pCmd, cmdLength);
       break;
     case CONFIGURATION_NAME_GET_V4:
-      frame_status = cc_configuration_command_name_get(pRxOpt, pCmd, cmdLength);
+      //frame_status = cc_configuration_command_name_get(pRxOpt, pCmd, cmdLength);
       break;
     case CONFIGURATION_PROPERTIES_GET_V4:
-      frame_status = cc_configuration_command_properties_get(pRxOpt, pCmd, cmdLength);
+      //frame_status = cc_configuration_command_properties_get(pRxOpt, pCmd, cmdLength);
       break;
     case CONFIGURATION_BULK_GET_V4:
-      frame_status = cc_configuration_command_bulk_get(pRxOpt, pCmd, cmdLength);
+      //frame_status = cc_configuration_command_bulk_get(pRxOpt, pCmd, cmdLength);
       break;
     case CONFIGURATION_BULK_SET_V4:
-      frame_status = cc_configuration_command_bulk_set(pRxOpt, pCmd, cmdLength);
+      //frame_status = cc_configuration_command_bulk_set(pRxOpt, pCmd, cmdLength);
       break;
     case CONFIGURATION_DEFAULT_RESET_V4:
-      frame_status = cc_configuration_command_default_reset(pRxOpt, pCmd, cmdLength);
+      //frame_status = cc_configuration_command_default_reset(pRxOpt, pCmd, cmdLength);
       break;
     default:
       break;

@@ -58,7 +58,6 @@ typedef enum
 {
   USER_ID_AVAILABLE = 0x00, /**< Available (not set)*/
   USER_ID_OCCUPIED = 0x01, /**< Occupied*/
-  USER_ID_RESERVED = 0x02, /**< Reserved by administrator*/
   USER_ID_NO_STATUS = 0xFE /**<	Status not available*/
 }
 user_id_status_t;

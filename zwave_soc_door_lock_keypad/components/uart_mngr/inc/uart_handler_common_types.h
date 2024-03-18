@@ -21,6 +21,7 @@ typedef enum
 
 typedef enum
 {
+  Z_WAWE_USER_CODE_MODULE =     0x63,
   Z_WAWE_NOTIFICATION_MODULE =  0x71,
   Z_WAWE_CONFIGURATION_MODULE = 0x70,
   Z_WAWE_BATTERY_MODULE =       0x80,
