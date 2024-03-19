@@ -6,7 +6,7 @@
 /.metadata/
 /zwave_soc_door_lock_keypad/.setings/
 /zwave_soc_door_lock_keypad/.uceditor/
-/*/.vscode/
+/.vscode/
 /zwave_soc_door_lock_keypad/GNU ARM*/
 /bootloader-storage-internal-single-zwave/.pdm/
 /bootloader-storage-internal-single-zwave/.uceditor/
@@ -30,3 +30,4 @@ bootloader-storage-internal-single-zwave/.uceditor
 zwave_soc_door_lock_keypad/.settings
 zwave_soc_door_lock_keypad/.uceditor
 zwave_soc_door_lock_keypad/.vscode
+*.html
