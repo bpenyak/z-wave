@@ -43,6 +43,7 @@
 #endif
 
 #include "uart_handler.h"
+#include "zw_version_config.h"
 
 #ifdef DEBUGPRINT
 static uint8_t m_aDebugPrintBuffer[96];
@@ -127,7 +128,7 @@ ZW_APPLICATION_STATUS ApplicationInit(EResetReason_t eResetReason)
   ASSERT(bWasTaskCreated);
 
   uart_handler_init();
-  DebugPrintf("VERSION: 1.3.0\r\n");
+  DebugPrintf("VERSION: %d.%d\r\n", APP_VERSION, APP_REVISION);
 
   return(APPLICATION_RUNNING);
 
@@ -229,7 +230,7 @@ zaf_event_distributor_app_event_manager(const uint8_t event)
     }
     case EVENT_APP_PROCESS_UART_COMMAND:
     {
-      uart_mngr_process_rx_command();
+      //uart_mngr_process_rx_command();
       break;
     }
 

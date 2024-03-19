@@ -97,16 +97,16 @@ static int get_notification_by_endpoint(uint8_t endpoint)
 static void init()
 {
   // If there is existing setting saved in NVM, update notifications array with it.
-  if (!cc_notification_read()) {
-    //if read failed, update persistent data
-    cc_notification_write();
-  }
+  // if (!cc_notification_read()) {
+  //   //if read failed, update persistent data
+  //   cc_notification_write();
+  // }
   notifications = cc_notification_get_config();
 }
 
 static void reset() {
   //Save default settings to persistent data
-  cc_notification_write();
+  // cc_notification_write();
 
   notifications = cc_notification_get_config();
 }
