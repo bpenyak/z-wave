@@ -613,7 +613,7 @@ static const cc_config_parameter_metadata_t parameter_pool[] = {
   },
   {
     .number            = 31,
-    .next_number       = 0,
+    .next_number       = 32,
     .file_id           = ZAF_FILE_ID_CC_CONFIGURATION_WITH_OFFSET(30),
     .migration_handler = NULL,
 
@@ -625,6 +625,25 @@ static const cc_config_parameter_metadata_t parameter_pool[] = {
       .min_value.as_uint8 = 0x00,        //Online (whitelist)
       .max_value.as_uint8 = 0xFF,        //Offline (Data on Credential)
       .default_value.as_uint8 = 0x00,    //Online (whitelist)
+      .flags.read_only = 0,
+      .flags.altering_capabilities = 0,
+      .flags.advanced = 0,
+    },
+  },
+  {
+    .number            = 32,
+    .next_number       = 0,
+    .file_id           = ZAF_FILE_ID_CC_CONFIGURATION_WITH_OFFSET(31),
+    .migration_handler = NULL,
+
+    .attributes = {
+      .name = "Wallet Logic Type",
+      .info = "Wallet Logic Type",
+      .format = CC_CONFIG_PARAMETER_FORMAT_UNSIGNED_INTEGER,
+      .size = CC_CONFIG_PARAMETER_SIZE_8_BIT,
+      .min_value.as_uint8 = 0x00,        //Off ()
+      .max_value.as_uint8 = 0xFF,        //On  ()
+      .default_value.as_uint8 = 0xFF,    //On ()
       .flags.read_only = 0,
       .flags.altering_capabilities = 0,
       .flags.advanced = 0,
