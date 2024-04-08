@@ -632,7 +632,7 @@ static const cc_config_parameter_metadata_t parameter_pool[] = {
   },
   {
     .number            = 32,
-    .next_number       = 0,
+    .next_number       = 33,
     .file_id           = ZAF_FILE_ID_CC_CONFIGURATION_WITH_OFFSET(31),
     .migration_handler = NULL,
 
@@ -644,6 +644,25 @@ static const cc_config_parameter_metadata_t parameter_pool[] = {
       .min_value.as_uint8 = 0x00,        //Off ()
       .max_value.as_uint8 = 0xFF,        //On  ()
       .default_value.as_uint8 = 0xFF,    //On ()
+      .flags.read_only = 0,
+      .flags.altering_capabilities = 0,
+      .flags.advanced = 0,
+    },
+  },
+  {
+    .number            = 33,
+    .next_number       = 0,
+    .file_id           = ZAF_FILE_ID_CC_CONFIGURATION_WITH_OFFSET(32),
+    .migration_handler = NULL,
+
+    .attributes = {
+      .name = "Terminal authentication request",
+      .info = "Terminal authentication request",
+      .format = CC_CONFIG_PARAMETER_FORMAT_UNSIGNED_INTEGER,
+      .size = CC_CONFIG_PARAMETER_SIZE_8_BIT,
+      .min_value.as_uint8 = 0x00,        //Transition mode (default)
+      .max_value.as_uint8 = 0xFF,        //Need to perform live authentication (FaseID, touchID, ...)
+      .default_value.as_uint8 = 0x00,    //Transition mode (default)
       .flags.read_only = 0,
       .flags.altering_capabilities = 0,
       .flags.advanced = 0,
