@@ -162,8 +162,19 @@ ApplicationTask(SApplicationHandles* pAppHandles)
   {
     DebugPrintf("\r\n** Get FW event\r\n");
   }
+  
+  if (OTA_PROCESS_ERROR == ota_nvm_restore_status())
+  {
+    DebugPrintf("\r\n** Sent OTA err after reboot\r\n");
+    if (true == zaf_event_distributor_enqueue_app_event(EVENT_APP_SENT_OTA_ERR))
+    {
+      DebugPrintf("\r\n** APP sent OTA error\r\n");
+    }
+  }
+
 
   // Wait for and process events
+
   DPRINT("DoorLockKeyPad Event processor Started\r\n");
   for (;;)
   {
@@ -172,6 +183,8 @@ ApplicationTask(SApplicationHandles* pAppHandles)
       return;
     }
   }
+
+  
 }
 
 /**
@@ -233,7 +246,22 @@ zaf_event_distributor_app_event_manager(const uint8_t event)
       //uart_mngr_process_rx_command();
       break;
     }
-
+    case EVENT_APP_SENT_OTA_ERR:
+    {
+     DebugPrintf("!!! APP OTA status is false \r\n");
+     ota_nvm_save_status(OTA_PROCESS_SUCCESS);
+     vTaskDelay(pdMS_TO_TICKS(6000));
+     DebugPrintf("!!! APP OTA is terminated after reboot report!!! \n");
+     zaf_transport_resume();
+     vTaskDelay(pdMS_TO_TICKS(3000));
+     cancel_ota_report();
+     vTaskDelay(pdMS_TO_TICKS(3000));
+     zaf_transport_pause();
+     DebugPrintf("!!!APP OTA is terminated after reboot!!! \n");
+     vTaskDelay(pdMS_TO_TICKS(3000));
+     zpal_reboot();
+      break;
+    }
     
     default:
       break;

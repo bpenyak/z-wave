@@ -384,8 +384,16 @@ NO_RETURN static void executeUARTDataProcTask(void)
           if (true == uart_mngr_check_ota_terminate(data_from_s_to_z))
           {
             // TODO: start OTA termination process
+            vTaskDelay(pdMS_TO_TICKS(6000));
+            DebugPrintf("!!! OTA is terminated report!!! \n");
+            zaf_transport_resume();
+            vTaskDelay(pdMS_TO_TICKS(3000));
+            cancel_ota_report();
+            vTaskDelay(pdMS_TO_TICKS(3000));
+            zaf_transport_pause();
             DebugPrintf("!!! OTA is terminated !!! \n");
-            vTaskDelay(pdMS_TO_TICKS(UART_DATA_WAIT_DATA_AFTER_GET_COMMAND));
+            vTaskDelay(pdMS_TO_TICKS(3000));
+            zpal_reboot();
           }
         }
       }

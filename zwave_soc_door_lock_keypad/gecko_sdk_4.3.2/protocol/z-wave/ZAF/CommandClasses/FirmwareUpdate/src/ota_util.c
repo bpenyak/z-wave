@@ -49,6 +49,7 @@
 #include "ipc_ota_class_adapter.h"
 
 #include "em_letimer.h"
+#include <stdio.h>
 
 /**
  * @addtogroup CC
@@ -280,6 +281,35 @@ static bool useMultiFrames();
 
 static bool get_reboot_flag(void);
 static void set_reboot_flag(bool state);
+
+
+void ota_nvm_save_status(uint8_t status)
+{
+  static uint8_t temp_status = false;
+  temp_status = status;
+
+  ZAF_nvm_erase_object(ZAF_FILE_ID_OTA_ERR);
+  ZAF_nvm_write(ZAF_FILE_ID_OTA_ERR, &temp_status, sizeof(uint8_t));
+}
+
+uint8_t ota_nvm_restore_status(void)
+{
+  uint8_t temp_status = false;
+  ZAF_nvm_read(ZAF_FILE_ID_OTA_ERR, &temp_status, sizeof(uint8_t));
+  return temp_status;
+}
+
+void ota_nvm_save_context(void)
+{
+  ZAF_nvm_erase_object(ZAF_FILE_ID_OTA_HNDLR);
+  ZAF_nvm_write(ZAF_FILE_ID_OTA_HNDLR, &myOta, sizeof(OTA_UTIL));
+}
+
+void ota_nvm_restore_context(void)
+{
+  ZAF_nvm_read(ZAF_FILE_ID_OTA_HNDLR, &myOta, sizeof(OTA_UTIL));
+}
+
 static JOB_STATUS
 CmdClassFirmwareUpdateMdStatusReport(RECEIVE_OPTIONS_TYPE_EX *rxOpt,
                                       uint8_t status, uint16_t waitTime,
@@ -1033,6 +1063,8 @@ void handleCmdClassFirmwareUpdateMdReqGet(
   {
 	 DPRINT("**fwTarget external**");
      ota_data_send_start(fwTarget);
+     ota_nvm_save_context();
+     ota_nvm_save_status(OTA_PROCESS_ERROR);
      myOta.fwExtern = true;
      DebugPrintf("Timer start\n");
      LETIMER_Enable(LETIMER0,true);
@@ -1042,7 +1074,6 @@ void handleCmdClassFirmwareUpdateMdReqGet(
 	DPRINT("**fwTarget Internal**");
     myOta.fwExtern = false;
   }
-
 
 
   myOta.firmwareCrc = checksumIncoming;
@@ -1581,15 +1612,37 @@ void cancel_ota(void)
   myOta.finishStatus = OTA_STATUS_ABORT;
   myOta.currentState = FW_STATE_AWAIT_REPORT;
   myOta.statusReport = FIRMWARE_UPDATE_MD_STATUS_REPORT_UNABLE_TO_RECEIVE_V5;
-    if(JOB_STATUS_SUCCESS != CmdClassFirmwareUpdateMdStatusReport(&myOta.rxOpt, myOta.statusReport, 0, NULL))
-      {
-        DebugPrintf("Failed to terminate\n");
-      }
+  DebugPrintf("!!! Sent OTA cancel\n");
+
+  ota_nvm_save_status(OTA_PROCESS_ERROR);
+  DebugPrintf("!!! Save OTA status to NVM\n");
+
+    // if(JOB_STATUS_SUCCESS != CmdClassFirmwareUpdateMdStatusReport(&myOta.rxOpt, myOta.statusReport, 0, NULL))
+    //   {
+    //     DebugPrintf("Failed to terminate\n");
+    //   }
   ota_data_send_end(OTA_ERROR);
   set_reboot_flag(true);
   LETIMER_CounterSet(LETIMER0,REBOOT_DELAY);
   DebugPrintf("\n!!!! Timer set reboot delay !!!\n");
 //  handleEvent(FW_EVENT_REPORT_RECEIVED_LAST_INVALID);
+}
+
+
+void cancel_ota_report(void)
+{
+
+  ota_nvm_restore_context();
+  myOta.finishStatus = OTA_STATUS_ABORT;
+  myOta.currentState = FW_STATE_AWAIT_REPORT;
+  myOta.statusReport = FIRMWARE_UPDATE_MD_STATUS_REPORT_UNABLE_TO_RECEIVE_V5;
+
+  DebugPrintf("!!! Sent OTA cancel\n");
+    if(JOB_STATUS_SUCCESS != CmdClassFirmwareUpdateMdStatusReport(&myOta.rxOpt, myOta.statusReport, 0, NULL))
+      {
+        DebugPrintf("Failed to terminate\n");
+      }
+      ota_nvm_save_status(OTA_PROCESS_SUCCESS);
 }
 
 /// Called after all reports requested in one GET are received,
