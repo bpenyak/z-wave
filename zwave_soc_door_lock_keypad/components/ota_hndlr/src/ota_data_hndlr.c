@@ -142,6 +142,7 @@ void ota_data_send_end(ota_cmd_result_t error_code)
       set_ota_status(false);
       DebugPrintf("RESET TIMER STOP\r\n");
       LETIMER_Enable(LETIMER0, false);
+      ota_nvm_save_status(OTA_PROCESS_SUCCESS);
     }
     else if(error_code == OTA_ERROR)
     { 
@@ -161,6 +162,7 @@ void ota_data_send_end(ota_cmd_result_t error_code)
       databufarray[UART_DATA_CRC_POSITION] = uart_frame_crc_calculator(databufarray, OTA_START_FRAME_LEN + UART_DATA_HEAD_LEN);
       sl_iostream_write(sl_iostream_get_handle("exp"),databufarray,  OTA_START_FRAME_LEN + UART_DATA_HEAD_LEN);
       set_ota_status(false);
+      ota_nvm_save_status(OTA_PROCESS_ERROR);
 
 //      LETIMER_Enable(LETIMER0, false);
     }

@@ -1,0 +1,203 @@
+!SESSION 2024-05-17 12:54:53.846 -----------------------------------------------
+eclipse.buildId=unknown
+java.version=17.0.3
+java.vendor=Amazon.com Inc.
+BootLoader constants: OS=win32, ARCH=x86_64, WS=win32, NL=uk_UA
+Framework arguments:  -application com.silabs.ss.platform.scripting.ui.runScript D:\TLJ\z_wave_ota_test\OTA_ZGM130S\PythonScripts\BuildExistingProject_v2.py
+Command-line arguments:  -data D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad -application com.silabs.ss.platform.scripting.ui.runScript D:\TLJ\z_wave_ota_test\OTA_ZGM130S\PythonScripts\BuildExistingProject_v2.py
+
+!ENTRY com.silabs.ss.platform.jetty.server 1 0 2024-05-17 12:55:12.980
+!MESSAGE Jetty listening on: http://127.0.0.1:58500/
+
+!ENTRY com.silabs.ss.platform.jetty.server 1 0 2024-05-17 12:55:13.313
+!MESSAGE ContentServer started at: 127.0.0.1, 58500
+
+!ENTRY com.silabs.ss.platform.rcp.core 1 0 2024-05-17 12:55:13.349
+!MESSAGE com.silabs.ss.tool.launcher.product found! Writing main studio shared file
+
+!ENTRY com.silabs.ss.platform.scripting.ui 4 0 2024-05-17 12:55:14.962
+!MESSAGE javax.script.ScriptException: SystemExit: 2 in D:\TLJ\z_wave_ota_test\OTA_ZGM130S\PythonScripts\BuildExistingProject_v2.py at line number 96
+!STACK 0
+com.silabs.ss.platform.internal.api.scripting.core.SpecificScriptException: javax.script.ScriptException: SystemExit: 2 in D:\TLJ\z_wave_ota_test\OTA_ZGM130S\PythonScripts\BuildExistingProject_v2.py at line number 96
+	at com.silabs.ss.platform.internal.scripting.python.PythonScript$PythonScriptEngine.eval(PythonScript.java:303)
+	at com.silabs.ss.platform.internal.api.scripting.core.WrappedScriptEngine.eval(WrappedScriptEngine.java:58)
+	at com.silabs.ss.platform.internal.api.scripting.core.WrappedScriptEngine.eval(WrappedScriptEngine.java:74)
+	at com.silabs.ss.platform.internal.scripting.ui.BaseRunScript.doEval(BaseRunScript.java:130)
+	at com.silabs.ss.platform.internal.scripting.ui.BaseRunScript.doRun(BaseRunScript.java:87)
+	at com.silabs.ss.platform.internal.scripting.ui.RunScript.start(RunScript.java:21)
+	at org.eclipse.equinox.internal.app.EclipseAppHandle.run(EclipseAppHandle.java:203)
+	at org.eclipse.core.runtime.internal.adaptor.EclipseAppLauncher.runApplication(EclipseAppLauncher.java:136)
+	at org.eclipse.core.runtime.internal.adaptor.EclipseAppLauncher.start(EclipseAppLauncher.java:104)
+	at org.eclipse.core.runtime.adaptor.EclipseStarter.run(EclipseStarter.java:401)
+	at org.eclipse.core.runtime.adaptor.EclipseStarter.run(EclipseStarter.java:255)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at org.eclipse.equinox.launcher.Main.invokeFramework(Main.java:659)
+	at org.eclipse.equinox.launcher.Main.basicRun(Main.java:596)
+	at org.eclipse.equinox.launcher.Main.run(Main.java:1467)
+	at org.eclipse.equinox.launcher.Main.main(Main.java:1440)
+Caused by: javax.script.ScriptException: SystemExit: 2 in D:\TLJ\z_wave_ota_test\OTA_ZGM130S\PythonScripts\BuildExistingProject_v2.py at line number 96
+	at org.python.jsr223.PyScriptEngine.scriptException(PyScriptEngine.java:222)
+	at org.python.jsr223.PyScriptEngine.eval(PyScriptEngine.java:59)
+	at org.python.jsr223.PyScriptEngine.eval(PyScriptEngine.java:64)
+	at java.scripting/javax.script.AbstractScriptEngine.eval(AbstractScriptEngine.java:210)
+	at com.silabs.ss.platform.internal.api.scripting.core.WrappedScriptEngine.eval(WrappedScriptEngine.java:90)
+	at com.silabs.ss.platform.internal.scripting.python.PythonScript$PythonScriptEngine.eval(PythonScript.java:294)
+	... 18 more
+Caused by: Traceback (most recent call last):
+  File "D:\TLJ\z_wave_ota_test\OTA_ZGM130S\PythonScripts\BuildExistingProject_v2.py", line 96, in <module>
+    main()
+  File "D:\TLJ\z_wave_ota_test\OTA_ZGM130S\PythonScripts\BuildExistingProject_v2.py", line 58, in main
+    optionalArguments = parser.parse_args()
+  File "C:\SiliconLabs\SimplicityStudio\v5\plugins\com.silabs.external.jython_2.7.3.202309141515-146\external_jython\2.7.3\Lib\argparse.py", line 1701, in parse_args
+    args, argv = self.parse_known_args(args, namespace)
+  File "C:\SiliconLabs\SimplicityStudio\v5\plugins\com.silabs.external.jython_2.7.3.202309141515-146\external_jython\2.7.3\Lib\argparse.py", line 1733, in parse_known_args
+    namespace, args = self._parse_known_args(args, namespace)
+  File "C:\SiliconLabs\SimplicityStudio\v5\plugins\com.silabs.external.jython_2.7.3.202309141515-146\external_jython\2.7.3\Lib\argparse.py", line 1733, in parse_known_args
+    namespace, args = self._parse_known_args(args, namespace)
+  File "C:\SiliconLabs\SimplicityStudio\v5\plugins\com.silabs.external.jython_2.7.3.202309141515-146\external_jython\2.7.3\Lib\argparse.py", line 1950, in _parse_known_args
+    self.error(_('too few arguments'))
+  File "C:\SiliconLabs\SimplicityStudio\v5\plugins\com.silabs.external.jython_2.7.3.202309141515-146\external_jython\2.7.3\Lib\argparse.py", line 2374, in error
+    self.exit(2, _('%s: error: %s\n') % (self.prog, message))
+  File "C:\SiliconLabs\SimplicityStudio\v5\plugins\com.silabs.external.jython_2.7.3.202309141515-146\external_jython\2.7.3\Lib\argparse.py", line 2362, in exit
+    _sys.exit(status)
+SystemExit: 2
+
+	at org.python.core.PySystemState.exit(PySystemState.java:1609)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at org.python.core.PyReflectedFunction.__call__(PyReflectedFunction.java:190)
+	at org.python.core.PyReflectedFunction.__call__(PyReflectedFunction.java:208)
+	at org.python.core.PyObject.__call__(PyObject.java:477)
+	at org.python.core.PyObject.__call__(PyObject.java:481)
+	at org.python.core.PyMethod.__call__(PyMethod.java:141)
+	at argparse$py.exit$153(C:/SiliconLabs/SimplicityStudio/v5/plugins/com.silabs.external.jython_2.7.3.202309141515-146/external_jython/2.7.3/Lib/argparse.py:2362)
+	at argparse$py.call_function(C:/SiliconLabs/SimplicityStudio/v5/plugins/com.silabs.external.jython_2.7.3.202309141515-146/external_jython/2.7.3/Lib/argparse.py)
+	at org.python.core.PyTableCode.call(PyTableCode.java:173)
+	at org.python.core.PyBaseCode.call(PyBaseCode.java:168)
+	at org.python.core.PyFunction.__call__(PyFunction.java:437)
+	at org.python.core.PyMethod.__call__(PyMethod.java:156)
+	at argparse$py.error$154(C:/SiliconLabs/SimplicityStudio/v5/plugins/com.silabs.external.jython_2.7.3.202309141515-146/external_jython/2.7.3/Lib/argparse.py:2374)
+	at argparse$py.call_function(C:/SiliconLabs/SimplicityStudio/v5/plugins/com.silabs.external.jython_2.7.3.202309141515-146/external_jython/2.7.3/Lib/argparse.py)
+	at org.python.core.PyTableCode.call(PyTableCode.java:173)
+	at org.python.core.PyBaseCode.call(PyBaseCode.java:150)
+	at org.python.core.PyFunction.__call__(PyFunction.java:426)
+	at org.python.core.PyMethod.__call__(PyMethod.java:141)
+	at argparse$py._parse_known_args$131(C:/SiliconLabs/SimplicityStudio/v5/plugins/com.silabs.external.jython_2.7.3.202309141515-146/external_jython/2.7.3/Lib/argparse.py:1986)
+	at argparse$py.call_function(C:/SiliconLabs/SimplicityStudio/v5/plugins/com.silabs.external.jython_2.7.3.202309141515-146/external_jython/2.7.3/Lib/argparse.py)
+	at org.python.core.PyTableCode.call(PyTableCode.java:173)
+	at org.python.core.PyBaseCode.call(PyBaseCode.java:168)
+	at org.python.core.PyFunction.__call__(PyFunction.java:437)
+	at org.python.core.PyMethod.__call__(PyMethod.java:156)
+	at argparse$py.parse_known_args$130(C:/SiliconLabs/SimplicityStudio/v5/plugins/com.silabs.external.jython_2.7.3.202309141515-146/external_jython/2.7.3/Lib/argparse.py:1740)
+	at argparse$py.call_function(C:/SiliconLabs/SimplicityStudio/v5/plugins/com.silabs.external.jython_2.7.3.202309141515-146/external_jython/2.7.3/Lib/argparse.py)
+	at org.python.core.PyTableCode.call(PyTableCode.java:173)
+	at org.python.core.PyBaseCode.call(PyBaseCode.java:168)
+	at org.python.core.PyFunction.__call__(PyFunction.java:437)
+	at org.python.core.PyMethod.__call__(PyMethod.java:156)
+	at argparse$py.parse_args$129(C:/SiliconLabs/SimplicityStudio/v5/plugins/com.silabs.external.jython_2.7.3.202309141515-146/external_jython/2.7.3/Lib/argparse.py:1705)
+	at argparse$py.call_function(C:/SiliconLabs/SimplicityStudio/v5/plugins/com.silabs.external.jython_2.7.3.202309141515-146/external_jython/2.7.3/Lib/argparse.py)
+	at org.python.core.PyTableCode.call(PyTableCode.java:173)
+	at org.python.core.PyBaseCode.call(PyBaseCode.java:306)
+	at org.python.core.PyBaseCode.call(PyBaseCode.java:126)
+	at org.python.core.PyFunction.__call__(PyFunction.java:416)
+	at org.python.core.PyMethod.__call__(PyMethod.java:126)
+	at org.python.pycode._pyx0.main$1(D:\TLJ\z_wave_ota_test\OTA_ZGM130S\PythonScripts\BuildExistingProject_v2.py:93)
+	at org.python.pycode._pyx0.call_function(D:\TLJ\z_wave_ota_test\OTA_ZGM130S\PythonScripts\BuildExistingProject_v2.py)
+	at org.python.core.PyTableCode.call(PyTableCode.java:173)
+	at org.python.core.PyBaseCode.call(PyBaseCode.java:119)
+	at org.python.core.PyFunction.__call__(PyFunction.java:406)
+	at org.python.pycode._pyx0.f$0(D:\TLJ\z_wave_ota_test\OTA_ZGM130S\PythonScripts\BuildExistingProject_v2.py:96)
+	at org.python.pycode._pyx0.call_function(D:\TLJ\z_wave_ota_test\OTA_ZGM130S\PythonScripts\BuildExistingProject_v2.py)
+	at org.python.core.PyTableCode.call(PyTableCode.java:173)
+	at org.python.core.PyCode.call(PyCode.java:18)
+	at org.python.core.Py.runCode(Py.java:1703)
+	at org.python.core.__builtin__.eval(__builtin__.java:497)
+	at org.python.core.__builtin__.eval(__builtin__.java:501)
+	at org.python.util.PythonInterpreter.eval(PythonInterpreter.java:255)
+	at org.python.jsr223.PyScriptEngine.eval(PyScriptEngine.java:57)
+	... 22 more
+!SESSION 2024-05-17 13:06:36.365 -----------------------------------------------
+eclipse.buildId=unknown
+java.version=17.0.3
+java.vendor=Amazon.com Inc.
+BootLoader constants: OS=win32, ARCH=x86_64, WS=win32, NL=uk_UA
+Framework arguments:  -application com.silabs.ss.platform.scripting.ui.runScript D:\TLJ\z_wave_ota_test\OTA_ZGM130S\PythonScripts\BuildExistingProject_v2.py ZWave_SoC_DoorLockKeypad_Solution
+Command-line arguments:  -data D:\TLJ\z_wave_ota_test\OTA_ZGM130S\zwave_soc_door_lock_keypad -application com.silabs.ss.platform.scripting.ui.runScript D:\TLJ\z_wave_ota_test\OTA_ZGM130S\PythonScripts\BuildExistingProject_v2.py ZWave_SoC_DoorLockKeypad_Solution
+
+!ENTRY com.silabs.ss.platform.jetty.server 1 0 2024-05-17 13:06:55.930
+!MESSAGE Jetty listening on: http://127.0.0.1:58926/
+
+!ENTRY com.silabs.ss.platform.jetty.server 1 0 2024-05-17 13:06:56.261
+!MESSAGE ContentServer started at: 127.0.0.1, 58926
+
+!ENTRY com.silabs.ss.platform.rcp.core 1 0 2024-05-17 13:06:56.296
+!MESSAGE com.silabs.ss.tool.launcher.product found! Writing main studio shared file
+
+!ENTRY com.silabs.ss.platform.scripting.ui 4 0 2024-05-17 13:06:57.952
+!MESSAGE javax.script.ScriptException: SystemExit: 1 in D:\TLJ\z_wave_ota_test\OTA_ZGM130S\PythonScripts\BuildExistingProject_v2.py at line number 96
+!STACK 0
+com.silabs.ss.platform.internal.api.scripting.core.SpecificScriptException: javax.script.ScriptException: SystemExit: 1 in D:\TLJ\z_wave_ota_test\OTA_ZGM130S\PythonScripts\BuildExistingProject_v2.py at line number 96
+	at com.silabs.ss.platform.internal.scripting.python.PythonScript$PythonScriptEngine.eval(PythonScript.java:303)
+	at com.silabs.ss.platform.internal.api.scripting.core.WrappedScriptEngine.eval(WrappedScriptEngine.java:58)
+	at com.silabs.ss.platform.internal.api.scripting.core.WrappedScriptEngine.eval(WrappedScriptEngine.java:74)
+	at com.silabs.ss.platform.internal.scripting.ui.BaseRunScript.doEval(BaseRunScript.java:130)
+	at com.silabs.ss.platform.internal.scripting.ui.BaseRunScript.doRun(BaseRunScript.java:87)
+	at com.silabs.ss.platform.internal.scripting.ui.RunScript.start(RunScript.java:21)
+	at org.eclipse.equinox.internal.app.EclipseAppHandle.run(EclipseAppHandle.java:203)
+	at org.eclipse.core.runtime.internal.adaptor.EclipseAppLauncher.runApplication(EclipseAppLauncher.java:136)
+	at org.eclipse.core.runtime.internal.adaptor.EclipseAppLauncher.start(EclipseAppLauncher.java:104)
+	at org.eclipse.core.runtime.adaptor.EclipseStarter.run(EclipseStarter.java:401)
+	at org.eclipse.core.runtime.adaptor.EclipseStarter.run(EclipseStarter.java:255)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at org.eclipse.equinox.launcher.Main.invokeFramework(Main.java:659)
+	at org.eclipse.equinox.launcher.Main.basicRun(Main.java:596)
+	at org.eclipse.equinox.launcher.Main.run(Main.java:1467)
+	at org.eclipse.equinox.launcher.Main.main(Main.java:1440)
+Caused by: javax.script.ScriptException: SystemExit: 1 in D:\TLJ\z_wave_ota_test\OTA_ZGM130S\PythonScripts\BuildExistingProject_v2.py at line number 96
+	at org.python.jsr223.PyScriptEngine.scriptException(PyScriptEngine.java:222)
+	at org.python.jsr223.PyScriptEngine.eval(PyScriptEngine.java:59)
+	at org.python.jsr223.PyScriptEngine.eval(PyScriptEngine.java:64)
+	at java.scripting/javax.script.AbstractScriptEngine.eval(AbstractScriptEngine.java:210)
+	at com.silabs.ss.platform.internal.api.scripting.core.WrappedScriptEngine.eval(WrappedScriptEngine.java:90)
+	at com.silabs.ss.platform.internal.scripting.python.PythonScript$PythonScriptEngine.eval(PythonScript.java:294)
+	... 18 more
+Caused by: Traceback (most recent call last):
+  File "D:\TLJ\z_wave_ota_test\OTA_ZGM130S\PythonScripts\BuildExistingProject_v2.py", line 96, in <module>
+    main()
+  File "D:\TLJ\z_wave_ota_test\OTA_ZGM130S\PythonScripts\BuildExistingProject_v2.py", line 74, in main
+    sys.exit(1)
+SystemExit: 1
+
+	at org.python.core.PySystemState.exit(PySystemState.java:1609)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at org.python.core.PyReflectedFunction.__call__(PyReflectedFunction.java:190)
+	at org.python.core.PyReflectedFunction.__call__(PyReflectedFunction.java:208)
+	at org.python.core.PyObject.__call__(PyObject.java:477)
+	at org.python.core.PyObject.__call__(PyObject.java:481)
+	at org.python.core.PyMethod.__call__(PyMethod.java:141)
+	at org.python.pycode._pyx0.main$1(D:\TLJ\z_wave_ota_test\OTA_ZGM130S\PythonScripts\BuildExistingProject_v2.py:93)
+	at org.python.pycode._pyx0.call_function(D:\TLJ\z_wave_ota_test\OTA_ZGM130S\PythonScripts\BuildExistingProject_v2.py)
+	at org.python.core.PyTableCode.call(PyTableCode.java:173)
+	at org.python.core.PyBaseCode.call(PyBaseCode.java:119)
+	at org.python.core.PyFunction.__call__(PyFunction.java:406)
+	at org.python.pycode._pyx0.f$0(D:\TLJ\z_wave_ota_test\OTA_ZGM130S\PythonScripts\BuildExistingProject_v2.py:96)
+	at org.python.pycode._pyx0.call_function(D:\TLJ\z_wave_ota_test\OTA_ZGM130S\PythonScripts\BuildExistingProject_v2.py)
+	at org.python.core.PyTableCode.call(PyTableCode.java:173)
+	at org.python.core.PyCode.call(PyCode.java:18)
+	at org.python.core.Py.runCode(Py.java:1703)
+	at org.python.core.__builtin__.eval(__builtin__.java:497)
+	at org.python.core.__builtin__.eval(__builtin__.java:501)
+	at org.python.util.PythonInterpreter.eval(PythonInterpreter.java:255)
+	at org.python.jsr223.PyScriptEngine.eval(PyScriptEngine.java:57)
+	... 22 more

@@ -36,6 +36,7 @@ void vAssertCalled( const char * pcFile, uint32_t ulLine )
     DebugPrintf("vAssertCalled %s, %d\r\n", pcFile, ulLine);
     /* Setting ulBlockVariable to a non-zero value in the debugger will allow
      * this function to be exited. */
+    zpal_reboot();
         for (;;)
         {
 

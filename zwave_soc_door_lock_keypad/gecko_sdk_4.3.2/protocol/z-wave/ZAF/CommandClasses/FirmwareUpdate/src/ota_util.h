@@ -39,6 +39,9 @@
 #define WAITTIME_FWU_FAIL 2
 #endif
 
+#define OTA_PROCESS_SUCCESS 0xAB
+#define OTA_PROCESS_ERROR   0xCD
+
 /**
  * Please see description of CC_FirmwareUpdate_Init().
  * @private
@@ -175,6 +178,11 @@ handleCmdClassFirmwareUpdateMdReport(uint16_t crc16Result,
 
 void reboot_on_timer(void);
 void cancel_ota(void);
+void cancel_ota_report(void);
+void ota_nvm_save_context(void);
+void ota_nvm_save_status(uint8_t status);
+uint8_t ota_nvm_restore_status(void);
+
 /**
  * @}
  * @}
