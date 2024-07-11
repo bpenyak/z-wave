@@ -202,6 +202,7 @@ static received_frame_status_t CC_DoorLock_handler(
     cc_handler_input_t *  input,
     cc_handler_output_t *  output)
 {
+  UNUSED(output);
   e_cmd_handler_return_code_t return_code;
   uart_z_data_t conf_data ={0};
 
@@ -228,20 +229,20 @@ static received_frame_status_t CC_DoorLock_handler(
       uart_set_data_to_queue_from_z_to_s(conf_data);
       //end test
 
-      remaining_duration = cc_door_lock_mode_hw_change(
-          input->frame->ZW_DoorLockOperationSetV2Frame.doorLockMode); 
-      output->duration = remaining_duration;
+      // remaining_duration = cc_door_lock_mode_hw_change(
+      //     input->frame->ZW_DoorLockOperationSetV2Frame.doorLockMode); 
+      // output->duration = remaining_duration;
 
-      /* If the change was made, save rx options for later use */
-      door_lock_rx_option = *(input->rx_options);
+      // /* If the change was made, save rx options for later use */
+      // door_lock_rx_option = *(input->rx_options);
 
-      if (0 < output->duration &&
-          input->rx_options->bSupervisionActive &&
-          (!is_multicast(input->rx_options)))
-      {
-        // Supervision is active and this is timed operation that started transition to final state
-        return RECEIVED_FRAME_STATUS_WORKING;
-      }
+      // if (0 < output->duration &&
+      //     input->rx_options->bSupervisionActive &&
+      //     (!is_multicast(input->rx_options)))
+      // {
+      //   // Supervision is active and this is timed operation that started transition to final state
+      //   return RECEIVED_FRAME_STATUS_WORKING;
+      // }
       break;
 
     case DOOR_LOCK_OPERATION_GET_V4:
@@ -250,34 +251,41 @@ static received_frame_status_t CC_DoorLock_handler(
         return RECEIVED_FRAME_STATUS_FAIL;
       }
 
-      prepare_operation_report(output->frame);
+      DebugPrintf("DOOR_LOCK_OPERATION_GET is triggered \n");
+      conf_data.z_wave_module = Z_WAVE_DOOR_LOCK_MODULE;
+      conf_data.command = IPC_DOOR_LOCK_CLASS_COMMAND_GET;
+      conf_data.command_data_len = IPC_DOOR_LOCK_CLASS_COMMAND_GET_LEN;
+      conf_data.command_data[IPC_DOOR_LOCK_CLASS_COMMAND_GET_DATA_POS] = IPC_DOOR_LOCK_CLASS_COMMAND_GET_PAYLOAD;  
+      uart_set_data_to_queue_from_z_to_s(conf_data);
 
-      output->length = sizeof(ZW_DOOR_LOCK_OPERATION_REPORT_V4_FRAME);
+      // prepare_operation_report(output->frame);
+
+      // output->length = sizeof(ZW_DOOR_LOCK_OPERATION_REPORT_V4_FRAME);
       break;
 
     case DOOR_LOCK_CONFIGURATION_SET_V2:
-      return_code = CC_DoorLock_ConfigurationSet_handler(
-          (cc_door_lock_configuration_t *)&(input->frame->ZW_DoorLockConfigurationSetV2Frame.operationType));
+      // return_code = CC_DoorLock_ConfigurationSet_handler(
+      //     (cc_door_lock_configuration_t *)&(input->frame->ZW_DoorLockConfigurationSetV2Frame.operationType));
 
-      if (E_CMD_HANDLER_RETURN_CODE_FAIL == return_code)
-      {
-        return RECEIVED_FRAME_STATUS_FAIL;
-      }
-      if (E_CMD_HANDLER_RETURN_CODE_NO_CHANGE == return_code)
-      {
-        // Nothing changed, just exit with default return value
-        break;
-      }
-      /* If change was made, call TSE */
-      if(E_CMD_HANDLER_RETURN_CODE_HANDLED == return_code)
-      {
-        // Build up new CC data structure
-        door_lock_rx_option = *(input->rx_options);
-        if (false == ZAF_TSE_Trigger(CC_DoorLock_configuration_report_stx, (void*)&door_lock_rx_option, true))
-        {
-          DPRINTF("%s(): ZAF_TSE_Trigger failed\n", __func__);
-        }
-      }
+      // if (E_CMD_HANDLER_RETURN_CODE_FAIL == return_code)
+      // {
+      //   return RECEIVED_FRAME_STATUS_FAIL;
+      // }
+      // if (E_CMD_HANDLER_RETURN_CODE_NO_CHANGE == return_code)
+      // {
+      //   // Nothing changed, just exit with default return value
+      //   break;
+      // }
+      // /* If change was made, call TSE */
+      // if(E_CMD_HANDLER_RETURN_CODE_HANDLED == return_code)
+      // {
+      //   // Build up new CC data structure
+      //   door_lock_rx_option = *(input->rx_options);
+      //   if (false == ZAF_TSE_Trigger(CC_DoorLock_configuration_report_stx, (void*)&door_lock_rx_option, true))
+      //   {
+      //     DPRINTF("%s(): ZAF_TSE_Trigger failed\n", __func__);
+      //   }
+      // }
       break;
 
     case DOOR_LOCK_CONFIGURATION_GET_V2:
@@ -286,38 +294,38 @@ static received_frame_status_t CC_DoorLock_handler(
         return RECEIVED_FRAME_STATUS_FAIL;
       }
 
-      prepare_configuration_report(output->frame);
+      // prepare_configuration_report(output->frame);
 
-      output->length = sizeof(ZW_DOOR_LOCK_CONFIGURATION_REPORT_V4_FRAME);
+      // output->length = sizeof(ZW_DOOR_LOCK_CONFIGURATION_REPORT_V4_FRAME);
       break;
 
     case DOOR_LOCK_CAPABILITIES_GET_V4:
-      if (true == Check_not_legal_response_job(input->rx_options))
-      {
-        return RECEIVED_FRAME_STATUS_FAIL;
-      }
+      // if (true == Check_not_legal_response_job(input->rx_options))
+      // {
+      //   return RECEIVED_FRAME_STATUS_FAIL;
+      // }
 
-      output->frame->ZW_DoorLockCapabilitiesReport1byteV4Frame.cmdClass = COMMAND_CLASS_DOOR_LOCK_V4;
-      output->frame->ZW_DoorLockCapabilitiesReport1byteV4Frame.cmd = DOOR_LOCK_CAPABILITIES_REPORT_V4;
-      cc_door_lock_capabilities_report_t capabilities_report;
-      memset((uint8_t *)&capabilities_report, 0x00, sizeof(capabilities_report));
-      CC_DoorLock_CapabilitiesGet_handler(&capabilities_report);
-      output->frame->ZW_DoorLockCapabilitiesReport1byteV4Frame.properties1 = 1 & SUPPORTED_OPERATIONS_LENGTH_BITMASK; // Length fixed to 1
-      uint8_t *ptr = &output->frame->ZW_DoorLockCapabilitiesReport1byteV4Frame.supportedOperationTypeBitMask1;
-      *ptr++ = capabilities_report.supportedOperationTypeBitmask;
-      *ptr++ = capabilities_report.lengthSupportedDoorLockModeList;
-      for (unsigned int i = 0; i < capabilities_report.lengthSupportedDoorLockModeList; i++)
-      {
-        *ptr++ = capabilities_report.supportedDoorLockModeList[i];
-      }
-      *ptr++ = (uint8_t)((capabilities_report.supportedOutsideHandleModes << 4) | capabilities_report.supportedInsideHandleModes);
-      *ptr++ = capabilities_report.supportedDoorComponents;
-      *ptr++ = (uint8_t)((capabilities_report.autoRelockSupport << 3)
-                       | (capabilities_report.holdAndReleaseSupport << 2)
-                       | (capabilities_report.twistAssistSupport << 1)
-                       |  capabilities_report.blockToBlockSupport);
+      // output->frame->ZW_DoorLockCapabilitiesReport1byteV4Frame.cmdClass = COMMAND_CLASS_DOOR_LOCK_V4;
+      // output->frame->ZW_DoorLockCapabilitiesReport1byteV4Frame.cmd = DOOR_LOCK_CAPABILITIES_REPORT_V4;
+      // cc_door_lock_capabilities_report_t capabilities_report;
+      // memset((uint8_t *)&capabilities_report, 0x00, sizeof(capabilities_report));
+      // CC_DoorLock_CapabilitiesGet_handler(&capabilities_report);
+      // output->frame->ZW_DoorLockCapabilitiesReport1byteV4Frame.properties1 = 1 & SUPPORTED_OPERATIONS_LENGTH_BITMASK; // Length fixed to 1
+      // uint8_t *ptr = &output->frame->ZW_DoorLockCapabilitiesReport1byteV4Frame.supportedOperationTypeBitMask1;
+      // *ptr++ = capabilities_report.supportedOperationTypeBitmask;
+      // *ptr++ = capabilities_report.lengthSupportedDoorLockModeList;
+      // for (unsigned int i = 0; i < capabilities_report.lengthSupportedDoorLockModeList; i++)
+      // {
+      //   *ptr++ = capabilities_report.supportedDoorLockModeList[i];
+      // }
+      // *ptr++ = (uint8_t)((capabilities_report.supportedOutsideHandleModes << 4) | capabilities_report.supportedInsideHandleModes);
+      // *ptr++ = capabilities_report.supportedDoorComponents;
+      // *ptr++ = (uint8_t)((capabilities_report.autoRelockSupport << 3)
+      //                  | (capabilities_report.holdAndReleaseSupport << 2)
+      //                  | (capabilities_report.twistAssistSupport << 1)
+      //                  |  capabilities_report.blockToBlockSupport);
 
-      output->length = (uint8_t)(ptr - (uint8_t*)output->frame);
+      // output->length = (uint8_t)(ptr - (uint8_t*)output->frame);
       break;
     default:
       return RECEIVED_FRAME_STATUS_NO_SUPPORT;
@@ -381,6 +389,27 @@ static void prepare_operation_report(ZW_APPLICATION_TX_BUFFER *pTxBuffer)
   frame->lockTimeoutSeconds = DOOR_LOCK_OPERATION_SET_TIMEOUT_NOT_SUPPORTED;
   frame->targetDoorLockMode = frame->currentDoorLockMode; // Assuming instantaneous lock state change, target and current mode always equal
   frame->duration = remaining_duration; // How much time is left until state change (in seconds)
+}
+
+/**
+ * Prepares payload for operation report to be sent from received data from IPC protocoll
+ * @param pTxBuffer Output payload
+ */
+static void prepare_operation_report_from_ipc(ZW_APPLICATION_TX_BUFFER *pTxBuffer)
+{
+  memset((uint8_t*)pTxBuffer, 0, sizeof(ZW_APPLICATION_TX_BUFFER) );
+  ZW_DOOR_LOCK_OPERATION_REPORT_V4_FRAME * frame = (ZW_DOOR_LOCK_OPERATION_REPORT_V4_FRAME*)pTxBuffer;
+
+  frame->cmdClass = COMMAND_CLASS_DOOR_LOCK_V4;
+  frame->cmd = DOOR_LOCK_OPERATION_REPORT_V4;
+
+  frame->currentDoorLockMode = ipc_door_lock_get_current_mode();
+  frame->properties1 = 0x00;
+  frame->doorCondition =  ipc_door_lock_get_condition();
+  frame->lockTimeoutMinutes = DOOR_LOCK_OPERATION_SET_TIMEOUT_NOT_SUPPORTED;
+  frame->lockTimeoutSeconds = DOOR_LOCK_OPERATION_SET_TIMEOUT_NOT_SUPPORTED;
+  frame->targetDoorLockMode = frame->currentDoorLockMode; // Assuming instantaneous lock state change, target and current mode always equal
+  frame->duration = 0x00; // How much time is left until state change (in seconds)
 }
 
 /**
@@ -556,6 +585,25 @@ CC_DoorLock_operation_report_stx(zaf_tx_options_t *tx_options, void* pData)
 }
 
 static void 
+CC_DoorLock_operation_report_ipc_stx(zaf_tx_options_t *tx_options, void* pData)
+{
+  UNUSED(pData);
+  DPRINTF("* %s() *\n"
+      "\ttxOpt.src = %d\n"
+      "\ttxOpt.options %#02x\n",
+      __func__, tx_options->source_endpoint, tx_options->tx_options);
+
+  /* Prepare payload for report */
+  ZW_APPLICATION_TX_BUFFER txBuf;
+  prepare_operation_report_from_ipc(&txBuf);
+
+  (void) zaf_transport_tx((uint8_t *)&txBuf,
+                          sizeof(ZW_DOOR_LOCK_OPERATION_REPORT_V4_FRAME),
+                          ZAF_TSE_TXCallback,
+                          tx_options);
+}
+
+static void 
 CC_DoorLock_configuration_report_stx(zaf_tx_options_t *tx_options, void* pData)
 {
   UNUSED(pData);
@@ -629,6 +677,13 @@ void CC_DoorLock_ClearOutsideDoorHandleState(cc_door_lock_handle_t handle)
   }
 }
 
+void CC_DoorLock_Operation_Report(void)
+{
+  //Notify the lifeline that the door handle deactivated
+  doorlock_clear_rxopt();
+  ZAF_TSE_Trigger(CC_DoorLock_operation_report_ipc_stx, &door_lock_rx_option, true);
+}
+
 static void 
 CC_DoorLock_Toggle(void)
 {
@@ -686,8 +741,8 @@ ZW_WEAK bool door_lock_hw_handle_is_pressed()
 }
 
 /*
- * This will map this CC to Basic CC, so set commands by Basic CC can be routed to this Command Class for execution.
- */
+  * This will map this CC to Basic CC, so set commands by Basic CC can be routed to this Command Class for execution.
+  */
 REGISTER_CC_V5(COMMAND_CLASS_DOOR_LOCK, DOOR_LOCK_VERSION_V4, CC_DoorLock_handler, basic_set_mapper, basic_get_mapper, lifeline_reporting, 0, init, reset);
 
 static void
@@ -705,3 +760,4 @@ door_lock_event_handler(const uint8_t event, const void *data)
 }
 
 ZAF_EVENT_DISTRIBUTOR_REGISTER_CC_EVENT_HANDLER(COMMAND_CLASS_DOOR_LOCK, door_lock_event_handler);
+

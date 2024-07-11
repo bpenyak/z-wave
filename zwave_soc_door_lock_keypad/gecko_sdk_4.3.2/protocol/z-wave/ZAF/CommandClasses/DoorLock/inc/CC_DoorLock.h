@@ -322,6 +322,13 @@ void CC_DoorLock_SetOutsideDoorHandleState(cc_door_lock_handle_t handle);
  */
 void CC_DoorLock_ClearOutsideDoorHandleState(cc_door_lock_handle_t handle);
 
+
+/**
+ * Report Operation status to Base station
+ * 
+ * @param handle handle to be cleared
+ */
+void CC_DoorLock_Operation_Report(void);
 /**
  * Initiates change on the hardware that changes door lock mode.
  * Can be called after operation has been triggered locally, or

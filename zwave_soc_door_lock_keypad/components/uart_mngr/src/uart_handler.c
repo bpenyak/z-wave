@@ -840,6 +840,11 @@ static bool uart_data_from_s_parser(uart_command_data_t *data_from_s_to_z)
 
   switch (data_from_s_to_z->command)
   {
+    case UART_CMD_FROM_S_TO_Z_DOOR_LOCK_OPERATION_REPORT:
+      DebugPrintf("Set Door Lock report from S to Z \n");
+      status = ipc_to_class_door_lock_parser(data_from_s_to_z);
+      break;
+
     case UART_CMD_FROM_S_TO_Z_PARAMETER_SET:
       DebugPrintf("Set parameter from S to Z \n");
       status = ipc_to_class_configuration_parser(data_from_s_to_z);
