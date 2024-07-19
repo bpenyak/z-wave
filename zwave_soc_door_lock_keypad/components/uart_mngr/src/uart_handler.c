@@ -57,6 +57,7 @@
 #include "ipc_ota_class_adapter.h"
 #include "ota_data_hndlr.h"
 #include "ipc_user_code_class_adapter.h"
+#include "ipc_door_lock_class_adapter.h"
 
 #include "em_gpio.h"
 
@@ -792,6 +793,10 @@ static bool uart_data_from_z_parser(uart_command_data_t *current_data_from_z_to_
 
   switch (data_from_z_wave.z_wave_module)
   {
+    case Z_WAVE_DOOR_LOCK_MODULE:
+      status = class_door_lock_to_ipc_parser(current_data_from_z_to_s, data_from_z_wave);
+      break;
+
     case Z_WAWE_USER_CODE_MODULE:
       status = class_user_code_to_ipc_parser(current_data_from_z_to_s, data_from_z_wave);
       break;
@@ -835,6 +840,11 @@ static bool uart_data_from_s_parser(uart_command_data_t *data_from_s_to_z)
 
   switch (data_from_s_to_z->command)
   {
+    case UART_CMD_FROM_S_TO_Z_DOOR_LOCK_OPERATION_REPORT:
+      DebugPrintf("Set Door Lock report from S to Z \n");
+      status = ipc_to_class_door_lock_parser(data_from_s_to_z);
+      break;
+
     case UART_CMD_FROM_S_TO_Z_PARAMETER_SET:
       DebugPrintf("Set parameter from S to Z \n");
       status = ipc_to_class_configuration_parser(data_from_s_to_z);

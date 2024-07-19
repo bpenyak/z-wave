@@ -242,6 +242,161 @@
 									<listOptionValue builtIn="false" value="-c"/>
 									<listOptionValue builtIn="false" value="-fmessage-length=0"/>
 								</option>
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="gnu.cpp.compiler.option.include.paths.349135016" name="Include paths (-I)" superClass="gnu.cpp.compiler.option.include.paths" valueType="includePath">
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/components/uart_mngr/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/components/ota_hndlr/src}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/components/ota_hndlr/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/components/uart_mngr/src}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/components/settings_hndlr/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/components/configuration_class_hndlr/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/components/configuration_class_hndlr/src}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/components/settings_hndlr/src}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/components/battery_class_hndlr/src}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/components/notification_class_hndlr/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/components/battery_class_hndlr/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/FirmwareUpdate/src}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/config}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/config/cc_config}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/Device/SiliconLabs/ZGM13/Include}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/app/common/util/app_log}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/common/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/hardware/board/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/bootloader}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/bootloader/api}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/CMSIS/Core/Include}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/CMSIS/RTOS2/Include}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/hardware/driver/configuration_over_swo/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/driver/debug/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/service/device_init/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/emdrv/dmadrv/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/emdrv/common/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/emlib/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/radio/rail_lib/plugin/fem_util}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/common/toolchain/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/util/third_party/freertos/cmsis/Include}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/util/third_party/freertos/kernel/include}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/util/third_party/freertos/kernel/portable/GCC/ARM_CM4F}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/emdrv/gpiointerrupt/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/service/iostream/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/security/sl_component/sl_mbedtls_support/config}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/security/sl_component/sl_mbedtls_support/config/preset}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/security/sl_component/sl_mbedtls_support/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/util/third_party/mbedtls/include}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/util/third_party/mbedtls/library}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/service/mpu/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/emdrv/nvm3/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/service/power_manager/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/security/sl_component/sl_psa_driver/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/radio/rail_lib/common}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/radio/rail_lib/protocol/ble}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/radio/rail_lib/protocol/ieee802154}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/radio/rail_lib/protocol/wmbus}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/radio/rail_lib/protocol/zwave}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/radio/rail_lib/chip/efr32/efr32xg1x}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/radio/rail_lib/protocol/sidewalk}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/radio/rail_lib/plugin/pa-conversions}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/radio/rail_lib/plugin/pa-conversions/efr32xg1x}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/radio/rail_lib/plugin/rail_util_power_manager_init}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/util/silicon_labs/silabs_core/memory_manager}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/service/system/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/service/sleeptimer/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/ApplicationUtilities/AppName}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/ApplicationUtilities/CCListGenerator}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/ApplicationUtilities/EventHandling}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/ApplicationUtilities/nvm}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/ProtocolConfig/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/TransportLayer/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/ApplicationUtilities}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/AppsHw/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/platform/SiliconLabs/AppsHw/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Indicator/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/DeviceResetLocally}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Association/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Association/src}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Basic/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Battery/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Common}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Configuration/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Configuration/src}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/DoorLock/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/DoorLock/src}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/FirmwareUpdate/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Indicator/src}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/MultiChan/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Notification/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Notification/src}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Supervision/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/Supervision/src}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/UserCode/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/UserCode/src}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/CommandClasses/ZWavePlusInfo/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZWave/API}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/PAL/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/Components/SwTimer}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/Components/Utils}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/Components/QueueNotifying}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/Components/NodeMask}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/Components/DebugPrint}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/Components/Assert}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/platform/SiliconLabs/PAL/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/platform/SiliconLabs/PAL/inc/application_properties}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/platform/SiliconLabs/PAL/inc/hal-config}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/halconfig/inc/hal-config}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/ApplicationUtilities/TrueStatusEngine}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/ApplicationUtilities/Actuator}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/ApplicationUtilities/_commonIF}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/Components/CRC}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/Components/EventDistributor}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/Components/SyncEvent}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/Components/MfgTokens}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/protocol/z-wave/ZAF/configuration/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/autogen}&quot;"/>
+								</option>
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="com.silabs.ide.si32.gcc.cdt.managedbuild.tool.gnu.cpp.compiler.def.symbols.1916489372" name="Defined symbols (-D)" superClass="com.silabs.ide.si32.gcc.cdt.managedbuild.tool.gnu.cpp.compiler.def.symbols" valueType="definedSymbols">
+									<listOptionValue builtIn="false" value="APP_PROPERTIES_CONFIG_FILE=&lt;application_properties_config.h&gt;"/>
+									<listOptionValue builtIn="false" value="FILE_ID_APPLICATIONDATA=0x00000"/>
+									<listOptionValue builtIn="false" value="ZGM130S037HGN=1"/>
+									<listOptionValue builtIn="false" value="ZW_MIGRATION_TO_7_19=1"/>
+									<listOptionValue builtIn="false" value="SL_APP_PROPERTIES=1"/>
+									<listOptionValue builtIn="false" value="SL_BOARD_NAME=&quot;BRD4207A&quot;"/>
+									<listOptionValue builtIn="false" value="SL_BOARD_REV=&quot;A00&quot;"/>
+									<listOptionValue builtIn="false" value="HARDWARE_BOARD_DEFAULT_RF_BAND_868=1"/>
+									<listOptionValue builtIn="false" value="HARDWARE_BOARD_SUPPORTS_3_RF_BANDS=1"/>
+									<listOptionValue builtIn="false" value="HARDWARE_BOARD_SUPPORTS_RF_BAND_868=1"/>
+									<listOptionValue builtIn="false" value="HARDWARE_BOARD_SUPPORTS_RF_BAND_914=1"/>
+									<listOptionValue builtIn="false" value="HARDWARE_BOARD_SUPPORTS_RF_BAND_924=1"/>
+									<listOptionValue builtIn="false" value="configNUM_SDK_THREAD_LOCAL_STORAGE_POINTERS=2"/>
+									<listOptionValue builtIn="false" value="SL_COMPONENT_CATALOG_PRESENT=1"/>
+									<listOptionValue builtIn="false" value="MBEDTLS_CONFIG_FILE=&lt;sl_mbedtls_config.h&gt;"/>
+									<listOptionValue builtIn="false" value="MBEDTLS_PSA_CRYPTO_CLIENT=1"/>
+									<listOptionValue builtIn="false" value="MBEDTLS_PSA_CRYPTO_CONFIG_FILE=&lt;psa_crypto_config.h&gt;"/>
+									<listOptionValue builtIn="false" value="SL_RAIL_LIB_MULTIPROTOCOL_SUPPORT=0"/>
+									<listOptionValue builtIn="false" value="SL_RAIL_UTIL_PA_CONFIG_HEADER=&lt;sl_rail_util_pa_config.h&gt;"/>
+									<listOptionValue builtIn="false" value="CONFIG_MBEDTLS_USE_FREERTOS_PVCALLOC=1"/>
+									<listOptionValue builtIn="false" value="EFR32ZG=1"/>
+									<listOptionValue builtIn="false" value="SL_IOSTREAM_UART_FLUSH_TX_BUFFER=1"/>
+									<listOptionValue builtIn="false" value="configPOST_SLEEP_PROCESSING(ms)=exitPowerDown(ms)"/>
+									<listOptionValue builtIn="false" value="configPRE_SLEEP_PROCESSING(ms)=enterPowerDown(ms)"/>
+									<listOptionValue builtIn="false" value="NVM3_DEFAULT_NVM_SIZE=36864"/>
+									<listOptionValue builtIn="false" value="ZW_SECURITY_PROTOCOL=1"/>
+									<listOptionValue builtIn="false" value="ZW_SLAVE=1"/>
+									<listOptionValue builtIn="false" value="ZW_SLAVE_ROUTING=1"/>
+									<listOptionValue builtIn="false" value="ZAF_CONFIG_APP_ROLE_TYPE=ZWAVEPLUS_INFO_REPORT_ROLE_TYPE_SLAVE_SLEEPING_LISTENING"/>
+									<listOptionValue builtIn="false" value="ZAF_CONFIG_DEVICE_OPTION_MASK=APPLICATION_FREQ_LISTENING_MODE_1000ms"/>
+									<listOptionValue builtIn="false" value="ZWAVE_SERIES_700=1"/>
+									<listOptionValue builtIn="false" value="EXT_BOARD_8029A=1"/>
+									<listOptionValue builtIn="false" value="SDK_VERSION_MAJOR=7"/>
+									<listOptionValue builtIn="false" value="SDK_VERSION_MINOR=20"/>
+									<listOptionValue builtIn="false" value="SDK_VERSION_PATCH=2"/>
+									<listOptionValue builtIn="false" value="ZAF_VERSION_MAJOR=10"/>
+									<listOptionValue builtIn="false" value="ZAF_VERSION_MINOR=20"/>
+									<listOptionValue builtIn="false" value="ZAF_VERSION_PATCH=2"/>
+									<listOptionValue builtIn="false" value="ZW_VERSION_MAJOR=7"/>
+									<listOptionValue builtIn="false" value="ZW_VERSION_MINOR=20"/>
+									<listOptionValue builtIn="false" value="ZW_VERSION_PATCH=2"/>
+								</option>
+								<inputType id="com.silabs.ide.si32.gcc.cdt.managedbuild.tool.gnu.cpp.compiler.input.358417523" superClass="com.silabs.ide.si32.gcc.cdt.managedbuild.tool.gnu.cpp.compiler.input"/>
 							</tool>
 							<tool id="com.silabs.ide.si32.gcc.cdt.managedbuild.tool.gnu.assembler.base.320922689" name="GNU ARM Assembler" superClass="com.silabs.ide.si32.gcc.cdt.managedbuild.tool.gnu.assembler.base">
 								<option id="com.silabs.ide.si32.gcc.cdt.managedbuild.tool.gnu.assembler.floatingpoint.type.483709814" name="Floating-Point ABI" superClass="com.silabs.ide.si32.gcc.cdt.managedbuild.tool.gnu.assembler.floatingpoint.type" useByScannerDiscovery="false" value="floatingpoint.type.softfp" valueType="enumerated"/>
@@ -453,6 +608,16 @@
 									<listOptionValue builtIn="false" value="-Wl,--start-group -lgcc -lc -Wl,--end-group"/>
 								</option>
 								<option id="com.silabs.ide.si32.gcc.cdt.managedbuild.tool.gnu.cpp.linker.circulardependency.1444575181" name="Use library file circular dependency" superClass="com.silabs.ide.si32.gcc.cdt.managedbuild.tool.gnu.cpp.linker.circulardependency" value="true" valueType="boolean"/>
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="gnu.cpp.link.option.libs.154081208" name="Libraries (-l)" superClass="gnu.cpp.link.option.libs" useByScannerDiscovery="false" valueType="libs">
+									<listOptionValue builtIn="false" srcPrefixMapping="" srcRootPath="" value="gcc"/>
+									<listOptionValue builtIn="false" srcPrefixMapping="" srcRootPath="" value="c"/>
+									<listOptionValue builtIn="false" srcPrefixMapping="" srcRootPath="" value="m"/>
+									<listOptionValue builtIn="false" srcPrefixMapping="" srcRootPath="" value="nosys"/>
+								</option>
+								<inputType id="cdt.managedbuild.tool.gnu.cpp.linker.input.115847419" superClass="cdt.managedbuild.tool.gnu.cpp.linker.input">
+									<additionalInput kind="additionalinputdependency" paths="$(USER_OBJS)"/>
+									<additionalInput kind="additionalinput" paths="$(LIBS)"/>
+								</inputType>
 							</tool>
 							<tool id="com.silabs.ide.si32.gcc.cdt.managedbuild.tool.gnu.archiver.base.344836024" name="GNU ARM Archiver" superClass="com.silabs.ide.si32.gcc.cdt.managedbuild.tool.gnu.archiver.base">
 								<option id="com.silabs.ide.si32.gcc.cdt.managedbuild.tool.gnu.archiver.dependencies.projects.499332904" name="Project Dependencies" superClass="com.silabs.ide.si32.gcc.cdt.managedbuild.tool.gnu.archiver.dependencies.projects"/>
