@@ -1,0 +1,1 @@
+commander readmem --range 0x0FE043CC:+16 --device ZGM130S --serialno 00051015992
