@@ -25,7 +25,7 @@
 // <REGION_US=> United States
 // <REGION_US_LR=> United States Long Range
 // <i> Default: REGION_DEFAULT
-#define ZW_REGION  REGION_EU
+#define ZW_REGION  REGION_US
 
 // </h>
 
