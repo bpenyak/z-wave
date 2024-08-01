@@ -58,7 +58,15 @@ typedef enum
 {
   USER_ID_AVAILABLE = 0x00, /**< Available (not set)*/
   USER_ID_OCCUPIED = 0x01, /**< Occupied*/
-  USER_ID_NO_STATUS = 0xFE /**<	Status not available*/
+  USER_ID_DISABLE = 0x02,
+  USER_ID_GRANT_ACESS_ASCII_WALLET = 0x04,
+  USER_ID_GRANT_ACESS_GOOGLE_WALLET = 0x05,
+  USER_ID_GRANT_ACESS_SAMSUNG_WALLET = 0x06,
+  USER_ID_GRANT_ACESS_BLE = 0x07,
+  USER_ID__ONE_TIME_PIN = 0x08,
+  USER_ID_EXPIRING_PIN = 0x09,
+  USER_ID_RFID = 0x0A,
+  USER_ID_NO_STATUS = 0xFE, /**<	Status not available*/
 }
 user_id_status_t;
 
