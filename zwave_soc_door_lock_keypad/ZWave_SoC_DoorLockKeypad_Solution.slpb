@@ -18,3 +18,7 @@ steps:
 - task: "create_gbl"
   output: "artifact/{{workspace_name}}-app-only.gbl"
   app: "{{application_binary}}"
+- task: "create_gbl"
+  output: "artifact/{{workspace_name}}-app-only-lz4.gbl"
+  app: "{{application_binary}}"
+  compress: "lz4"

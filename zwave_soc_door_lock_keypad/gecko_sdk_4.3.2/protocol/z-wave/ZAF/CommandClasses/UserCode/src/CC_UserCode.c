@@ -116,6 +116,14 @@ CC_UserCode_handler(
             break;
 
           case USER_ID_OCCUPIED:
+          case USER_ID_DISABLE:
+          case USER_ID_GRANT_ACESS_ASCII_WALLET:
+          case USER_ID_GRANT_ACESS_GOOGLE_WALLET:
+          case USER_ID_GRANT_ACESS_SAMSUNG_WALLET:
+          case USER_ID_GRANT_ACESS_BLE:
+          case USER_ID__ONE_TIME_PIN:
+          case USER_ID_EXPIRING_PIN:
+          case USER_ID_RFID:
 
             if (!((pCmd->ZW_UserCodeSet1byteFrame.userIdentifier <= CC_UserCode_UsersNumberReport_handler(rxOpt->destNode.endpoint)) &&
             ((USERCODE_MIN_LEN <= user_code_length) && (USERCODE_MAX_LEN >= user_code_length)))

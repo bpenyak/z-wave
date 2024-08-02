@@ -129,7 +129,7 @@ static const cc_config_parameter_metadata_t parameter_pool[] = {
       .format = CC_CONFIG_PARAMETER_FORMAT_UNSIGNED_INTEGER,
       .size = CC_CONFIG_PARAMETER_SIZE_8_BIT,
       .min_value.as_uint8 = 0x00,      //No audio alarm
-      .max_value.as_uint8 = 0x04,      //No alarm
+      .max_value.as_uint8 = 0x03,      //10 sec x 1
       .default_value.as_uint8 = 0x01,  //3 seconds x 1
       .flags.read_only = 0,
       .flags.altering_capabilities = 0,
@@ -561,8 +561,8 @@ static const cc_config_parameter_metadata_t parameter_pool[] = {
     .migration_handler = NULL,
 
     .attributes = {
-      .name = "Base Time",
-      .info = "Base Time(used for Offline PIN)",
+      .name = "Odometer Reading",
+      .info = "Base Time(how many time operated by motor)",
       .format = CC_CONFIG_PARAMETER_FORMAT_UNSIGNED_INTEGER,
       .size = CC_CONFIG_PARAMETER_SIZE_32_BIT,
       .min_value.as_uint32 = 0x00,        //Min
@@ -605,7 +605,7 @@ static const cc_config_parameter_metadata_t parameter_pool[] = {
       .size = CC_CONFIG_PARAMETER_SIZE_8_BIT,
       .min_value.as_uint8 = 0x00,        //Off
       .max_value.as_uint8 = 0x05,        //Dual security required
-      .default_value.as_uint8 = 0x00,    //Off
+      .default_value.as_uint8 = 0x04,    //All wallet on
       .flags.read_only = 0,
       .flags.altering_capabilities = 0,
       .flags.advanced = 0,
@@ -637,13 +637,13 @@ static const cc_config_parameter_metadata_t parameter_pool[] = {
     .migration_handler = NULL,
 
     .attributes = {
-      .name = "Wallet Logic Type",
-      .info = "Wallet Logic Type",
+      .name = "Apple Wallet Operation Mode",
+      .info = "Apple Wallet Operation Mode",
       .format = CC_CONFIG_PARAMETER_FORMAT_UNSIGNED_INTEGER,
       .size = CC_CONFIG_PARAMETER_SIZE_8_BIT,
-      .min_value.as_uint8 = 0x00,        //Off ()
-      .max_value.as_uint8 = 0xFF,        //On  ()
-      .default_value.as_uint8 = 0xFF,    //On ()
+      .min_value.as_uint8 = 0x00,        //On on touch 
+      .max_value.as_uint8 = 0xFF,        //Always on 
+      .default_value.as_uint8 = 0x00,    //On on touch 
       .flags.read_only = 0,
       .flags.altering_capabilities = 0,
       .flags.advanced = 0,
@@ -651,7 +651,7 @@ static const cc_config_parameter_metadata_t parameter_pool[] = {
   },
   {
     .number            = 33,
-    .next_number       = 0,
+    .next_number       = 34,
     .file_id           = ZAF_FILE_ID_CC_CONFIGURATION_WITH_OFFSET(32),
     .migration_handler = NULL,
 
@@ -660,14 +660,71 @@ static const cc_config_parameter_metadata_t parameter_pool[] = {
       .info = "Terminal authentication request",
       .format = CC_CONFIG_PARAMETER_FORMAT_UNSIGNED_INTEGER,
       .size = CC_CONFIG_PARAMETER_SIZE_8_BIT,
-      .min_value.as_uint8 = 0x00,        //Transition mode (default)
-      .max_value.as_uint8 = 0xFF,        //Need to perform live authentication (FaseID, touchID, ...)
-      .default_value.as_uint8 = 0x00,    //Transition mode (default)
+      .min_value.as_uint8 = 0x00,        //No authentication
+      .max_value.as_uint8 = 0x01,        //Authentication Needed (FaseID, touchID, ...)
+      .default_value.as_uint8 = 0x00,    //No Authentication
       .flags.read_only = 0,
       .flags.altering_capabilities = 0,
       .flags.advanced = 0,
     },
   },
+    {
+    .number            = 34,
+    .next_number       = 35,
+    .file_id           = ZAF_FILE_ID_CC_CONFIGURATION_WITH_OFFSET(33),
+    .migration_handler = NULL,
+
+    .attributes = {
+      .name = "NFC Chip Power Control",
+      .info = "NFC Chip Power Control",
+      .format = CC_CONFIG_PARAMETER_FORMAT_UNSIGNED_INTEGER,
+      .size = CC_CONFIG_PARAMETER_SIZE_8_BIT,
+      .min_value.as_uint8 = 0x00,        //Off
+      .max_value.as_uint8 = 0x01,        //On
+      .default_value.as_uint8 = 0x00,    //Off
+      .flags.read_only = 0,
+      .flags.altering_capabilities = 0,
+      .flags.advanced = 0,
+    },
+  },
+      {
+    .number            = 35,
+    .next_number       = 36,
+    .file_id           = ZAF_FILE_ID_CC_CONFIGURATION_WITH_OFFSET(34),
+    .migration_handler = NULL,
+
+    .attributes = {
+      .name = "TCI Reader Value",
+      .info = "TCI Reader Value",
+      .format = CC_CONFIG_PARAMETER_FORMAT_UNSIGNED_INTEGER,
+      .size = CC_CONFIG_PARAMETER_SIZE_32_BIT,
+      .min_value.as_uint32 = 0x00,        //
+      .max_value.as_uint32 = 0xffffffff,        //
+      .default_value.as_uint32 = 0x00,    //
+      .flags.read_only = 0,
+      .flags.altering_capabilities = 0,
+      .flags.advanced = 0,
+    },
+  },
+      {
+    .number            = 36,
+    .next_number       = 0,
+    .file_id           = ZAF_FILE_ID_CC_CONFIGURATION_WITH_OFFSET(35),
+    .migration_handler = NULL,
+
+    .attributes = {
+      .name = "ReaderID Value",
+      .info = "ReaderID Value",
+      .format = CC_CONFIG_PARAMETER_FORMAT_UNSIGNED_INTEGER,
+      .size = CC_CONFIG_PARAMETER_SIZE_32_BIT,
+      .min_value.as_uint32 = 0x00,        //
+      .max_value.as_uint32 = 0xffffffff,        //
+      .default_value.as_uint32 = 0x00,    //
+      .flags.read_only = 0,
+      .flags.altering_capabilities = 0,
+      .flags.advanced = 0,
+    },
+  },  
 };
 
 static const cc_configuration_t default_configuration = {

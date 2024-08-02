@@ -297,7 +297,7 @@
 // <i> The default value is set to 0x0000 which is Silicon Labs.
 // <i> The value must be updated according to the official list of manufacturers in the Z-Wave Alliance.
 // <i> Default: 0x0000
-#define ZAF_CONFIG_MANUFACTURER_ID  0x0000
+#define ZAF_CONFIG_MANUFACTURER_ID  0x0449
 
 // <o ZAF_CONFIG_PRODUCT_TYPE_ID> Product Type ID <0x0000..0xFFFF:0x1> <f.h>
 // <i> Default is 4 which is a value chosen by Silabs.
