@@ -288,7 +288,7 @@
 // <i> Note that the Hardware Version field is intended for the hardware version of the
 // <i> entire product, not just the version of the Z-Wave radio chip.
 // <i> Default: 1
-#define ZAF_CONFIG_HARDWARE_VERSION  1
+#define ZAF_CONFIG_HARDWARE_VERSION  2
 
 // </h>
 // <h> Command Class Manufacturer Specific
