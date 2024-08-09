@@ -65,8 +65,10 @@ static void ota_data_transmit_packet(uint8_t *pData, uint8_t size)
   }
 
   set_next_packet_perm(false);
+  uart_mngr_start_tx();
+  vTaskDelay(pdMS_TO_TICKS(2));
   sl_iostream_write(sl_iostream_get_handle("exp"),databufarray, full_size);
-
+  uart_mngr_end_tx();
   set_packet_perm(true);
 #else
   uint8_t full_size = size;
@@ -160,7 +162,10 @@ void ota_data_send_end(ota_cmd_result_t error_code)
       databufarray[UART_DATA_POSITION] = OTA_END;
       databufarray[UART_DATA_POSITION+1] = OTA_ERROR;
       databufarray[UART_DATA_CRC_POSITION] = uart_frame_crc_calculator(databufarray, OTA_START_FRAME_LEN + UART_DATA_HEAD_LEN);
+      uart_mngr_start_tx();
+      vTaskDelay(pdMS_TO_TICKS(2));
       sl_iostream_write(sl_iostream_get_handle("exp"),databufarray,  OTA_START_FRAME_LEN + UART_DATA_HEAD_LEN);
+      uart_mngr_end_tx();
       set_ota_status(false);
       ota_nvm_save_status(OTA_PROCESS_ERROR);
 
