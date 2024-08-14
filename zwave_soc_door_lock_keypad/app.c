@@ -236,9 +236,16 @@ zaf_event_distributor_app_event_manager(const uint8_t event)
     }
     case EVENT_APP_GET_FW_VERSION:
     {
-      vTaskDelay(pdMS_TO_TICKS(1000));
-      ipc_ota_request_fw_version(IPC_OTA_TARGET_1);
-      ipc_ota_request_fw_version(IPC_OTA_TARGET_2);
+      vTaskDelay(pdMS_TO_TICKS(5000));
+      if (false == get_target_fw_version_set_status(TARGET_STM_VERSION_STAT_POS))
+      {
+        ipc_ota_request_fw_version(IPC_OTA_TARGET_1);
+      }
+      
+      if (false == get_target_fw_version_set_status(TARGET_NXP_VERSION_STAT_POS))
+      {
+        ipc_ota_request_fw_version(IPC_OTA_TARGET_2);
+      }      
       break;
     }
     case EVENT_APP_PROCESS_UART_COMMAND:

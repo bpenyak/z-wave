@@ -3,22 +3,31 @@
 static uint16_t fw_target_1 = 0;
 static uint16_t fw_target_2 = 0;
 
+static bool set_fw_evt[2] = {false};
+
 static void set_target_fw_version(uint8_t target, uint8_t maj_data, uint8_t min_data)
 {
   switch (target)
   {
   case IPC_OTA_TARGET_1:
     fw_target_1 = ((uint16_t)maj_data << 8) | min_data;
+    set_fw_evt[TARGET_STM_VERSION_STAT_POS] = true;
     break;
 
   case IPC_OTA_TARGET_2:
     fw_target_2 = ((uint16_t)maj_data << 8) | min_data;
+    set_fw_evt[TARGET_NXP_VERSION_STAT_POS] = true;
     break;
 
   default:
     break;
   }
 
+}
+
+bool get_target_fw_version_set_status(uint8_t target_num)
+{
+  return set_fw_evt[target_num];
 }
 
 uint16_t get_target_fw_version(uint8_t target_num)
@@ -102,6 +111,7 @@ bool class_ipc_to_ota_parser(uart_command_data_t *data_from_s_to_z)
       DebugPrintf("OTA FW_MAJ: %d \n", data_from_s_to_z->command_data[IPC_OTA_FW_VERSION_MAJ_POS]);
       DebugPrintf("OTA FW_MIN: %d \n", data_from_s_to_z->command_data[IPC_OTA_FW_VERSION_MIN_POS]);
       set_target_fw_version(data_from_s_to_z->command_data[IPC_OTA_FW_VERSION_TARGET_NAM_POS], data_from_s_to_z->command_data[IPC_OTA_FW_VERSION_MAJ_POS], data_from_s_to_z->command_data[IPC_OTA_FW_VERSION_MIN_POS]);
+
     }
 
     status = true;

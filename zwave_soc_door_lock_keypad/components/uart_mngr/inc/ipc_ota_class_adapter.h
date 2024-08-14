@@ -24,9 +24,13 @@
 #define IPC_OTA_FW_VERSION_MIN_POS        3
 #define IPC_OTA_FW_ABORT_BIT_POSITION     5
 
+#define TARGET_STM_VERSION_STAT_POS                0
+#define TARGET_NXP_VERSION_STAT_POS                1  
+
 bool class_ota_to_ipc_parser(uart_command_data_t *current_data_from_z_to_s, uart_z_data_t data_from_z_wave);
 bool class_ipc_to_ota_parser(uart_command_data_t *data_from_s_to_z);
 bool ipc_ota_request_fw_version(uint8_t ota_target_number);
 uint16_t get_target_fw_version(uint8_t target_num);
+bool get_target_fw_version_set_status(uint8_t target_num);
 
 #endif /* COMPONENTS_UART_MNGR_INC_IPC_OTA_CLASS_ADAPTER_H_ */
