@@ -154,14 +154,14 @@ ApplicationTask(SApplicationHandles* pAppHandles)
   //TimerStart(&BatteryCheckTimer, PERIODIC_BATTERY_CHECKING_INTERVAL_MINUTES * 60 * 1000);
   letimer_init();
   //UART_timer_init();
-
-  /* Enter SmartStart*/
-  /* Protocol will commence SmartStart only if the node is NOT already included in the network */
-  ZAF_setNetworkLearnMode(E_NETWORK_LEARN_MODE_INCLUSION_SMARTSTART);
+  vTaskDelay(pdMS_TO_TICKS(5000));
   if (true == zaf_event_distributor_enqueue_app_event(EVENT_APP_GET_FW_VERSION))
   {
     DebugPrintf("\r\n** Get FW event\r\n");
   }
+  /* Enter SmartStart*/
+  /* Protocol will commence SmartStart only if the node is NOT already included in the network */
+  ZAF_setNetworkLearnMode(E_NETWORK_LEARN_MODE_INCLUSION_SMARTSTART);
   
   if (OTA_PROCESS_ERROR == ota_nvm_restore_status())
   {
@@ -171,7 +171,6 @@ ApplicationTask(SApplicationHandles* pAppHandles)
       DebugPrintf("\r\n** APP sent OTA error\r\n");
     }
   }
-
 
   // Wait for and process events
 
@@ -184,7 +183,7 @@ ApplicationTask(SApplicationHandles* pAppHandles)
     }
   }
 
-  
+
 }
 
 /**
@@ -236,16 +235,16 @@ zaf_event_distributor_app_event_manager(const uint8_t event)
     }
     case EVENT_APP_GET_FW_VERSION:
     {
-      vTaskDelay(pdMS_TO_TICKS(5000));
+      DebugPrintf("!!! GET VERSION \r\n");
       if (false == get_target_fw_version_set_status(TARGET_STM_VERSION_STAT_POS))
       {
         ipc_ota_request_fw_version(IPC_OTA_TARGET_1);
       }
-      
+
       if (false == get_target_fw_version_set_status(TARGET_NXP_VERSION_STAT_POS))
       {
         ipc_ota_request_fw_version(IPC_OTA_TARGET_2);
-      }      
+      }
       break;
     }
     case EVENT_APP_PROCESS_UART_COMMAND:
@@ -257,15 +256,15 @@ zaf_event_distributor_app_event_manager(const uint8_t event)
     {
      DebugPrintf("!!! APP OTA status is false \r\n");
      ota_nvm_save_status(OTA_PROCESS_SUCCESS);
-     vTaskDelay(pdMS_TO_TICKS(6000));
-     DebugPrintf("!!! APP OTA is terminated after reboot report!!! \n");
+     //vTaskDelay(pdMS_TO_TICKS(6000));
+     DebugPrintf("!!! APP OTA is terminated report to base station!!! \n");
      zaf_transport_resume();
-     vTaskDelay(pdMS_TO_TICKS(3000));
+     //vTaskDelay(pdMS_TO_TICKS(3000));
      cancel_ota_report();
-     vTaskDelay(pdMS_TO_TICKS(3000));
+     //vTaskDelay(pdMS_TO_TICKS(3000));
      zaf_transport_pause();
-     DebugPrintf("!!!APP OTA is terminated after reboot!!! \n");
-     vTaskDelay(pdMS_TO_TICKS(3000));
+     DebugPrintf("!!! APP OTA is terminated after reboot!!! \n");
+     //vTaskDelay(pdMS_TO_TICKS(3000));
      zpal_reboot();
       break;
     }

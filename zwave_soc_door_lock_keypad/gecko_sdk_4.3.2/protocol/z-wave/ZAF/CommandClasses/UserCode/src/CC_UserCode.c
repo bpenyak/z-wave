@@ -80,7 +80,8 @@ CC_UserCode_handler(
       pFrameOut->ZW_UserCodeReport1byteFrame.cmd = USER_CODE_REPORT;
       pFrameOut->ZW_UserCodeReport1byteFrame.userIdentifier = pCmd->ZW_UserCodeGetFrame.userIdentifier;
 
-      if((pCmd->ZW_UserCodeGetFrame.userIdentifier > maxNumberOfUsers))
+      if((0 == pCmd->ZW_UserCodeGetFrame.userIdentifier)
+         || (pCmd->ZW_UserCodeGetFrame.userIdentifier > maxNumberOfUsers))
       {
         pFrameOut->ZW_UserCodeReport1byteFrame.userIdStatus = USER_ID_NO_STATUS;
       }
