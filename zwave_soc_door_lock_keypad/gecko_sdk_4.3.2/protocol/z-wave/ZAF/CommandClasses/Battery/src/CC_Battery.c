@@ -19,6 +19,10 @@
 #include "uart_handler_common_types.h"
 #include "ipc_battery_class_adapter.h"
 
+#include <ZAF_types.h>
+#include "ZW_TransportEndpoint.h"
+#include <zaf_transport_tx.h>
+
 //#define DEBUGPRINT
 #include "DebugPrint.h"
 
@@ -31,6 +35,8 @@
 /*                              PRIVATE DATA                                */
 /****************************************************************************/
 static SBatteryData BatteryData;
+
+static zaf_tx_options_t tx_options;
 
 /****************************************************************************/
 /*                              EXPORTED DATA                               */
@@ -66,6 +72,7 @@ CC_Battery_handler(
     //  pFrameOut->ZW_BatteryReportFrame.batteryLevel = CC_Battery_BatteryGet_handler(rxOpt->destNode.endpoint);
 
     // *pFrameOutLength = sizeof(ZW_BATTERY_REPORT_FRAME);
+    zaf_transport_rx_to_tx_options(rxOpt, &tx_options);    
      
     DebugPrintf("BATTERY_CLASS GET is triggered \n");
     data.z_wave_module = Z_WAWE_BATTERY_MODULE;
@@ -130,16 +137,27 @@ CC_Battery_LevelReport_tx(
   uint8_t sourceEndpoint,
   VOID_CALLBACKFUNC(pCbFunc)(TRANSMISSION_RESULT * pTransmissionResult))
 {
-  CMD_CLASS_GRP cmdGrp = {COMMAND_CLASS_BATTERY, BATTERY_REPORT};
-  uint8_t battLevel = CC_Battery_BatteryGet_handler(sourceEndpoint);
+  UNUSED(pProfile);
+  UNUSED(pCbFunc);
+  ZW_APPLICATION_TX_BUFFER txBuff;        
+  memset(&txBuff, 0, sizeof(ZW_APPLICATION_TX_BUFFER));
+  txBuff.ZW_BatteryReportFrame.cmdClass = COMMAND_CLASS_BATTERY;
+  txBuff.ZW_BatteryReportFrame.cmd = BATTERY_REPORT;
+  txBuff.ZW_BatteryReportFrame.batteryLevel = CC_Battery_BatteryGet_handler(sourceEndpoint);
 
-  if(JOB_STATUS_SUCCESS == cc_engine_multicast_request(pProfile, sourceEndpoint, &cmdGrp, &battLevel, 1, false, pCbFunc)) {
-    BatteryData.lastReportedBatteryLevel = battLevel;
-    cc_battery_write(&BatteryData);    
-    return true;
-  } else {
-    return false;
-  }
+  zaf_transport_tx((uint8_t*) &txBuff, sizeof(txBuff.ZW_BatteryReportFrame), NULL, &tx_options);
+  return true;
+
+  // CMD_CLASS_GRP cmdGrp = {COMMAND_CLASS_BATTERY, BATTERY_REPORT};
+  // uint8_t battLevel = CC_Battery_BatteryGet_handler(sourceEndpoint);
+
+  // if(JOB_STATUS_SUCCESS == cc_engine_multicast_request(pProfile, sourceEndpoint, &cmdGrp, &battLevel, 1, false, pCbFunc)) {
+  //   BatteryData.lastReportedBatteryLevel = battLevel;
+  //   cc_battery_write(&BatteryData);    
+  //   return true;
+  // } else {
+  //   return false;
+  // }
 }
 
 bool
@@ -149,16 +167,27 @@ CC_Battery_LevelReport_transmite(
   VOID_CALLBACKFUNC(pCbFunc)(TRANSMISSION_RESULT * pTransmissionResult),
   uint8_t batt_l)
 {
-  CMD_CLASS_GRP cmdGrp = {COMMAND_CLASS_BATTERY, BATTERY_REPORT};
-  uint8_t battLevel = batt_l;
+  UNUSED(pProfile);
+  UNUSED(pCbFunc);
+  UNUSED(sourceEndpoint);
+  ZW_APPLICATION_TX_BUFFER txBuff;        
+  memset(&txBuff, 0, sizeof(ZW_APPLICATION_TX_BUFFER));
+  txBuff.ZW_BatteryReportFrame.cmdClass = COMMAND_CLASS_BATTERY;
+  txBuff.ZW_BatteryReportFrame.cmd = BATTERY_REPORT;
+  txBuff.ZW_BatteryReportFrame.batteryLevel = batt_l;
+  zaf_transport_tx((uint8_t*) &txBuff, sizeof(txBuff.ZW_BatteryReportFrame), NULL, &tx_options);
+  return true;
+  // CMD_CLASS_GRP cmdGrp = {COMMAND_CLASS_BATTERY, BATTERY_REPORT};
+  // uint8_t battLevel = batt_l;
 
-  if(JOB_STATUS_SUCCESS == cc_engine_multicast_request(pProfile, sourceEndpoint, &cmdGrp, &battLevel, 1, false, pCbFunc)) {
-    BatteryData.lastReportedBatteryLevel = battLevel;
-    cc_battery_write(&BatteryData);    
-    return true;
-  } else {
-    return false;
-  }
+
+  // if(JOB_STATUS_SUCCESS == cc_engine_multicast_request(pProfile, sourceEndpoint, &cmdGrp, &battLevel, 1, false, pCbFunc)) {
+  //   BatteryData.lastReportedBatteryLevel = battLevel;
+  //   cc_battery_write(&BatteryData);    
+  //   return true;
+  // } else {
+  //   return false;
+  // }
 }
 
 
