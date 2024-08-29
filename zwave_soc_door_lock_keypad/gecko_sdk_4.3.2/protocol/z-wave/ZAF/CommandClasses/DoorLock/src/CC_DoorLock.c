@@ -61,6 +61,8 @@ static cc_door_lock_data_t door_lock_data = { 0 };
 /// Last used RX options. Used by TSE and supervision.
 static RECEIVE_OPTIONS_TYPE_EX door_lock_rx_option;
 
+static zaf_tx_options_t tx_options_temp;
+
 // Remaining duration from the lock change.
 static uint8_t remaining_duration = 0;
 
@@ -234,7 +236,8 @@ static received_frame_status_t CC_DoorLock_handler(
       // output->duration = remaining_duration;
 
       // /* If the change was made, save rx options for later use */
-      // door_lock_rx_option = *(input->rx_options);
+      door_lock_rx_option = *(input->rx_options);
+      zaf_transport_rx_to_tx_options(input->rx_options, &tx_options_temp);      
 
       // if (0 < output->duration &&
       //     input->rx_options->bSupervisionActive &&
@@ -249,18 +252,14 @@ static received_frame_status_t CC_DoorLock_handler(
       if (true == Check_not_legal_response_job(input->rx_options))
       {
         return RECEIVED_FRAME_STATUS_FAIL;
-      }
-
+      }      
+      zaf_transport_rx_to_tx_options(input->rx_options, &tx_options_temp);
       DebugPrintf("DOOR_LOCK_OPERATION_GET is triggered \n");
       conf_data.z_wave_module = Z_WAVE_DOOR_LOCK_MODULE;
       conf_data.command = IPC_DOOR_LOCK_CLASS_COMMAND_GET;
       conf_data.command_data_len = IPC_DOOR_LOCK_CLASS_COMMAND_GET_LEN;
       conf_data.command_data[IPC_DOOR_LOCK_CLASS_COMMAND_GET_DATA_POS] = IPC_DOOR_LOCK_CLASS_COMMAND_GET_PAYLOAD;  
       uart_set_data_to_queue_from_z_to_s(conf_data);
-
-      // prepare_operation_report(output->frame);
-
-      // output->length = sizeof(ZW_DOOR_LOCK_OPERATION_REPORT_V4_FRAME);
       break;
 
     case DOOR_LOCK_CONFIGURATION_SET_V2:
@@ -569,44 +568,49 @@ static void
 CC_DoorLock_operation_report_stx(zaf_tx_options_t *tx_options, void* pData)
 {
   UNUSED(pData);
+  UNUSED(tx_options);
   DPRINTF("* %s() *\n"
       "\ttxOpt.src = %d\n"
       "\ttxOpt.options %#02x\n",
       __func__, tx_options->source_endpoint, tx_options->tx_options);
 
   /* Prepare payload for report */
+
   ZW_APPLICATION_TX_BUFFER txBuf;
   prepare_operation_report(&txBuf);
 
   (void) zaf_transport_tx((uint8_t *)&txBuf,
                           sizeof(ZW_DOOR_LOCK_OPERATION_REPORT_V4_FRAME),
                           ZAF_TSE_TXCallback,
-                          tx_options);
+                          &tx_options_temp);
 }
 
 static void 
 CC_DoorLock_operation_report_ipc_stx(zaf_tx_options_t *tx_options, void* pData)
 {
   UNUSED(pData);
+  UNUSED(tx_options);
   DPRINTF("* %s() *\n"
       "\ttxOpt.src = %d\n"
       "\ttxOpt.options %#02x\n",
       __func__, tx_options->source_endpoint, tx_options->tx_options);
 
-  /* Prepare payload for report */
+  /* Prepare payload for report */    
+
   ZW_APPLICATION_TX_BUFFER txBuf;
   prepare_operation_report_from_ipc(&txBuf);
 
   (void) zaf_transport_tx((uint8_t *)&txBuf,
                           sizeof(ZW_DOOR_LOCK_OPERATION_REPORT_V4_FRAME),
                           ZAF_TSE_TXCallback,
-                          tx_options);
+                          &tx_options_temp);
 }
 
 static void 
 CC_DoorLock_configuration_report_stx(zaf_tx_options_t *tx_options, void* pData)
 {
   UNUSED(pData);
+  UNUSED(tx_options);
   DPRINTF("* %s() *\n"
       "\ttxOpt.src = %d\n"
       "\ttxOpt.options %#02x\n",
@@ -619,7 +623,7 @@ CC_DoorLock_configuration_report_stx(zaf_tx_options_t *tx_options, void* pData)
   (void) zaf_transport_tx((uint8_t *)&txBuf,
                           sizeof(ZW_DOOR_LOCK_CONFIGURATION_REPORT_V4_FRAME),
                           ZAF_TSE_TXCallback,
-                          tx_options);
+                          &tx_options_temp);
 }
 
 /**

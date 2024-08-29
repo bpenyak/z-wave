@@ -1285,7 +1285,7 @@ bool uart_mngr_set_ota_data_frame(uart_z_data_t data)
 void uart_mngr_start_tx(void)
 {
   GPIO_PinOutToggle(UART_MNGR_INT_PORT, UART_MNGR_INT_PIN);
-  //vTaskDelay(pdMS_TO_TICKS(2));
+  vTaskDelay(pdMS_TO_TICKS(3));
   //GPIO_PinOutToggle(UART_MNGR_INT_PORT, UART_MNGR_INT_PIN);
 }
 
