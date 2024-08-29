@@ -253,20 +253,13 @@ static received_frame_status_t CC_DoorLock_handler(
       {
         return RECEIVED_FRAME_STATUS_FAIL;
       }      
-      zaf_transport_rx_to_tx_options(input->rx_options, &tx_options_temp);      
-      // door_lock_rx_option = *(input->rx_options);
-      // door_lock_rx_option.sourceNode.nodeId = 5;
-
+      zaf_transport_rx_to_tx_options(input->rx_options, &tx_options_temp);
       DebugPrintf("DOOR_LOCK_OPERATION_GET is triggered \n");
       conf_data.z_wave_module = Z_WAVE_DOOR_LOCK_MODULE;
       conf_data.command = IPC_DOOR_LOCK_CLASS_COMMAND_GET;
       conf_data.command_data_len = IPC_DOOR_LOCK_CLASS_COMMAND_GET_LEN;
       conf_data.command_data[IPC_DOOR_LOCK_CLASS_COMMAND_GET_DATA_POS] = IPC_DOOR_LOCK_CLASS_COMMAND_GET_PAYLOAD;  
       uart_set_data_to_queue_from_z_to_s(conf_data);
-
-      // prepare_operation_report(output->frame);
-
-      // output->length = sizeof(ZW_DOOR_LOCK_OPERATION_REPORT_V4_FRAME);
       break;
 
     case DOOR_LOCK_CONFIGURATION_SET_V2:
