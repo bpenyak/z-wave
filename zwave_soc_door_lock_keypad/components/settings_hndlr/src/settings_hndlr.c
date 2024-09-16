@@ -20,7 +20,7 @@
 #include "AppTimer.h"
 #include "board.h"
 
- 
+
 
 void settings_set_learn_mode(bool is_called_from_isr)
 {

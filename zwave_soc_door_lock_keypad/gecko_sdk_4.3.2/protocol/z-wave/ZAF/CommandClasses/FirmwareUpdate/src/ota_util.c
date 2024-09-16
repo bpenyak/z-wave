@@ -821,6 +821,7 @@ handleCmdClassFirmwareUpdateMdReport( uint16_t crc16Result,
       myOta.statusReport = FIRMWARE_UPDATE_MD_STATUS_REPORT_UNABLE_TO_RECEIVE_WITHOUT_CHECKSUM_ERROR_V5;  // Also used for fragments CRC error.
       /* Last bit set, but CRC check failed */
       handleEvent(FW_EVENT_REPORT_RECEIVED_LAST_INVALID);  // Image transfer was completed, but the image CRC was a mismatch.
+      ota_data_send_end(OTA_ERROR);
       /**
        * FW_EVENT_REPORT_RECEIVED_LAST_INVALID will terminate the OTA process and send the status report.
        */
@@ -1071,7 +1072,8 @@ void handleCmdClassFirmwareUpdateMdReqGet(
   }
   else
   {
-	DPRINT("**fwTarget Internal**");
+    ota_data_send_start(fwTarget);
+	  DPRINT("**fwTarget Internal**");
     myOta.fwExtern = false;
   }
 
@@ -1238,6 +1240,12 @@ static void ZCB_FinishFwUpdate(TRANSMISSION_RESULT * pTransmissionResult)
   {
     // Device unable to receive new frames.
     // Reboot to avoid situation where device gets stuck for any unpredicted reason.
+    ota_data_send_end(OTA_ERROR);
+    volatile  uint16_t i;
+    while(i<10000)
+      {
+        i++;
+      }
     zpal_reboot();
   }
       
@@ -1502,9 +1510,11 @@ static void fw_action_verify_image(void)
     zpal_pm_stay_awake(m_radioPowerLock, OTA_AWAKE_PERIOD_GRACEFUL_OFF);
     UpdateStatusSuccess();
   }
-  else{
+  else
+  {
     if(ZPAL_STATUS_OK == zpal_bootloader_verify_image())
     {
+      ota_data_send_end(OTA_OK);
       UpdateStatusSuccess();
     }
     else
@@ -1512,6 +1522,7 @@ static void fw_action_verify_image(void)
       DPRINT("FIRMWARE_UPDATE_MD_STATUS_REPORT_DOES_NOT_MATCH_THE_FIRMWARE_TARGET_V5");
       myOta.finishStatus = OTA_STATUS_ABORT;
       myOta.statusReport = FIRMWARE_UPDATE_MD_STATUS_REPORT_DOES_NOT_MATCH_THE_FIRMWARE_TARGET_V5;
+      ota_data_send_end(OTA_ERROR);
       SendFirmwareUpdateStatusReport();
     }
   }

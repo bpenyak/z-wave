@@ -98,11 +98,23 @@ static void ota_data_transmit_packet(uint8_t *pData, uint8_t size)
 
 void ota_data_send_start(uint8_t target)
 {
-  set_ota_status(true);
+
   ota_start_hndlr_data_t start_frame = {0};
   start_frame.cmd = OTA_START;
   start_frame.target_number = target;
+  DebugPrintf("OTA TARGET %d\n", target);
   ota_data_transmit_packet((uint8_t *)(&start_frame), OTA_START_FRAME_LEN);
+  
+  if (target != 0)
+  {
+    set_ota_status(true);
+  }
+  else
+  {
+    DebugPrintf("Timer counter Stop\n");
+    LETIMER_Enable(LETIMER0, false);
+    set_ota_status(false);
+  }
 //  vTaskDelay(pdMS_TO_TICKS(3000));
 }
 
