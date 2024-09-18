@@ -33,6 +33,7 @@
 #include "zaf_protocol_config.h"
 #include "ipc_inclusion_data_adapter.h"
 #include "ipc_ota_class_adapter.h"
+#include "ota_data_hndlr.h"
 
 #include "ota_util.h"
 #include "events.h"
@@ -265,6 +266,7 @@ zaf_event_distributor_app_event_manager(const uint8_t event)
      zaf_transport_pause();
      DebugPrintf("!!! APP OTA is terminated after reboot!!! \n");
      //vTaskDelay(pdMS_TO_TICKS(3000));
+     ota_data_send_end(OTA_ERROR);
      zpal_reboot();
       break;
     }
