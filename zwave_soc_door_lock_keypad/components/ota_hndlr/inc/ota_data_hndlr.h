@@ -55,4 +55,6 @@ void ota_data_add(uint8_t* buf, uint8_t size);
 
 bool get_ota_work_status(void);
 
+void ota_data_send_error_after_reboot(void);
+
 #endif /* COMPONENTS_OTA_DATA_HNDLR_INC_OTA_DATA_HNDLR_H_ */

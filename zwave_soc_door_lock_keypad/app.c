@@ -266,7 +266,7 @@ zaf_event_distributor_app_event_manager(const uint8_t event)
      zaf_transport_pause();
      DebugPrintf("!!! APP OTA is terminated after reboot!!! \n");
      //vTaskDelay(pdMS_TO_TICKS(3000));
-     ota_data_send_end(OTA_ERROR);
+     ota_data_send_error_after_reboot();
      zpal_reboot();
       break;
     }
