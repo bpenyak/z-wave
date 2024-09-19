@@ -185,6 +185,17 @@ void ota_data_send_end(ota_cmd_result_t error_code)
     }
 }
 
+void ota_data_send_error_after_reboot(void)
+{
+      ota_end_hndlr_data_t end_frame = {0};
+      end_frame.cmd = OTA_END;
+      end_frame.error_class = OTA_ERROR;
+      ota_data_transmit_packet((uint8_t*)(&end_frame), OTA_START_FRAME_LEN);
+      set_ota_status(false);
+      LETIMER_Enable(LETIMER0, false);
+      ota_nvm_save_status(OTA_PROCESS_SUCCESS);
+}
+
 void ota_data_add(uint8_t* buf, uint8_t size)
 {
   if((frame_data_buffer_size_counter + size) > MAX_PAYLOAD_DATA_LEN)
