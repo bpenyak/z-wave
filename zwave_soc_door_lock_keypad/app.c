@@ -45,18 +45,23 @@
 
 #include "uart_handler.h"
 #include "zw_version_config.h"
+#include "ipc_time_class_adapter.h"
 
 #ifdef DEBUGPRINT
 static uint8_t m_aDebugPrintBuffer[96];
 #endif
 
 /* Interval for checking and reporting battery status (in minutes) */
-#define PERIODIC_BATTERY_CHECKING_INTERVAL_MINUTES 1
+#define PERIODIC_BATTERY_CHECKING_INTERVAL_MINUTES  1
+#define DATE_GET_ONCE_INTERVAL_SEC                  30
+#define TIME_GET_ONCE_INTERVAL_SEC                  30
 
 static SSwTimer BatteryCheckTimer;
+static SSwTimer DateTimeGetTimer;
 
 void ApplicationTask(SApplicationHandles* pAppHandles);
 void ZCB_BatteryCheckTimerCallback(SSwTimer *pTimer);
+void ZCB_GetDateTimeCallback(SSwTimer *pTimer);
 
 void letimer_init(void)
 {
@@ -153,6 +158,13 @@ ApplicationTask(SApplicationHandles* pAppHandles)
   /* Timer for periodic battery level checking */
   //AppTimerRegister(&BatteryCheckTimer, true, ZCB_BatteryCheckTimerCallback);
   //TimerStart(&BatteryCheckTimer, PERIODIC_BATTERY_CHECKING_INTERVAL_MINUTES * 60 * 1000);
+
+  AppTimerRegister(&DateTimeGetTimer, true, ZCB_GetDateTimeCallback);
+  if (EINCLUSIONSTATE_SECURE_INCLUDED == ZAF_GetInclusionState())
+  {
+    TimerStart(&DateTimeGetTimer, DATE_GET_ONCE_INTERVAL_SEC * 1000);
+  }
+  
   letimer_init();
   //UART_timer_init();
   vTaskDelay(pdMS_TO_TICKS(5000));
@@ -197,6 +209,20 @@ zaf_event_distributor_app_event_manager(const uint8_t event)
   DPRINTF("zaf_event_distributor_app_event_manager Ev: %d\r\n", event);
 
   switch (event) {
+    case EVENT_APP_GET_DATE:
+      if (EINCLUSIONSTATE_SECURE_INCLUDED == ZAF_GetInclusionState())
+      {
+        //TODO: sent get Date request
+        request_date_from_base_station();
+      }
+      break;
+    case EVENT_APP_GET_TIME:
+      if (EINCLUSIONSTATE_SECURE_INCLUDED == ZAF_GetInclusionState())
+      {
+        //TODO: sent get Time request
+        request_time_from_base_station();
+      }
+      break;
     case EVENT_APP_UART_RX_INT:
       // DebugPrintf("UART Wake Up by interrupt\r\n");
       // uart_resume_task();
@@ -231,7 +257,10 @@ zaf_event_distributor_app_event_manager(const uint8_t event)
       conf_data.command_data[IPC_INCLUSION_DATA_POS] = ((uint8_t) ZAF_GetInclusionState()) + 1;
       uart_set_data_to_queue_from_z_to_s(conf_data);
       DebugPrintf("Inclusion end: %d\r\n",(uint8_t) ((uint8_t) ZAF_GetInclusionState()) + 1);
-
+      if (EINCLUSIONSTATE_SECURE_INCLUDED == ZAF_GetInclusionState())
+      {
+        TimerStart(&DateTimeGetTimer, DATE_GET_ONCE_INTERVAL_SEC * 1000);
+      }
       break;
     }
     case EVENT_APP_GET_FW_VERSION:
@@ -289,5 +318,34 @@ ZCB_BatteryCheckTimerCallback(SSwTimer *pTimer)
   if (false == zaf_event_distributor_enqueue_app_event(EVENT_APP_PERIODIC_BATTERY_CHECK_TRIGGER))
   {
     DPRINT("\r\n** Periodic battery checking trigger FAILED\r\n");
+  }
+}
+
+void ZCB_GetDateTimeCallback(SSwTimer *pTimer)
+{
+  UNUSED(pTimer);
+
+  static bool get_date = false;
+  static bool get_time = false;
+  /* Send a get date time to the lifeline  */
+  if (false == get_date)
+  {
+    get_date = true;
+    if (false == zaf_event_distributor_enqueue_app_event(EVENT_APP_GET_DATE))
+    {
+      DPRINT("\r\n** Get Date  command sent FAILED\r\n");
+    }
+    TimerStop(&DateTimeGetTimer);
+    TimerStart(&DateTimeGetTimer, TIME_GET_ONCE_INTERVAL_SEC * 1000);
+
+  }
+  else if (false == get_time)
+  {
+    get_time = true;
+    if (false == zaf_event_distributor_enqueue_app_event(EVENT_APP_GET_TIME))
+    {
+      DPRINT("\r\n** Get Time command sent FAILED\r\n");
+    }
+    TimerStop(&DateTimeGetTimer);
   }
 }
