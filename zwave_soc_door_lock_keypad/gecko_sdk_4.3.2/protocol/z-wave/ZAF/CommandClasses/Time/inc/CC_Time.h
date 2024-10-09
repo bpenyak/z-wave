@@ -8,8 +8,11 @@
 #ifndef GECKO_SDK_4_3_2_PROTOCOL_Z_WAVE_ZAF_COMMANDCLASSES_TIME_INC_CC_TIME_H_
 #define GECKO_SDK_4_3_2_PROTOCOL_Z_WAVE_ZAF_COMMANDCLASSES_TIME_INC_CC_TIME_H_
 
-void send_time_request(void);
-void send_date_request(void);
+void cc_time_request_time(void);
+void cc_time_request_date(void);
+
+void cc_time_report_time(void);
+void cc_time_report_date(void);
 
 
 #endif /* GECKO_SDK_4_3_2_PROTOCOL_Z_WAVE_ZAF_COMMANDCLASSES_TIME_INC_CC_TIME_H_ */

@@ -11,13 +11,15 @@
 #include "ZW_TransportEndpoint.h"
 #include <misc.h>
 
-static uint16_t currentYear = 0;
+static uint16_t currentYear = 2024;
 static uint8_t currentMonth = 0;
 static uint8_t currentDay = 0;
 
 static uint8_t currentH = 0;
 static uint8_t currentMin = 0;
 static uint8_t currentS = 0;
+
+static zaf_tx_options_t tx_options_temp;
 
 static void init_and_reset(void)
 {
@@ -35,6 +37,9 @@ CC_Time_handler(
     cc_handler_input_t * input,
     cc_handler_output_t * output)
 {
+  UNUSED(output);
+  received_frame_status_t status = RECEIVED_FRAME_STATUS_SUCCESS;
+
     switch (input->frame->ZW_Common.cmd)
     {
     case DATE_GET_V2:
@@ -42,14 +47,18 @@ CC_Time_handler(
         {
             return RECEIVED_FRAME_STATUS_FAIL;
         }
-        output->frame->ZW_DateReportV2Frame.cmdClass = COMMAND_CLASS_TIME_V2;
-        output->frame->ZW_DateReportV2Frame.cmd = DATE_REPORT_V2;
-        output->frame->ZW_DateReportV2Frame.year1 = (uint8_t)(currentYear & 0xFF);
-        output->frame->ZW_DateReportV2Frame.year2 = (uint8_t)(currentYear >> 8);
-        output->frame->ZW_DateReportV2Frame.month = currentMonth;
-        output->frame->ZW_DateReportV2Frame.day = currentDay;
+        zaf_transport_rx_to_tx_options(input->rx_options, &tx_options_temp);
 
-        output->length = sizeof(ZW_DATE_REPORT_V2_FRAME);
+        // output->frame->ZW_DateReportV2Frame.cmdClass = COMMAND_CLASS_TIME_V2;
+        // output->frame->ZW_DateReportV2Frame.cmd = DATE_REPORT_V2;
+        // output->frame->ZW_DateReportV2Frame.year1 = (uint8_t)(currentYear & 0xFF);
+        // output->frame->ZW_DateReportV2Frame.year2 = (uint8_t)(currentYear >> 8);
+        // output->frame->ZW_DateReportV2Frame.month = currentMonth;
+        // output->frame->ZW_DateReportV2Frame.day = currentDay;
+
+        // output->length = sizeof(ZW_DATE_REPORT_V2_FRAME);
+        //TODO: sent report
+        status = RECEIVED_FRAME_STATUS_CANCEL;
         break;
 
     case TIME_GET_V2:
@@ -57,13 +66,17 @@ CC_Time_handler(
         {
             return RECEIVED_FRAME_STATUS_FAIL;
         }
-        output->frame->ZW_TimeReportV2Frame.cmdClass = COMMAND_CLASS_TIME_V2;
-        output->frame->ZW_TimeReportV2Frame.cmd = TIME_REPORT_V2;
-        output->frame->ZW_TimeReportV2Frame.properties1 = currentH;
-        output->frame->ZW_TimeReportV2Frame.minuteLocalTime = currentMin;
-        output->frame->ZW_TimeReportV2Frame.secondLocalTime = currentS;
+        zaf_transport_rx_to_tx_options(input->rx_options, &tx_options_temp);
+        //TODO: sent report
 
-        output->length = sizeof(ZW_TIME_REPORT_V2_FRAME);
+        // output->frame->ZW_TimeReportV2Frame.cmdClass = COMMAND_CLASS_TIME_V2;
+        // output->frame->ZW_TimeReportV2Frame.cmd = TIME_REPORT_V2;
+        // output->frame->ZW_TimeReportV2Frame.properties1 = currentH;
+        // output->frame->ZW_TimeReportV2Frame.minuteLocalTime = currentMin;
+        // output->frame->ZW_TimeReportV2Frame.secondLocalTime = currentS;
+
+        // output->length = sizeof(ZW_TIME_REPORT_V2_FRAME);
+        status = RECEIVED_FRAME_STATUS_CANCEL;
         break;
 
     case DATE_REPORT_V2:
@@ -78,10 +91,15 @@ CC_Time_handler(
         currentS = input->frame->ZW_TimeReportV2Frame.secondLocalTime;
         break;
     default:
-        return RECEIVED_FRAME_STATUS_NO_SUPPORT;
+        status = RECEIVED_FRAME_STATUS_NO_SUPPORT;
         break;
     }
-    return RECEIVED_FRAME_STATUS_SUCCESS;
+    return status;
+}
+
+static void send_report_to_controller(ZW_APPLICATION_TX_BUFFER *txBuff, int buffSize)
+{
+    zaf_transport_tx((uint8_t*) txBuff, buffSize, NULL, &tx_options_temp);
 }
 
 static void send_request_to_controller(ZW_APPLICATION_TX_BUFFER *txBuff, int buffSize)
@@ -98,7 +116,34 @@ static void send_request_to_controller(ZW_APPLICATION_TX_BUFFER *txBuff, int buf
     zaf_transport_tx((uint8_t*) txBuff, buffSize, NULL, &tx_options);
 }
 
-void send_time_request()
+void cc_time_report_time(void)
+{
+  ZW_APPLICATION_TX_BUFFER output;
+  output.ZW_TimeReportV2Frame.cmdClass = COMMAND_CLASS_TIME_V2;
+  output.ZW_TimeReportV2Frame.cmd = TIME_REPORT_V2;
+
+  output.ZW_TimeReportV2Frame.properties1 = 1;
+  output.ZW_TimeReportV2Frame.minuteLocalTime = 2;
+  output.ZW_TimeReportV2Frame.secondLocalTime = 3;
+
+  send_report_to_controller(&output, sizeof(output.ZW_TimeReportV2Frame));
+}
+
+void cc_time_report_date(void)
+{
+  ZW_APPLICATION_TX_BUFFER output;
+  output.ZW_DateReportV2Frame.cmdClass = COMMAND_CLASS_TIME_V2;
+  output.ZW_DateReportV2Frame.cmd = DATE_REPORT_V2;
+
+  output.ZW_DateReportV2Frame.year1 = (uint8_t)(currentYear & 0xFF);
+  output.ZW_DateReportV2Frame.year2 = (uint8_t)(currentYear >> 8);
+  output.ZW_DateReportV2Frame.month = 1;
+  output.ZW_DateReportV2Frame.day = 2;
+
+  send_report_to_controller(&output, sizeof(output.ZW_DateReportV2Frame));
+}
+
+void cc_time_request_time()
 {
     if(ZAF_GetNodeID())
     {
@@ -110,7 +155,7 @@ void send_time_request()
     }
 }
 
-void send_date_request()
+void cc_time_request_date()
 {
     if(ZAF_GetNodeID())
     {
