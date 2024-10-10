@@ -826,6 +826,10 @@ static bool uart_data_from_z_parser(uart_command_data_t *current_data_from_z_to_
       status = class_ota_to_ipc_parser(current_data_from_z_to_s, data_from_z_wave);
       break;
 
+    case Z_WAWE_TIME_MODULE:
+      status = class_time_to_ipc_parser(current_data_from_z_to_s, data_from_z_wave);
+      break;
+
     default:
 
       break;

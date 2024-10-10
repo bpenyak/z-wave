@@ -11,7 +11,10 @@
 #include "ZW_TransportEndpoint.h"
 #include <misc.h>
 
-static uint16_t currentYear = 2024;
+#include "uart_handler_common_types.h"
+#include "ipc_time_class_adapter.h"
+
+static uint16_t currentYear = 0;
 static uint8_t currentMonth = 0;
 static uint8_t currentDay = 0;
 
@@ -20,6 +23,7 @@ static uint8_t currentMin = 0;
 static uint8_t currentS = 0;
 
 static zaf_tx_options_t tx_options_temp;
+static uart_z_data_t conf_data ={0};
 
 static void init_and_reset(void)
 {
@@ -37,6 +41,7 @@ CC_Time_handler(
     cc_handler_input_t * input,
     cc_handler_output_t * output)
 {
+
   UNUSED(output);
   received_frame_status_t status = RECEIVED_FRAME_STATUS_SUCCESS;
 
@@ -58,6 +63,14 @@ CC_Time_handler(
 
         // output->length = sizeof(ZW_DATE_REPORT_V2_FRAME);
         //TODO: sent report
+        memset(&conf_data, 0, sizeof(uart_z_data_t));
+        conf_data.z_wave_module = Z_WAWE_TIME_MODULE;
+        conf_data.command = IPC_TIME_CLASS_DATE_GET;
+        conf_data.command_data_len = IPC_TIME_CLASS_TO_STM_GET_LEN;
+        DebugPrintf("TIME_DATE get is triggered \n");
+
+        conf_data.command_data[IPC_TIME_CLASS_TO_STM_GET_COMMAND_POS] = IPC_TIME_CLASS_TYPE_DATE;
+        uart_set_data_to_queue_from_z_to_s(conf_data);
         status = RECEIVED_FRAME_STATUS_CANCEL;
         break;
 
@@ -76,19 +89,54 @@ CC_Time_handler(
         // output->frame->ZW_TimeReportV2Frame.secondLocalTime = currentS;
 
         // output->length = sizeof(ZW_TIME_REPORT_V2_FRAME);
+        memset(&conf_data, 0, sizeof(uart_z_data_t));
+        conf_data.z_wave_module = Z_WAWE_TIME_MODULE;
+        conf_data.command = IPC_TIME_CLASS_TIME_GET;
+        conf_data.command_data_len = IPC_TIME_CLASS_TO_STM_GET_LEN;
+        DebugPrintf("TIME_TIME get is triggered \n");
+
+        conf_data.command_data[IPC_TIME_CLASS_TO_STM_GET_COMMAND_POS] = IPC_TIME_CLASS_TYPE_TIME;
+        uart_set_data_to_queue_from_z_to_s(conf_data);
         status = RECEIVED_FRAME_STATUS_CANCEL;
         break;
 
     case DATE_REPORT_V2:
-        currentYear = (input->frame->ZW_DateReportV2Frame.year1 << 8) | input->frame->ZW_DateReportV2Frame.year2;
-        currentMonth = input->frame->ZW_DateReportV2Frame.month;
-        currentDay = input->frame->ZW_DateReportV2Frame.day;
+        // currentYear = (input->frame->ZW_DateReportV2Frame.year1 << 8) | input->frame->ZW_DateReportV2Frame.year2;
+        // currentMonth = input->frame->ZW_DateReportV2Frame.month;
+        // currentDay = input->frame->ZW_DateReportV2Frame.day;
+                
+        memset(&conf_data, 0, sizeof(uart_z_data_t));
+        conf_data.z_wave_module = Z_WAWE_TIME_MODULE;
+        conf_data.command = IPC_TIME_CLASS_DATE_REPORT;
+        conf_data.command_data_len = IPC_TIME_CLASS_DATE_TIME_LEN;
+        DebugPrintf("TIME_DATE report is triggered \n");
+
+        conf_data.command_data[IPC_TIME_CLASS_DATE_TIME_TYPE_POS] = IPC_TIME_CLASS_TYPE_DATE;
+        conf_data.command_data[IPC_TIME_CLASS_DATE_YEAR_1_POS] = input->frame->ZW_DateReportV2Frame.year1;
+        conf_data.command_data[IPC_TIME_CLASS_DATE_YEAR_2_POS] = input->frame->ZW_DateReportV2Frame.year2;
+        conf_data.command_data[IPC_TIME_CLASS_DATE_MONTH_POS] = input->frame->ZW_DateReportV2Frame.month;
+        conf_data.command_data[IPC_TIME_CLASS_DATE_DAY_POS] = input->frame->ZW_DateReportV2Frame.day;
+        uart_set_data_to_queue_from_z_to_s(conf_data);
+
         break;
 
     case TIME_REPORT_V2:
         currentH = input->frame->ZW_TimeReportV2Frame.properties1 & TIME_REPORT_PROPERTIES1_HOUR_LOCAL_TIME_MASK;
         currentMin = input->frame->ZW_TimeReportV2Frame.minuteLocalTime;
         currentS = input->frame->ZW_TimeReportV2Frame.secondLocalTime;
+        
+        memset(&conf_data, 0, sizeof(uart_z_data_t));
+        conf_data.z_wave_module = Z_WAWE_TIME_MODULE;
+        conf_data.command = IPC_TIME_CLASS_TIME_REPORT;
+        conf_data.command_data_len = IPC_TIME_CLASS_DATE_TIME_LEN;
+        DebugPrintf("TIME_TIME report is triggered \n");
+
+        conf_data.command_data[IPC_TIME_CLASS_DATE_TIME_TYPE_POS] = IPC_TIME_CLASS_TYPE_TIME;
+        conf_data.command_data[IPC_TIME_CLASS_TIME_HOUR] = input->frame->ZW_TimeReportV2Frame.properties1 & TIME_REPORT_PROPERTIES1_HOUR_LOCAL_TIME_MASK;;
+        conf_data.command_data[IPC_TIME_CLASS_TIME_MINUTE] = input->frame->ZW_TimeReportV2Frame.minuteLocalTime;
+        conf_data.command_data[IPC_TIME_CLASS_TIME_SEC] = input->frame->ZW_TimeReportV2Frame.secondLocalTime;
+        conf_data.command_data[IPC_TIME_CLASS_TIME_NOT_USED] = 0x00;
+        uart_set_data_to_queue_from_z_to_s(conf_data);
         break;
     default:
         status = RECEIVED_FRAME_STATUS_NO_SUPPORT;

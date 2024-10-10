@@ -53,15 +53,12 @@ static uint8_t m_aDebugPrintBuffer[96];
 
 /* Interval for checking and reporting battery status (in minutes) */
 #define PERIODIC_BATTERY_CHECKING_INTERVAL_MINUTES  1
-#define DATE_GET_ONCE_INTERVAL_SEC                  30
-#define TIME_GET_ONCE_INTERVAL_SEC                  30
 
 static SSwTimer BatteryCheckTimer;
-static SSwTimer DateTimeGetTimer;
+
 
 void ApplicationTask(SApplicationHandles* pAppHandles);
 void ZCB_BatteryCheckTimerCallback(SSwTimer *pTimer);
-void ZCB_GetDateTimeCallback(SSwTimer *pTimer);
 
 void letimer_init(void)
 {
@@ -159,11 +156,8 @@ ApplicationTask(SApplicationHandles* pAppHandles)
   //AppTimerRegister(&BatteryCheckTimer, true, ZCB_BatteryCheckTimerCallback);
   //TimerStart(&BatteryCheckTimer, PERIODIC_BATTERY_CHECKING_INTERVAL_MINUTES * 60 * 1000);
 
-  AppTimerRegister(&DateTimeGetTimer, true, ZCB_GetDateTimeCallback);
-  if (EINCLUSIONSTATE_SECURE_INCLUDED == ZAF_GetInclusionState())
-  {
-    TimerStart(&DateTimeGetTimer, DATE_GET_ONCE_INTERVAL_SEC * 1000);
-  }
+  DateTimeTimerInit();
+  DateTimeTimerStart();
   
   letimer_init();
   //UART_timer_init();
@@ -212,14 +206,12 @@ zaf_event_distributor_app_event_manager(const uint8_t event)
     case EVENT_APP_GET_DATE:
       if (EINCLUSIONSTATE_SECURE_INCLUDED == ZAF_GetInclusionState())
       {
-        //TODO: sent get Date request
         request_date_from_base_station();
       }
       break;
     case EVENT_APP_GET_TIME:
       if (EINCLUSIONSTATE_SECURE_INCLUDED == ZAF_GetInclusionState())
       {
-        //TODO: sent get Time request
         request_time_from_base_station();
       }
       break;
@@ -257,10 +249,7 @@ zaf_event_distributor_app_event_manager(const uint8_t event)
       conf_data.command_data[IPC_INCLUSION_DATA_POS] = ((uint8_t) ZAF_GetInclusionState()) + 1;
       uart_set_data_to_queue_from_z_to_s(conf_data);
       DebugPrintf("Inclusion end: %d\r\n",(uint8_t) ((uint8_t) ZAF_GetInclusionState()) + 1);
-      if (EINCLUSIONSTATE_SECURE_INCLUDED == ZAF_GetInclusionState())
-      {
-        TimerStart(&DateTimeGetTimer, DATE_GET_ONCE_INTERVAL_SEC * 1000);
-      }
+      DateTimeTimerStart();
       break;
     }
     case EVENT_APP_GET_FW_VERSION:
@@ -284,19 +273,19 @@ zaf_event_distributor_app_event_manager(const uint8_t event)
     }
     case EVENT_APP_SENT_OTA_ERR:
     {
-     DebugPrintf("!!! APP OTA status is false \r\n");
-     ota_nvm_save_status(OTA_PROCESS_SUCCESS);
-     //vTaskDelay(pdMS_TO_TICKS(6000));
-     DebugPrintf("!!! APP OTA is terminated report to base station!!! \n");
-     zaf_transport_resume();
-     //vTaskDelay(pdMS_TO_TICKS(3000));
-     cancel_ota_report();
-     //vTaskDelay(pdMS_TO_TICKS(3000));
-     zaf_transport_pause();
-     DebugPrintf("!!! APP OTA is terminated after reboot!!! \n");
-     //vTaskDelay(pdMS_TO_TICKS(3000));
-     ota_data_send_error_after_reboot();
-     zpal_reboot();
+      DebugPrintf("!!! APP OTA status is false \r\n");
+      ota_nvm_save_status(OTA_PROCESS_SUCCESS);
+      //vTaskDelay(pdMS_TO_TICKS(6000));
+      DebugPrintf("!!! APP OTA is terminated report to base station!!! \n");
+      zaf_transport_resume();
+      //vTaskDelay(pdMS_TO_TICKS(3000));
+      cancel_ota_report();
+      //vTaskDelay(pdMS_TO_TICKS(3000));
+      zaf_transport_pause();
+      DebugPrintf("!!! APP OTA is terminated after reboot!!! \n");
+      //vTaskDelay(pdMS_TO_TICKS(3000));
+      ota_data_send_error_after_reboot();
+      zpal_reboot();
       break;
     }
     
@@ -318,34 +307,5 @@ ZCB_BatteryCheckTimerCallback(SSwTimer *pTimer)
   if (false == zaf_event_distributor_enqueue_app_event(EVENT_APP_PERIODIC_BATTERY_CHECK_TRIGGER))
   {
     DPRINT("\r\n** Periodic battery checking trigger FAILED\r\n");
-  }
-}
-
-void ZCB_GetDateTimeCallback(SSwTimer *pTimer)
-{
-  UNUSED(pTimer);
-
-  static bool get_date = false;
-  static bool get_time = false;
-  /* Send a get date time to the lifeline  */
-  if (false == get_date)
-  {
-    get_date = true;
-    if (false == zaf_event_distributor_enqueue_app_event(EVENT_APP_GET_DATE))
-    {
-      DPRINT("\r\n** Get Date  command sent FAILED\r\n");
-    }
-    TimerStop(&DateTimeGetTimer);
-    TimerStart(&DateTimeGetTimer, TIME_GET_ONCE_INTERVAL_SEC * 1000);
-
-  }
-  else if (false == get_time)
-  {
-    get_time = true;
-    if (false == zaf_event_distributor_enqueue_app_event(EVENT_APP_GET_TIME))
-    {
-      DPRINT("\r\n** Get Time command sent FAILED\r\n");
-    }
-    TimerStop(&DateTimeGetTimer);
   }
 }
