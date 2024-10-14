@@ -117,7 +117,6 @@ CC_Time_handler(
         conf_data.command_data[IPC_TIME_CLASS_DATE_MONTH_POS] = input->frame->ZW_DateReportV2Frame.month;
         conf_data.command_data[IPC_TIME_CLASS_DATE_DAY_POS] = input->frame->ZW_DateReportV2Frame.day;
         uart_set_data_to_queue_from_z_to_s(conf_data);
-
         break;
 
     case TIME_REPORT_V2:
@@ -164,29 +163,29 @@ static void send_request_to_controller(ZW_APPLICATION_TX_BUFFER *txBuff, int buf
     zaf_transport_tx((uint8_t*) txBuff, buffSize, NULL, &tx_options);
 }
 
-void cc_time_report_time(void)
+void cc_time_report_time(uint8_t *data)
 {
   ZW_APPLICATION_TX_BUFFER output;
   output.ZW_TimeReportV2Frame.cmdClass = COMMAND_CLASS_TIME_V2;
   output.ZW_TimeReportV2Frame.cmd = TIME_REPORT_V2;
 
-  output.ZW_TimeReportV2Frame.properties1 = 1;
-  output.ZW_TimeReportV2Frame.minuteLocalTime = 2;
-  output.ZW_TimeReportV2Frame.secondLocalTime = 3;
+  output.ZW_TimeReportV2Frame.properties1     = data[IPC_TIME_CLASS_TIME_HOUR];
+  output.ZW_TimeReportV2Frame.minuteLocalTime = data[IPC_TIME_CLASS_TIME_MINUTE];
+  output.ZW_TimeReportV2Frame.secondLocalTime = data[IPC_TIME_CLASS_TIME_SEC];
 
   send_report_to_controller(&output, sizeof(output.ZW_TimeReportV2Frame));
 }
 
-void cc_time_report_date(void)
+void cc_time_report_date(uint8_t *data)
 {
   ZW_APPLICATION_TX_BUFFER output;
   output.ZW_DateReportV2Frame.cmdClass = COMMAND_CLASS_TIME_V2;
   output.ZW_DateReportV2Frame.cmd = DATE_REPORT_V2;
 
-  output.ZW_DateReportV2Frame.year1 = (uint8_t)(currentYear & 0xFF);
-  output.ZW_DateReportV2Frame.year2 = (uint8_t)(currentYear >> 8);
-  output.ZW_DateReportV2Frame.month = 1;
-  output.ZW_DateReportV2Frame.day = 2;
+  output.ZW_DateReportV2Frame.year1 = data[IPC_TIME_CLASS_DATE_YEAR_1_POS];
+  output.ZW_DateReportV2Frame.year2 = data[IPC_TIME_CLASS_DATE_YEAR_2_POS];
+  output.ZW_DateReportV2Frame.month = data[IPC_TIME_CLASS_DATE_MONTH_POS];
+  output.ZW_DateReportV2Frame.day   = data[IPC_TIME_CLASS_DATE_DAY_POS];
 
   send_report_to_controller(&output, sizeof(output.ZW_DateReportV2Frame));
 }
