@@ -877,6 +877,11 @@ static bool uart_data_from_s_parser(uart_command_data_t *data_from_s_to_z)
       status = class_ipc_to_user_code_parser(data_from_s_to_z);
       break;
 
+    case UART_CMD_FROM_S_TO_Z_TIME_SET_DATA:
+    case UART_CMD_FROM_S_TO_Z_TIME_GET_DATA:
+      status = class_ipc_to_time_parser(data_from_s_to_z);
+      break;
+
     default:
 
       break;

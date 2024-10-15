@@ -133,3 +133,64 @@ bool class_time_to_ipc_parser(uart_command_data_t *current_data_from_z_to_s, uar
 
   return status;
 }
+
+bool class_ipc_to_time_parser(uart_command_data_t *data_from_s_to_z)
+{
+  bool status = false;
+
+  switch (data_from_s_to_z->command)
+  {
+  case UART_CMD_FROM_S_TO_Z_TIME_SET_DATA:
+    if (0 < data_from_s_to_z->command_data_len)
+    {
+      if (IPC_TIME_CLASS_TYPE_DATE == data_from_s_to_z->command_data[IPC_TIME_CLASS_DATE_TIME_TYPE_POS])
+      {
+        cc_time_report_date(data_from_s_to_z->command_data);
+        status = true;
+      }else if (IPC_TIME_CLASS_TYPE_TIME == data_from_s_to_z->command_data[IPC_TIME_CLASS_DATE_TIME_TYPE_POS])
+      {
+        cc_time_report_time(data_from_s_to_z->command_data);
+        status = true;
+      }
+
+      DebugPrintf("data Time class get:");
+      for (size_t i = 0; i < data_from_s_to_z->command_data_len; i++)
+      {
+        DebugPrintf(" %X,", data_from_s_to_z->command_data[i]);
+      }
+      DebugPrintf("\n");
+          
+    }
+    break;
+
+  case UART_CMD_FROM_S_TO_Z_TIME_GET_DATA:
+      if (IPC_TIME_CLASS_TYPE_DATE == data_from_s_to_z->command_data[IPC_TIME_CLASS_DATE_TIME_TYPE_POS])
+      {
+        if (false == zaf_event_distributor_enqueue_app_event(EVENT_APP_GET_DATE))
+        {
+          DPRINT("\r\n** Get Date  command sent FAILED\r\n");
+        }else
+        {
+          status = true;
+        }
+        
+      }else if (IPC_TIME_CLASS_TYPE_TIME == data_from_s_to_z->command_data[IPC_TIME_CLASS_DATE_TIME_TYPE_POS])
+      {
+        if (false == zaf_event_distributor_enqueue_app_event(EVENT_APP_GET_TIME))
+        {
+          DPRINT("\r\n** Get Time  command sent FAILED\r\n");
+        }else
+        {
+          status = true;
+        }
+      }
+    break;
+
+  default:
+    break;
+  }
+  
+
+    
+  return status;
+}

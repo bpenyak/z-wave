@@ -51,5 +51,6 @@ void request_time_from_base_station(void);
 void DateTimeTimerInit(void);
 void DateTimeTimerStart(void);
 bool class_time_to_ipc_parser(uart_command_data_t *current_data_from_z_to_s, uart_z_data_t data_from_z_wave);
+bool class_ipc_to_time_parser(uart_command_data_t *data_from_s_to_z);
 
 #endif /* COMPONENTS_UART_MNGR_INC_IPC_TIME_CLASS_ADAPTER_H_ */
