@@ -46,7 +46,7 @@ void
 CC_DeviceResetLocally_notification_tx(void)
 {
   transmission_result_t transmissionResult = {
-    .nodeId = 0,
+    .nodeId = 255,
     .status = false,
     .isFinished = TRANSMISSION_RESULT_FINISHED,
   };
