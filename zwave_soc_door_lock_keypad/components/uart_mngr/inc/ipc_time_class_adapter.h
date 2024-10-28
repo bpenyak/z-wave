@@ -15,8 +15,8 @@
 #include <string.h>
 #include "ZAF_types.h"
 
-#define DATE_GET_ONCE_INTERVAL_SEC            30
-#define TIME_GET_ONCE_INTERVAL_SEC            30
+#define DATE_GET_ONCE_INTERVAL_SEC            20
+#define TIME_GET_ONCE_INTERVAL_SEC            5
 
 #define IPC_TIME_CLASS_TIME_REPORT            0x02     
 #define IPC_TIME_CLASS_DATE_REPORT            0x04  
