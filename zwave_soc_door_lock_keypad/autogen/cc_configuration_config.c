@@ -207,7 +207,7 @@ static const cc_config_parameter_metadata_t parameter_pool[] = {
       .min_value.as_uint32 = 0x00,            //Min val
       .max_value.as_uint32 = 0xFFFFFFFF,      //Max val
       .default_value.as_uint32 = 0xABCDEFFF,  //Def val
-      .flags.read_only = 1,
+      .flags.read_only = 0,
       .flags.altering_capabilities = 0,
       .flags.advanced = 0,
     },
@@ -226,7 +226,7 @@ static const cc_config_parameter_metadata_t parameter_pool[] = {
       .min_value.as_uint32 = 0x00,            //Min val
       .max_value.as_uint32 = 0xFFFFFFFF,      //Max val
       .default_value.as_uint32 = 0x123456FF,  //Def val
-      .flags.read_only = 1,
+      .flags.read_only = 0,
       .flags.altering_capabilities = 0,
       .flags.advanced = 0,
     },
@@ -530,7 +530,7 @@ static const cc_config_parameter_metadata_t parameter_pool[] = {
       .min_value.as_uint32 = 0x00,            //Min
       .max_value.as_uint32 = 0xFFFFFFFF,      //Max
       .default_value.as_uint32 = 0x01020304,  //Def
-      .flags.read_only = 1,
+      .flags.read_only = 0,
       .flags.altering_capabilities = 0,
       .flags.advanced = 0,
     },
