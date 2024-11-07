@@ -45,15 +45,17 @@
 
 #include "uart_handler.h"
 #include "zw_version_config.h"
+#include "ipc_time_class_adapter.h"
 
 #ifdef DEBUGPRINT
 static uint8_t m_aDebugPrintBuffer[96];
 #endif
 
 /* Interval for checking and reporting battery status (in minutes) */
-#define PERIODIC_BATTERY_CHECKING_INTERVAL_MINUTES 1
+#define PERIODIC_BATTERY_CHECKING_INTERVAL_MINUTES  1
 
 static SSwTimer BatteryCheckTimer;
+
 
 void ApplicationTask(SApplicationHandles* pAppHandles);
 void ZCB_BatteryCheckTimerCallback(SSwTimer *pTimer);
@@ -153,6 +155,10 @@ ApplicationTask(SApplicationHandles* pAppHandles)
   /* Timer for periodic battery level checking */
   //AppTimerRegister(&BatteryCheckTimer, true, ZCB_BatteryCheckTimerCallback);
   //TimerStart(&BatteryCheckTimer, PERIODIC_BATTERY_CHECKING_INTERVAL_MINUTES * 60 * 1000);
+
+  DateTimeTimerInit();
+  DateTimeTimerStart();
+  
   letimer_init();
   //UART_timer_init();
   vTaskDelay(pdMS_TO_TICKS(5000));
@@ -197,6 +203,18 @@ zaf_event_distributor_app_event_manager(const uint8_t event)
   DPRINTF("zaf_event_distributor_app_event_manager Ev: %d\r\n", event);
 
   switch (event) {
+    case EVENT_APP_GET_DATE:
+      if (EINCLUSIONSTATE_SECURE_INCLUDED == ZAF_GetInclusionState())
+      {
+        request_date_from_base_station();
+      }
+      break;
+    case EVENT_APP_GET_TIME:
+      if (EINCLUSIONSTATE_SECURE_INCLUDED == ZAF_GetInclusionState())
+      {
+        request_time_from_base_station();
+      }
+      break;
     case EVENT_APP_UART_RX_INT:
       // DebugPrintf("UART Wake Up by interrupt\r\n");
       // uart_resume_task();
@@ -231,7 +249,7 @@ zaf_event_distributor_app_event_manager(const uint8_t event)
       conf_data.command_data[IPC_INCLUSION_DATA_POS] = ((uint8_t) ZAF_GetInclusionState()) + 1;
       uart_set_data_to_queue_from_z_to_s(conf_data);
       DebugPrintf("Inclusion end: %d\r\n",(uint8_t) ((uint8_t) ZAF_GetInclusionState()) + 1);
-
+      DateTimeTimerStart();
       break;
     }
     case EVENT_APP_GET_FW_VERSION:
@@ -255,19 +273,19 @@ zaf_event_distributor_app_event_manager(const uint8_t event)
     }
     case EVENT_APP_SENT_OTA_ERR:
     {
-     DebugPrintf("!!! APP OTA status is false \r\n");
-     ota_nvm_save_status(OTA_PROCESS_SUCCESS);
-     //vTaskDelay(pdMS_TO_TICKS(6000));
-     DebugPrintf("!!! APP OTA is terminated report to base station!!! \n");
-     zaf_transport_resume();
-     //vTaskDelay(pdMS_TO_TICKS(3000));
-     cancel_ota_report();
-     //vTaskDelay(pdMS_TO_TICKS(3000));
-     zaf_transport_pause();
-     DebugPrintf("!!! APP OTA is terminated after reboot!!! \n");
-     //vTaskDelay(pdMS_TO_TICKS(3000));
-     ota_data_send_error_after_reboot();
-     zpal_reboot();
+      DebugPrintf("!!! APP OTA status is false \r\n");
+      ota_nvm_save_status(OTA_PROCESS_SUCCESS);
+      //vTaskDelay(pdMS_TO_TICKS(6000));
+      DebugPrintf("!!! APP OTA is terminated report to base station!!! \n");
+      zaf_transport_resume();
+      //vTaskDelay(pdMS_TO_TICKS(3000));
+      cancel_ota_report();
+      //vTaskDelay(pdMS_TO_TICKS(3000));
+      zaf_transport_pause();
+      DebugPrintf("!!! APP OTA is terminated after reboot!!! \n");
+      //vTaskDelay(pdMS_TO_TICKS(3000));
+      ota_data_send_error_after_reboot();
+      zpal_reboot();
       break;
     }
     

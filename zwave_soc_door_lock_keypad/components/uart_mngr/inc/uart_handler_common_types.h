@@ -28,6 +28,7 @@ typedef enum
   Z_WAWE_BATTERY_MODULE =       0x80,
   Z_WAWE_RESET_LOCALLY_MODULE = 0x5A,
   Z_WAWE_OTA_MODULE =           0x7A,
+  Z_WAWE_TIME_MODULE =          0x8A,
   Z_WAWE_INCLUSION_MODULE =     0xFE,
 }uart_z_data_module_t;
 

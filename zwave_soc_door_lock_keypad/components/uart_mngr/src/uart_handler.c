@@ -826,6 +826,10 @@ static bool uart_data_from_z_parser(uart_command_data_t *current_data_from_z_to_
       status = class_ota_to_ipc_parser(current_data_from_z_to_s, data_from_z_wave);
       break;
 
+    case Z_WAWE_TIME_MODULE:
+      status = class_time_to_ipc_parser(current_data_from_z_to_s, data_from_z_wave);
+      break;
+
     default:
 
       break;
@@ -871,6 +875,11 @@ static bool uart_data_from_s_parser(uart_command_data_t *data_from_s_to_z)
     case UART_CMD_FROM_S_TO_Z_USER_CODE_REPORT:
     case UART_CMD_FROM_S_TO_Z_USER_NUMBER_REPORT:
       status = class_ipc_to_user_code_parser(data_from_s_to_z);
+      break;
+
+    case UART_CMD_FROM_S_TO_Z_TIME_SET_DATA:
+    case UART_CMD_FROM_S_TO_Z_TIME_GET_DATA:
+      status = class_ipc_to_time_parser(data_from_s_to_z);
       break;
 
     default:
