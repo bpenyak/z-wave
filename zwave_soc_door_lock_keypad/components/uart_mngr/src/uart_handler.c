@@ -58,6 +58,7 @@
 #include "ota_data_hndlr.h"
 #include "ipc_user_code_class_adapter.h"
 #include "ipc_door_lock_class_adapter.h"
+#include "ipc_dsk_key_adapter.h"
 
 #include "em_gpio.h"
 
@@ -830,6 +831,11 @@ static bool uart_data_from_z_parser(uart_command_data_t *current_data_from_z_to_
       status = class_time_to_ipc_parser(current_data_from_z_to_s, data_from_z_wave);
       break;
 
+    case Z_WAVE_DSK_KEY_MODULE:
+      status = class_dsk_to_ipc_parser(current_data_from_z_to_s, data_from_z_wave);
+      break;
+
+
     default:
 
       break;
@@ -880,6 +886,10 @@ static bool uart_data_from_s_parser(uart_command_data_t *data_from_s_to_z)
     case UART_CMD_FROM_S_TO_Z_TIME_SET_DATA:
     case UART_CMD_FROM_S_TO_Z_TIME_GET_DATA:
       status = class_ipc_to_time_parser(data_from_s_to_z);
+      break;
+
+    case UART_CMD_FROM_S_TO_Z_DSK_GET_DATA:
+      status = class_ipc_to_dsk_parser(data_from_s_to_z);
       break;
 
     default:

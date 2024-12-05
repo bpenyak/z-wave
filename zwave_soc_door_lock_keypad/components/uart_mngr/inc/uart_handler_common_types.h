@@ -21,6 +21,7 @@ typedef enum
 
 typedef enum
 {
+  Z_WAVE_DSK_KEY_MODULE   =     0x01,
   Z_WAVE_DOOR_LOCK_MODULE =     0x62,
   Z_WAWE_USER_CODE_MODULE =     0x63,
   Z_WAWE_NOTIFICATION_MODULE =  0x71,
