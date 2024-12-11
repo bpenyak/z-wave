@@ -1,8 +1,6 @@
 /*
  * ipc_time_class_adapter.c
  *
- *  Created on: Oct 8, 2024
- *      Author: BohdanPeniak
  */
 
 #include "ipc_time_class_adapter.h"

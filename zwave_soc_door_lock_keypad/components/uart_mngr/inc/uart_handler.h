@@ -121,6 +121,8 @@ typedef enum
   UART_CMD_FROM_S_TO_Z_TIME_SET_DATA              = 0x17,
   UART_CMD_FROM_S_TO_Z_TIME_GET_DATA              = 0x18,
   UART_CMD_FROM_Z_TO_S_TIME_SET_DATA              = 0x19,
+  UART_CMD_FROM_S_TO_Z_DSK_GET_DATA              = 0x1A,
+  UART_CMD_FROM_Z_TO_S_DSK_SET_DATA              = 0x1B,
   UART_CMD_MAX_VAL, 
 }uart_command_type_t;
 
