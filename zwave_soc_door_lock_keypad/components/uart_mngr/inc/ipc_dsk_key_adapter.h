@@ -14,10 +14,14 @@
 #include "ZAF_types.h"
 
 
-#define IPC_DSK_GET_TYPE_POS     0
-#define IPC_DSK_GET_TYPE_VAL     0x01
-#define IPC_DSK_KEY_LEN          (40)
-#define IPC_DSK_DATA_LEN_POS     (0)
+#define IPC_DSK_GET_TYPE_POS            (0)
+#define IPC_DSK_GET_TYPE_VAL            (0x01)
+#define IPC_FW_VERSION_GET_TYPE_VAL     (0x02)
+#define IPC_DSK_KEY_LEN                 (40)
+#define IPC_FW_VER_LEN                  (6)
+
+#define IPC_DSK_DATA_LEN_POS            (0)
+#define IPC_DSK_DATA_TYPE_POS           (1)
 
 
 bool class_dsk_to_ipc_parser(uart_command_data_t *current_data_from_z_to_s, uart_z_data_t data_from_z_wave);
