@@ -179,7 +179,8 @@ void ota_data_send_end(ota_cmd_result_t error_code)
       sl_iostream_write(sl_iostream_get_handle("exp"),databufarray,  OTA_START_FRAME_LEN + UART_DATA_HEAD_LEN);
       uart_mngr_end_tx();
       set_ota_status(false);
-      ota_nvm_save_status(OTA_PROCESS_ERROR);
+      //ota_nvm_save_status(OTA_PROCESS_ERROR);
+      ota_nvm_save_status(OTA_PROCESS_SUCCESS);
 
 //      LETIMER_Enable(LETIMER0, false);
     }
