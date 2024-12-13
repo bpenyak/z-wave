@@ -30,9 +30,9 @@ pipeline {
         stage('Get the Initial Version from File') {
             steps {
                 script {
-                    def filePath = env.VERSION_FILE
+                    def filePath = "${env.WORKSPACE}\\${env.VERSION_FILE}"
                     def versionFile = readFile filePath
-                    bat "type ${filePath}"
+
                     env.lastCommitMessage = bat(script: "git log -1 --pretty=%%B", returnStdout: true).trim()
                     env.lastCommitHash = bat(script: "git log -1 --pretty=%%H", returnStdout: true).trim()
 
@@ -193,8 +193,8 @@ Last Commit Hash: ${lastCommitHash}
             steps {
                 script {
                     def versionParts = currentBuild.displayName.split('\\.')
-                    def tagVersion = "v${versionParts.join('.')}+0"
-                    def filePath = env.VERSION_FILE
+                    def tagVersion = "v${versionParts.join('.')}"
+                    def filePath = "${env.WORKSPACE}\\${env.VERSION_FILE}"
                     def versionFile = readFile filePath
                     echo "Creating and pushing Git tag: ${tagVersion}"
 
