@@ -211,7 +211,6 @@ Last Commit Hash: ${lastCommitHash}
         }
         stage('Clean'){
             steps {
-                sh "sudo chown -R jenkins:jenkins ${WORKSPACE}"
                 cleanWs()
             }
         }
