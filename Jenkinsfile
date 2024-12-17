@@ -92,10 +92,8 @@ pipeline {
         stage('Archiving Changelog File') {
             steps {
                 script {
-                    // Define changelog file path
                     def changelogFile = 'changelog.md'
 
-                    // Generate changelog content
                     def changelogContent = """
 Branch: ${env.BRANCH_NAME}
 Build version: ${currentBuild.displayName}
@@ -103,7 +101,6 @@ Last Commit Message: ${lastCommitMessage}
 Last Commit Hash: ${lastCommitHash}
 """
 
-                    // If the changelog file exists, append the new content; otherwise, create the file
                     if (fileExists(changelogFile)) {
                         echo 'Changelog file exists. Appending to the existing file.'
                         writeFile file: changelogFile, text: changelogContent + '\n' + readFile(changelogFile)
@@ -156,8 +153,14 @@ Last Commit Hash: ${lastCommitHash}
         stage('Creating Artifacts') {
             steps {
                 script {
-                    bat "mkdir images\\Application"
-                    bat "mkdir images\\Bootloader"
+                    if (fileExists("images")) {
+                        bat "rmdir /s /q images"
+                        bat "mkdir images\\Application"
+                        bat "mkdir images\\Bootloader"
+                    } else {
+                        bat "mkdir images\\Application"
+                        bat "mkdir images\\Bootloader"
+                    }
 
                     if (fileExists("${env.PROJECT_FOLDER}\\zwave_soc_door_lock_keypad\\artifact\\ZWave_SoC_DoorLockKeypad_Solution-app-only-lz4.gbl")) {
                         bat "copy ${env.PROJECT_FOLDER}\\zwave_soc_door_lock_keypad\\artifact\\ZWave_SoC_DoorLockKeypad_Solution-app-only-lz4.gbl images\\Application\\"
@@ -194,8 +197,7 @@ Last Commit Hash: ${lastCommitHash}
                 script {
                     def versionParts = currentBuild.displayName.split('\\.')
                     def tagVersion = "v${versionParts.join('.')}"
-                    def filePath = "${env.WORKSPACE}\\${env.VERSION_FILE}"
-                    def versionFile = readFile filePath
+                    def filePath = env.WORKSPACE.replace('\\', '\\\\') + '\\\\' + env.VERSION_FILE.replace('\\', '\\\\')
                     echo "Creating and pushing Git tag: ${tagVersion}"
 
                     sshagent(credentials: ['jenkins_CI_user']) {
