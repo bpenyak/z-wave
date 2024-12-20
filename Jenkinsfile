@@ -153,30 +153,29 @@ Last Commit Hash: ${lastCommitHash}
         stage('Creating Artifacts') {
             steps {
                 script {
-                    if (fileExists("images")) {
-                        bat "rmdir /s /q images"
-                        bat "mkdir images\\Application"
-                        bat "mkdir images\\Bootloader"
-                    } else {
-                        bat "mkdir images\\Application"
-                        bat "mkdir images\\Bootloader"
-                    }
+                    def doorLockKeypadFile = "zwave_soc_door_lock_keypad\\artifact\\ZWave_SoC_DoorLockKeypad_Solution-app-only-lz4.gbl"
+                    def socDoorLockFile = "zwave_soc_door_lock_keypad\\GNU ARM v10.3.1 - Default\\zwave_soc_door_lock_keypad.bin"
+                    def bootloaderStorageFile = "bootloader-storage-internal-single-zwave\\GNU ARM v10.3.1 - Default\\bootloader-storage-internal-single-zwave.bin"
 
-                    if (fileExists("${env.PROJECT_FOLDER}\\zwave_soc_door_lock_keypad\\artifact\\ZWave_SoC_DoorLockKeypad_Solution-app-only-lz4.gbl")) {
-                        bat "copy ${env.PROJECT_FOLDER}\\zwave_soc_door_lock_keypad\\artifact\\ZWave_SoC_DoorLockKeypad_Solution-app-only-lz4.gbl images\\Application\\"
+
+                    bat "mkdir images\\Application"
+                    bat "mkdir images\\Bootloader"
+
+                    if (fileExists("${env.PROJECT_FOLDER}\\${doorLockKeypadFile}")) {
+                        bat "copy ${env.PROJECT_FOLDER}\\${doorLockKeypadFile} images\\Application\\LS-TLJ_zgm130s_OTA_v${currentBuild.displayName}.gbl"
                     } else {
                         echo "ZWave_SoC_DoorLockKeypad_Solution-app-only-lz4.gbl file not found"
                     }
 
-                    if (fileExists("${env.PROJECT_FOLDER}\\zwave_soc_door_lock_keypad\\GNU ARM v10.3.1 - Default\\zwave_soc_door_lock_keypad.bin")) {
-                        bat "copy \"${env.PROJECT_FOLDER}\\zwave_soc_door_lock_keypad\\GNU ARM v10.3.1 - Default\\zwave_soc_door_lock_keypad.bin\" images\\Application\\"
+                    if (fileExists("${env.PROJECT_FOLDER}\\${socDoorLockFile}")) {
+                        bat "copy \"${env.PROJECT_FOLDER}\\${socDoorLockFile}\" images\\Application\\LS-TLJ_zgm130s_SWD_v${currentBuild.displayName}.bin"
 
                     } else {
                         echo "zwave_soc_door_lock_keypad.bin file not found"
                     }
 
-                    if (fileExists("${env.PROJECT_FOLDER}\\bootloader-storage-internal-single-zwave\\GNU ARM v10.3.1 - Default\\bootloader-storage-internal-single-zwave.bin")) {
-                        bat "copy \"${env.PROJECT_FOLDER}\\bootloader-storage-internal-single-zwave\\GNU ARM v10.3.1 - Default\\bootloader-storage-internal-single-zwave.bin\" images\\Bootloader\\"
+                    if (fileExists("${env.PROJECT_FOLDER}\\${bootloaderStorageFile}")) {
+                        bat "copy \"${env.PROJECT_FOLDER}\\${bootloaderStorageFile}\" images\\Bootloader\\LS-TLJ_zgm130s_boot_v${currentBuild.displayName}.bin"
                     } else {
                         echo "bootloader-storage-internal-single-zwave file not found"
                     }
