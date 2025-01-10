@@ -9,6 +9,7 @@ pipeline {
         PROJECT_FOLDER = "C:\\SiliconLabs\\LS-TLJ_Z_Wave2.0_Code_Folder"
         PROJECT_NAME = "LS-TLJ_Z_Wave2.0"
         VERSION_FILE = "zwave_soc_door_lock_keypad\\config\\zw_version_config.h"
+        FLASH_SCRIPTS_VERSION = 'Z-WAVE-20250106T150713Z-001'
     }
     options{
         buildBlocker(useBuildBlocker: true, blockLevel: 'NODE', scanQueueFor: 'ALL', blockingJobs: '^(LS-TLJ_Z_Wave2.0).*$')
@@ -127,6 +128,14 @@ Last Commit Hash: ${lastCommitHash}
                 }
             }
         }
+        stage('Copy necessary files to project project folder') {
+            steps {
+                script {
+                    powershell "Expand-Archive -Path 'C:\\Jenkins\\jenkins_windows_agent\\files\\TLJ_FILES\\${env.FLASH_SCRIPTS_VERSION}.zip' -DestinationPath '${env.PROJECT_FOLDER_PATH}'"
+                    powershell "Expand-Archive -Path 'C:\\Jenkins\\jenkins_windows_agent\\files\\TLJ_FILES\\${env.FLASH_SCRIPTS_VERSION}.zip' -DestinationPath '${WORKSPACE}'"
+                }
+            }
+        }
         stage('Build Bootloader') {
             steps {
                 script {
@@ -158,8 +167,14 @@ Last Commit Hash: ${lastCommitHash}
                     def bootloaderStorageFile = "bootloader-storage-internal-single-zwave\\GNU ARM v10.3.1 - Default\\bootloader-storage-internal-single-zwave.bin"
 
 
-                    bat "mkdir images\\Application"
-                    bat "mkdir images\\Bootloader"
+                    if (fileExists("images")) {
+                        bat "rmdir /s /q images"
+                        bat "mkdir images\\Application"
+                        bat "mkdir images\\Bootloader"
+                    } else {
+                        bat "mkdir images\\Application"
+                        bat "mkdir images\\Bootloader"
+                    }
 
                     if (fileExists("${env.PROJECT_FOLDER}\\${doorLockKeypadFile}")) {
                         bat "copy ${env.PROJECT_FOLDER}\\${doorLockKeypadFile} images\\Application\\LS-TLJ_zgm130s_OTA_v${currentBuild.displayName}.gbl"
@@ -184,6 +199,103 @@ Last Commit Hash: ${lastCommitHash}
                     def zipPath = "${sourceFolder}\\${PROJECT_NAME}_${currentBuild.displayName}.zip"
                     bat "powershell -Command \"Compress-Archive -Path ${sourceFolder}\\* -DestinationPath ${zipPath}\""
 
+                    archiveArtifacts artifacts: zipPath, onlyIfSuccessful: true, fingerprint: true
+                }
+            }
+        }
+        stage('Increment Version For 2nd Build') {
+            steps {
+                script {
+                    bat "copy ${env.VERSION_FILE} ${env.VERSION_FILE}2"
+                    def versionParts = currentBuild.displayName.split('\\.')
+                    def major = versionParts[0] as int
+                    def minor = versionParts[1] as int
+                    def patch = versionParts[2] as int
+
+                    minor++
+                    patch = 0
+
+                    def newVersion = "${major}.${minor}.${patch}"
+                    echo "New version: ${newVersion}"
+
+                    env.secondBuild = newVersion
+
+                    def secondFilePath = "${env.VERSION_FILE}"
+                    def versionFile = readFile secondFilePath
+                    
+                    versionFile = versionFile.replaceAll(/#define APP_VERSION\s+\d+/, "#define APP_VERSION ${major}")
+                    versionFile = versionFile.replaceAll(/#define APP_REVISION\s+\d+/, "#define APP_REVISION ${minor}")
+                    versionFile = versionFile.replaceAll(/#define APP_PATCH\s+\d+/, "#define APP_PATCH ${patch}")
+
+                    writeFile file: secondFilePath, text: versionFile
+                }
+            }
+        }
+        stage('2nd Build Bootloader') {
+            steps {
+                script {
+                    
+                    def buildBootLoader = "C:\\SiliconLabs\\SimplicityStudio\\v5\\developer\\scripting\\runScript.bat -data ${WORKSPACE_PATH} ${PROJECT_FOLDER}\\PythonScripts\\BuildExistingProject_v2.py bootloader-storage-internal-single-zwave -cfg \"GNU ARM v10.3.1 - Default\""
+                    
+                    powershell script: buildBootLoader
+
+                    echo "Bootloader was successfully built"
+                }
+            }
+        }
+        stage('2nd Build Application') {
+            steps {
+                script {
+                    def buildApplication = "C:\\SiliconLabs\\SimplicityStudio\\v5\\developer\\scripting\\runScript.bat -data ${WORKSPACE_PATH} ${PROJECT_FOLDER}\\PythonScripts\\BuildExistingProject_v2.py zwave_soc_door_lock_keypad -cfg \"GNU ARM v10.3.1 - Default\""
+                    
+                    powershell script: buildApplication
+
+                    echo "Application was successfully built"
+                }
+            }
+        }
+        stage('2nd Creating Artifacts') {
+            steps {
+                script {
+                    def doorLockKeypadFile = "zwave_soc_door_lock_keypad\\artifact\\ZWave_SoC_DoorLockKeypad_Solution-app-only-lz4.gbl"
+                    def socDoorLockFile = "zwave_soc_door_lock_keypad\\GNU ARM v10.3.1 - Default\\zwave_soc_door_lock_keypad.bin"
+                    def bootloaderStorageFile = "bootloader-storage-internal-single-zwave\\GNU ARM v10.3.1 - Default\\bootloader-storage-internal-single-zwave.bin"
+
+                    if (fileExists("${env.PROJECT_FOLDER}\\${doorLockKeypadFile}")) {
+                        bat "copy ${env.PROJECT_FOLDER}\\${doorLockKeypadFile} images\\Application\\LS-TLJ_zgm130s_OTA_v${env.secondBuild}_FOR_TEST.gbl"
+                    } else {
+                        echo "ZWave_SoC_DoorLockKeypad_Solution-app-only-lz4.gbl file not found"
+                    }
+                    def sourceFolder = "images"
+                    def zipPath = "${sourceFolder}\\${PROJECT_NAME}_${env.secondBuild}_FOR_TEST.zip"
+                    bat "powershell -Command \"Compress-Archive -Path ${sourceFolder}\\* -DestinationPath ${zipPath}\""
+
+                    archiveArtifacts artifacts: zipPath, onlyIfSuccessful: true, fingerprint: true
+                }
+            }
+        }
+        stage('2nd Creating Scripts Artifacts') {
+            steps {
+                script {
+                    bat "del ${env.VERSION_FILE}"
+                    bat "move ${env.VERSION_FILE}2 ${env.VERSION_FILE}"
+                    def socDoorLockFile = "zwave_soc_door_lock_keypad\\GNU ARM v10.3.1 - Default\\zwave_soc_door_lock_keypad.bin"
+                    def bootloaderStorageFile = "bootloader-storage-internal-single-zwave\\GNU ARM v10.3.1 - Default\\bootloader-storage-internal-single-zwave.bin"
+
+                    if (fileExists("${env.PROJECT_FOLDER}\\${socDoorLockFile}")) {
+                        bat "copy \"${env.PROJECT_FOLDER}\\${socDoorLockFile}\" Z-WAVE\\firmware\\LS-TLJ_zgm130s_SWD_v${currentBuild.displayName}.bin"
+
+                    } else {
+                        echo "zwave_soc_door_lock_keypad.bin file not found"
+                    }
+
+                    if (fileExists("${env.PROJECT_FOLDER}\\${bootloaderStorageFile}")) {
+                        bat "copy \"${env.PROJECT_FOLDER}\\${bootloaderStorageFile}\" Z-WAVE\\firmware\\LS-TLJ_zgm130s_boot_v${currentBuild.displayName}.bin"
+                    } else {
+                        echo "bootloader-storage-internal-single-zwave file not found"
+                    }
+                    def zipPath = "${env.FLASH_SCRIPTS_VERSION}.zip"
+                    bat "powershell -Command \"Compress-Archive -Path Z-WAVE -DestinationPath ${env.FLASH_SCRIPTS_VERSION}.zip\""
                     archiveArtifacts artifacts: zipPath, onlyIfSuccessful: true, fingerprint: true
                 }
             }
