@@ -17,11 +17,11 @@
 // <o APP_REVISION> Application Minor Version <1..255:1> <f.d>
 // <i> Default: 0
 
-#define APP_REVISION 33
+#define APP_REVISION 34
  
 // <o APP_PATCH> Application Patch Version <1..255:1> <f.d>
 // <i> Default: 0
-#define APP_PATCH 4
+#define APP_PATCH 0
 
 // </h>
 
