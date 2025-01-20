@@ -62,6 +62,8 @@
 /*                      PRIVATE TYPES and DEFINITIONS                       */
 /****************************************************************************/
 
+static bool is_ota_run = false;
+
 /// Possible states of OTA update.
 typedef enum _FW_STATE_
 {
@@ -281,6 +283,8 @@ static bool useMultiFrames();
 
 static bool get_reboot_flag(void);
 static void set_reboot_flag(bool state);
+bool get_ota_state(void);
+void ota_status_set(bool status);
 
 
 void ota_nvm_save_status(uint8_t status)
@@ -1060,6 +1064,8 @@ void handleCmdClassFirmwareUpdateMdReqGet(
 
   DPRINTF("\nF: %x", file.activation_was_applied);
   }
+
+  ota_status_set(true);
   if(0 != fwTarget) 
   {
 	 DPRINT("**fwTarget external**");
@@ -1221,6 +1227,8 @@ SendFirmwareUpdateStatusReport()
 static void ZCB_FinishFwUpdate(TRANSMISSION_RESULT * pTransmissionResult)
 {
   UNUSED(pTransmissionResult);
+
+  ota_status_set(false);
 
   if (NULL != myOta.pOtaFinish)
   {
@@ -1695,4 +1703,30 @@ void LETIMER0_IRQHandler(void)
       LETIMER_IntClear(LETIMER0, letimerInts & ~LETIMER_IF_UF);
     }
     cancel_ota();
+}
+
+bool CC_FirmwareUpdate_SetStartCallback(uint16_t fwId, uint16_t CRC)
+{
+  UNUSED(fwId);
+  UNUSED(CRC);
+
+  is_ota_run = true;
+
+  return true;
+}
+
+void CC_FirmwareUpdate_SetFinishCallback(OTA_STATUS pOtaFinish)
+{
+  UNUSED(pOtaFinish);
+  is_ota_run = false;
+}
+
+void ota_status_set(bool status)
+{
+  is_ota_run = status;
+}
+
+bool get_ota_state(void)
+{
+  return is_ota_run;
 }

@@ -204,13 +204,15 @@ zaf_event_distributor_app_event_manager(const uint8_t event)
 
   switch (event) {
     case EVENT_APP_GET_DATE:
-      if (EINCLUSIONSTATE_SECURE_INCLUDED == ZAF_GetInclusionState())
+      if (EINCLUSIONSTATE_SECURE_INCLUDED == ZAF_GetInclusionState()
+          && (false == get_ota_state()))
       {
         request_date_from_base_station();
       }
       break;
     case EVENT_APP_GET_TIME:
-      if (EINCLUSIONSTATE_SECURE_INCLUDED == ZAF_GetInclusionState())
+      if (EINCLUSIONSTATE_SECURE_INCLUDED == ZAF_GetInclusionState()
+        && (false == get_ota_state()))
       {
         request_time_from_base_station();
       }

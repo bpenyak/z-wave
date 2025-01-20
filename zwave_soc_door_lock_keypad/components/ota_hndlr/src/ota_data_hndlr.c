@@ -138,6 +138,7 @@ void ota_data_send_executing(void)
 
 void ota_data_send_end(ota_cmd_result_t error_code)
 {
+  ota_status_set(false);
   if(error_code == OTA_OK)
     {
       if(frame_data_buffer_size_counter != 0)
