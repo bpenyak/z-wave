@@ -113,11 +113,8 @@ static void reset()
   notifications = cc_notification_get_config();
 }
 
-static void set_notification_status(uint8_t index, NOTIFICATION_STATUS notificationStatus)
-{
-  if (notificationStatus != notifications[index].status)
-  {
-    DPRINTF("Change notification[%d] status from %d to %d\n", index, notifications[index].status, notificationStatus);
+static void set_notification_status(uint8_t index, NOTIFICATION_STATUS notificationStatus) {
+  if (notificationStatus != notifications[index].status) {    
     notifications[index].status = notificationStatus;
   }
 }
@@ -222,7 +219,6 @@ uint8_t cc_notification_supported_events_bitmask(
       }
     }
   }
-  DPRINTF("Supported Events number of bit masks = %d\n", count);
   return count;
 }
 
@@ -245,9 +241,7 @@ bool notification_report_get_data(notification_type_t *pType,
 {
   uart_z_data_t notif_data = {0};
 
-  DPRINTF("notification_report_get_data Type %d  ep %d event %d\n", *pType, endpoint, *pEvent);
-  if (!endpoint)
-  {
+  if (!endpoint) {
     endpoint = zaf_config_get_default_endpoint();
   }
 
@@ -374,13 +368,6 @@ JOB_STATUS CC_Notification_TriggerAndTransmit(
 
   notifications[index].current_event = notificationEvent;
 
-  DPRINTF("Notification[%d] triggered, event:%d\n", index, notificationEvent);
-  DPRINTF("%s Event params ", __func__);
-  for (uint8_t i = 0; i < evParLen; i++)
-  {
-    DPRINTF(" %d", pEvPar[i]);
-  }
-  DPRINT(".\n");
 
   if (NOTIFICATION_STATUS_UNSOLICIT_ACTIVATED != notifications[index].status)
   {
@@ -395,9 +382,7 @@ JOB_STATUS CC_Notification_TriggerAndTransmit(
     void *pData;
     /* Tell the lifeline destinations that an Endpoint state has been modified */
     pData = CC_Notification_prepare_zaf_tse_data(index, pEvPar, evParLen);
-    if (pData)
-    {
-      DPRINT("Trigger TSE.\n");
+    if (pData) {
       ZAF_TSE_Trigger(CC_Notification_report_stx, pData, true);
     }
   }
@@ -447,7 +432,6 @@ uint8_t cc_notification_supported_notifications_bitmask(
       }
     }
   }
-  DPRINTF("Supported Notifications number of bit masks = %d\n", count);
   return count;
 }
 
@@ -658,10 +642,6 @@ JOB_STATUS CmdClassNotificationReport(
  */
 void CC_Notification_report_stx(zaf_tx_options_t *tx_options, void *pData)
 {
-  DPRINTF("* %s() *\n"
-          "\ttxOpt.src = %d\n"
-          "\ttxOpt.options %#02x\n",
-          __func__, tx_options->source_endpoint, tx_options->tx_options);
 
   /* Prepare payload for report */
   ZW_APPLICATION_TX_BUFFER txBuf;

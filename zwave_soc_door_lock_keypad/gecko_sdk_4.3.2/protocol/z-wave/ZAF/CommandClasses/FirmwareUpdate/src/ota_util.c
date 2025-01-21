@@ -348,7 +348,6 @@ CmdClassFirmwareUpdateMdGet(RECEIVE_OPTIONS_TYPE_EX *rxOpt,
   zaf_tx_options_t tx_options;
   ZW_APPLICATION_TX_BUFFER *pTxBuf = &(TxBuf.appTxBuf);
 
-  DPRINTF("Transmit Md Get CMD with report number %d\n", firmwareUpdateReportNumber);
 
   memset((uint8_t *)pTxBuf, 0, sizeof(ZW_APPLICATION_TX_BUFFER));
 
@@ -438,10 +437,8 @@ static void cc_firmware_update_send_status_report()
   bool updated_successfully = false;
   if (false == zpal_bootloader_is_first_boot(&updated_successfully))
   {
-    DPRINT("\n Not first boot.");
     return;
   }
-  DPRINT("\nFIRMWARE UPDATE DONE NOW!");
 
   SFirmwareUpdateFile file;
   memset(&file, 0, sizeof(file));
@@ -452,7 +449,6 @@ static void cc_firmware_update_send_status_report()
                &file,
                dataLen);
 
-  DPRINTF("\nF INIT: %x", file.activation_was_applied);
 
   if (sizeof(SFirmwareUpdateFile_DEPRECATED_V0) == dataLen)
   {
@@ -500,7 +496,6 @@ static void cc_firmware_update_send_status_report()
     if (ACTIVATION_SUPPORT_ENABLED_MASK == file.activation_was_applied)
     {
       // TX Activation Status Report including checksum
-      DPRINT("\nTX Activation Status Report!");
 
       uint8_t status;
       if (updated_successfully)
@@ -525,7 +520,6 @@ static void cc_firmware_update_send_status_report()
         status = FIRMWARE_UPDATE_MD_STATUS_REPORT_INVALID_FILE_HEADER_INFORMATION_V5;
       }
       // Tx Status Report
-      DPRINT("\nTX Status Report!");
       CmdClassFirmwareUpdateMdStatusReport(&rxOpt,
                                            status,
                                            0,
@@ -565,21 +559,18 @@ bool CC_FirmwareUpdate_Init(
   retvalue = zpal_bootloader_init();
   if (retvalue != ZPAL_STATUS_OK)
   {
-    DPRINTF("\r\nBootloader NOT OK! %x", retvalue);
     myOta.NVM_valid = false;
   }
   /* Checking the bootloader validity before proceed, if it is non silabs bootloader then make it non upgradable */
   zpal_bootloader_get_info(&bloaderInfo);
   if (bloaderInfo.type != ZPAL_BOOTLOADER_PRESENT)
   {
-    DPRINTF("\r\nNo bootloader is present or non silabs bootloader hence it's not upgradable type =%x", bloaderInfo.type);
-    myOta.NVM_valid = false;
+     myOta.NVM_valid = false;
   }
   /*Checking this bootloader has storage capablity or not, just in case a wrong bootloader been loaded into the device*/
   if (!(bloaderInfo.capabilities & ZPAL_BOOTLOADER_CAPABILITY_STORAGE))
   {
-    DPRINT("\r\nThis bootloader do not have storage capablity hence it can't be used for OTA");
-    myOta.NVM_valid = false;
+     myOta.NVM_valid = false;
   }
 
   zpal_status_t status = ZPAL_STATUS_FAIL;
@@ -589,7 +580,6 @@ bool CC_FirmwareUpdate_Init(
 
   if (ZPAL_STATUS_OK != status && (myOta.fwExtern == 0))
   {
-    DPRINT("\nFile default!");
     SFirmwareUpdateFile file;
     memset(&file, 0, sizeof(file));
     file.fileVersion = FIRMWARE_UPDATE_FILE_VERSION;
@@ -600,7 +590,6 @@ bool CC_FirmwareUpdate_Init(
   }
 
   // Register timer for re-sending FW Update MD Get
-  // DPRINT("Registering timer for timerFwUpdateFrameGeT\n");
   AppTimerRegister(&myOta.timerFwUpdateFrameGet,
                    false,
                    ZCB_TimerOutFwUpdateFrameGet);
@@ -617,7 +606,6 @@ bool CC_FirmwareUpdate_Init(
   // if(myOta.fwExtern == 0)
   // {
   cc_firmware_update_send_status_report();
-  // }
   return myOta.NVM_valid;
 }
 
@@ -629,7 +617,6 @@ bool CC_FirmwareUpdate_Init(
 **-------------------------------------------------------------------------*/
 static void UpdateStatusSuccess()
 {
-  DPRINT("OTA_SUCCESS_CB");
 
   if (ActivationIsEnabled())
   {
@@ -668,7 +655,6 @@ static void ZCB_VerifyImage(SSwTimer *pTimer)
 static ESwTimerStatus
 timerFwUpdateFrameGetStart(SSwTimer *pTimer)
 {
-  // DPRINT("Start or reset Md Get CMD timer...\n");
   if (TimerIsActive(pTimer))
   {
     TimerStop(pTimer);
@@ -684,7 +670,6 @@ void handleCmdClassFirmwareUpdateMdReport(uint16_t crc16Result,
                                           uint8_t fw_actualFrameSize)
 {
   zpal_status_t zpal_status;
-  DPRINT("handleCmdClassFirmwareUpdateMdReport()\n");
 
   /* Frame burst during OTA can cause watch dog to reset */
   zpal_feed_watchdog();
@@ -699,17 +684,12 @@ void handleCmdClassFirmwareUpdateMdReport(uint16_t crc16Result,
       zaf_transport_resume();
     }
     /*Not correct state.. just stop*/
-    DPRINTF("Received MD Report in wrong state %d, expected was %d. Stop.\n",
-            myOta.currentState, FW_STATE_AWAIT_REPORT);
     return;
   }
   /*Check checksum*/
-  DPRINTF(" (CRC----: 0x%04X)\r\n", crc16Result);
   if (0 != crc16Result)
   {
-    DPRINT("CRC invalid\r\n");
-    if (useMultiFrames())
-    {
+    if (useMultiFrames()) {
       zaf_transport_resume();
     }
     myOta.statusReport = FIRMWARE_UPDATE_MD_STATUS_REPORT_UNABLE_TO_RECEIVE_WITHOUT_CHECKSUM_ERROR_V5;
@@ -722,8 +702,6 @@ void handleCmdClassFirmwareUpdateMdReport(uint16_t crc16Result,
   /* Check report number */
   if (firmwareUpdateReportNumber != myOta.firmwareUpdateReportNumberPrevious + 1)
   {
-    DPRINT("Report Number is not as expected (invalid)\n");
-    // (firmwareUpdateReportNumber == myOta.firmwareUpdateReportNumberPrevious + 1) do not match.
     // Set Status value and let the timer handle retries
     myOta.statusReport = FIRMWARE_UPDATE_MD_STATUS_REPORT_UNABLE_TO_RECEIVE_V5;
     if (useMultiFrames())
@@ -741,8 +719,6 @@ void handleCmdClassFirmwareUpdateMdReport(uint16_t crc16Result,
   if ((firmware_update_packetsize != fw_actualFrameSize) &&
       !(properties & FIRMWARE_UPDATE_MD_REPORT_PROPERTIES1_LAST_BIT_MASK))
   {
-    DPRINTF("ERROR: Wrong fragment size. expected: %% 0x%x - got: 0x%x\r\n", firmware_update_packetsize, fw_actualFrameSize);
-    // (firmware_update_packetsize != fw_actualFrameSize) and not last packet - do not match.
     // Set Status value and let the timer handle retries
     myOta.statusReport = FIRMWARE_UPDATE_MD_STATUS_REPORT_UNABLE_TO_RECEIVE_V5;
     if (useMultiFrames())
@@ -781,9 +757,7 @@ void handleCmdClassFirmwareUpdateMdReport(uint16_t crc16Result,
 
     if (myOta.fwExtern != 0)
     {
-      //  sl_iostream_write();
-      // sl_iostream_write( sl_iostream_get_handle("exp"), pData, fw_actualFrameSize);
-      ota_data_add(pData, fw_actualFrameSize);
+        ota_data_add(pData, fw_actualFrameSize);
     }
     else
     {
@@ -821,8 +795,7 @@ void handleCmdClassFirmwareUpdateMdReport(uint16_t crc16Result,
     /*check CRC for received dataBuffer*/
     if (myOta.fw_crcrunning != myOta.firmwareCrc)
     {
-      DPRINTF("** OTA_FAIL complete image CRC!! ** 0x%x - 0x%x\r\n", myOta.fw_crcrunning, myOta.firmwareCrc);
-      myOta.statusReport = FIRMWARE_UPDATE_MD_STATUS_REPORT_UNABLE_TO_RECEIVE_WITHOUT_CHECKSUM_ERROR_V5; // Also used for fragments CRC error.
+      myOta.statusReport = FIRMWARE_UPDATE_MD_STATUS_REPORT_UNABLE_TO_RECEIVE_WITHOUT_CHECKSUM_ERROR_V5;  // Also used for fragments CRC error.
       /* Last bit set, but CRC check failed */
       handleEvent(FW_EVENT_REPORT_RECEIVED_LAST_INVALID); // Image transfer was completed, but the image CRC was a mismatch.
       ota_data_send_end(OTA_ERROR);
@@ -836,7 +809,6 @@ void handleCmdClassFirmwareUpdateMdReport(uint16_t crc16Result,
       return;
     }
 
-    DPRINT("** OTA_SUCCESS_CRC **");
 
     if (useMultiFrames())
     {
@@ -858,7 +830,6 @@ void handleCmdClassFirmwareUpdateMdReport(uint16_t crc16Result,
     // so we can transmit the ack or routed ack first
     if (ESWTIMER_STATUS_FAILED == TimerStart(&myOta.timerOtaSuccess, 100))
     {
-      DPRINT("OTA_SUCCESS_NOTIMER");
       handleEvent(FW_EVENT_REPORT_RECEIVED_LAST);
     }
   }
@@ -867,7 +838,6 @@ void handleCmdClassFirmwareUpdateMdReport(uint16_t crc16Result,
     if (myOta.reportsReceived < mdGetNumberOfReports) // Wait for additional reports? (mdReportsStorage is full)
     {
       // Waiting for more reports
-      DPRINT("FW_EVENT_REPORT_RECEIVED_VALID\n");
       handleEvent(FW_EVENT_REPORT_RECEIVED_VALID);
     }
     else // Don't wait for additional reports. The number of reports per Md Get request is received.
@@ -891,7 +861,6 @@ void handleCmdClassFirmwareUpdateMdReport(uint16_t crc16Result,
       {
         // MultiFrames were not used, therefore all fragments are already written to flash.
       }
-      DPRINT("FW_EVENT_REPORT_RECEIVED_BATCH --> This triggers new Md Get CMD\n");
       handleEvent(FW_EVENT_REPORT_RECEIVED_BATCH);
     }
   }
@@ -946,13 +915,6 @@ void handleCmdClassFirmwareUpdateMdReqGet(
     fragmentSize += (((uint32_t)pFrame->fragmentSize2) & 0xff);
   }
 
-  // if(0 != fwTarget)
-  // {
-  //   DPRINT("** External fwExtern is not supported, aborting.**");
-  //   *pStatus = FIRMWARE_UPDATE_MD_REQUEST_REPORT_NOT_UPGRADABLE_V5;
-  //   handleEvent(FW_EVENT_REQ_GET_RECEIVED_INVALID);
-  //   return;
-  // }
 
   if (sizeof(ZW_FIRMWARE_UPDATE_MD_REQUEST_GET_V4_FRAME) <= cmdLength)
   {
@@ -1033,7 +995,6 @@ void handleCmdClassFirmwareUpdateMdReqGet(
   if (NON_NULL(myOta.pOtaStart) &&
       (false == myOta.pOtaStart(handleFirmWareIdGetExtended(fwTarget), checksumIncoming)))
   {
-    DPRINT("&");
     *pStatus = FIRMWARE_UPDATE_MD_REQUEST_REPORT_REQUIRES_AUTHENTICATION_V5;
     myOta.requestReport = *pStatus;
     handleEvent(FW_EVENT_REQ_GET_RECEIVED_INVALID);
@@ -1062,26 +1023,23 @@ void handleCmdClassFirmwareUpdateMdReqGet(
         .securityKey = (uint32_t)rxOpt->securityKey};
     ZAF_nvm_write(ZAF_FILE_ID_CC_FIRMWARE_UPDATE, &file, ZAF_FILE_SIZE_CC_FIRMWARE_UPDATE);
 
-    DPRINTF("\nF: %x", file.activation_was_applied);
   }
 
   ota_status_set(true);
   if (0 != fwTarget)
   {
-    DPRINT("**fwTarget external**");
-    ota_data_send_start(fwTarget);
-    ota_nvm_save_context();
-    ota_nvm_save_status(OTA_PROCESS_ERROR);
-    myOta.fwExtern = true;
-#ifdef DEBUGPRINT
-    DebugPrintf("Timer start\n");
-#endif
-    LETIMER_Enable(LETIMER0, true);
+     ota_data_send_start(fwTarget);
+     ota_nvm_save_context();
+     ota_nvm_save_status(OTA_PROCESS_ERROR);
+     myOta.fwExtern = true;
+     #ifdef DEBUGPRINT
+     DebugPrintf("Timer start\n");
+     #endif
+     LETIMER_Enable(LETIMER0,true);
   }
   else
   {
     ota_data_send_start(fwTarget);
-    DPRINT("**fwTarget Internal**");
     myOta.fwExtern = false;
   }
 
@@ -1094,7 +1052,6 @@ void handleCmdClassFirmwareUpdateMdReqGet(
   {
     mdGetNumberOfReports = sizeof(mdReportsStorage) / firmware_update_packetsize;
   }
-  DPRINTF("FW Update MD Get - Number Of Reports requested: %d\n", mdGetNumberOfReports);
 
   *pStatus = FIRMWARE_UPDATE_MD_REQUEST_REPORT_VALID_COMBINATION_V5;
   myOta.requestReport = *pStatus;
@@ -1133,7 +1090,6 @@ ZCB_CmdClassFwUpdateMdGet(TRANSMISSION_RESULT *pTransmissionResult)
   {
     zaf_transport_pause();
   }
-  // DPRINT("Md Get CMD queued and now transmitted! Resetting Md Get CMD timer...\n");
   UNUSED(pTransmissionResult);
   /// MdGet transmission now done, SendDataAbort not needed anymore for this transmit
   myOta.MdGetDone = true;
@@ -1237,8 +1193,6 @@ static void ZCB_FinishFwUpdate(TRANSMISSION_RESULT *pTransmissionResult)
   if ((OTA_STATUS_DONE == myOta.finishStatus) &&
       !ActivationIsEnabled())
   {
-    DPRINT("Reboot from ZCB_FinishFwUpdate\n");
-    DPRINT("Now telling the bootloader new image to boot install\n");
     reboot_and_install();
   }
 
@@ -1275,7 +1229,6 @@ static void ZCB_FinishFwUpdate(TRANSMISSION_RESULT *pTransmissionResult)
    * in case of buffered packets or ACK/NACK/RES that needs to be send.
    */
   zpal_pm_stay_awake(m_radioPowerLock, OTA_AWAKE_PERIOD_GRACEFUL_OFF);
-  DPRINT(" --> OTA_UTIL.C TURNED OFF DEVICE! ---\n");
 }
 
 /// Cancel timer for retries on Get next firmware update frame.
@@ -1292,40 +1245,29 @@ TimerCancelFwUpdateFrameGet(void)
 /// Callback on timeout on Get next firmware update frame.
 /// It retry to Send a new Get frame.
 /// @param pTimer Fw Update Frame Get timer
-static void ZCB_TimerOutFwUpdateFrameGet(SSwTimer *pTimer)
-{
-  DPRINTF("Timer expired. Send next Md Get CMD. %d retries made already\n", myOta.fw_numOfRetries);
-
-  if (useMultiFrames())
-  {
+static void ZCB_TimerOutFwUpdateFrameGet(SSwTimer* pTimer)
+{  
+  if (useMultiFrames()) {
     zaf_transport_resume();
   }
   if (FIRMWARE_UPDATE_MAX_RETRY > ++myOta.fw_numOfRetries)
-  {
-    DPRINTF("Send MD GET (same or next report number), reportNo = %d\n", myOta.firmwareUpdateReportNumberPrevious + 1);
-
+  {   
     zpal_feed_watchdog();
-    if (JOB_STATUS_SUCCESS == CmdClassFirmwareUpdateMdGet(&myOta.rxOpt,
-                                                          myOta.firmwareUpdateReportNumberPrevious + 1,
-                                                          ZCB_CmdClassFwUpdateMdGet))
-    {
-      DPRINT("FW Md Get CMD queued for tx\n");
-      /// FW Md Get CMD queued - SendDataAbort can be called if a Report is received prior to Ack for MdGet has been received
+    if (JOB_STATUS_SUCCESS == CmdClassFirmwareUpdateMdGet( &myOta.rxOpt,
+                                                           myOta.firmwareUpdateReportNumberPrevious + 1,
+                                                           ZCB_CmdClassFwUpdateMdGet))
+    {      
       myOta.MdGetDone = false;
     }
     else
-    {
-      DPRINT("Failed to queue FW Md Get CMD tx. Md Get timer reset for retry.\n");
-      /// Start retry timer as Job could not be queued
+    {     
       timerFwUpdateFrameGetStart(pTimer);
     }
   }
   else
-  {
-    DPRINT("FW Md Get CMD send retry limit is hit.\n");
+  {    
     if (FIRMWARE_UPDATE_MD_STATUS_REPORT_SUCCESSFULLY_V5 == myOta.statusReport)
-    {
-      // If we haven't set status value already, set it now.
+    {   
       myOta.statusReport = FIRMWARE_UPDATE_MD_STATUS_REPORT_UNABLE_TO_RECEIVE_V5;
     }
     handleEvent(FW_EVENT_MAX_RETRIES_REACHED); // This will send the status report.
@@ -1340,7 +1282,6 @@ TimerStartFwUpdateFrameGet(void)
   if (ESWTIMER_STATUS_FAILED == timerStatus)
   {
     /* No timer! we update without a timer for retries */
-    DPRINT("Failed to start timerFwUpdateFrameGetStart\n");
     ASSERT(0);
   }
 }
@@ -1400,9 +1341,7 @@ bool CC_FirmwareUpdate_ActivationSet_handler(
   DPRINTF("\n firmwareId: %4x", firmwareId);
   // Delay the call of zpal_bootloader_reboot_and_install()
   // so we can transmit the ack or routed ack first
-  if (ESWTIMER_STATUS_FAILED == TimerStart(&myOta.timerOtaSuccess, 100))
-  {
-    DPRINT("Failed to delay OTA!");
+  if(ESWTIMER_STATUS_FAILED == TimerStart(&myOta.timerOtaSuccess, 100)) {
     handleEvent(FW_EVENT_START_FW_INSTALL);
   }
   else
@@ -1427,16 +1366,10 @@ static void handleEvent(uint8_t event)
     // Check if event exists in transition table
     if (OTA_transition_table[i].event == event)
     {
-      DPRINTF("%s[%d]: Event %s\n", __func__,
-              i,
-              getEventAsString(event));
       // Check if event is defined for current state
       if (OTA_transition_table[i].state == myOta.currentState)
       {
         // Correct state-event combination found. Do Action and set new state.
-        DPRINTF("%s: state %s ---> %s\n", __func__,
-                getStateAsString(OTA_transition_table[i].state),
-                getStateAsString(OTA_transition_table[i].new_state));
         fw_action fwaction = OTA_transition_table[i].action;
         fwaction();
         myOta.currentState = OTA_transition_table[i].new_state;
@@ -1446,17 +1379,10 @@ static void handleEvent(uint8_t event)
       {
         // State doesn't match. Check if there is another entry
         // with the same event, but another state
-        DPRINTF("%s: State %s doesn't match. Continue.\n",
-                __func__,
-                getStateAsString(OTA_transition_table[i].state));
       }
     }
   }
   // Reached the end of the loop without finding matching state/event pair.
-  DPRINTF("%s: Event %s doesn't exist or not expected in the current state %s. Ignore.\n",
-          __func__,
-          getEventAsString(event),
-          getStateAsString(myOta.currentState));
   // Ignore invalid frame and continue.
   // For more strict control, comment out next line.
   // zpal_reboot();
@@ -1465,7 +1391,6 @@ static void handleEvent(uint8_t event)
 /// Sends FW Update MD Get
 static void fw_action_send_get(void)
 {
-  DPRINTF(">> %s()\n", __func__);
 
   resetReceivedReportsData();
   myOta.fw_numOfRetries = 0;
@@ -1481,7 +1406,6 @@ static void fw_action_send_get(void)
 /// Handles sending FW Update Request Report.
 static void fw_action_send_req_report(void)
 {
-  DPRINTF(">> %s(), requestReport status: %d\n", __func__, myOta.requestReport);
 
   if (FIRMWARE_UPDATE_MD_REQUEST_REPORT_VALID_COMBINATION_V5 == myOta.requestReport)
   {
@@ -1494,7 +1418,6 @@ static void fw_action_send_req_report(void)
 /// OTA done. Sends FW Update Status Report.
 static void fw_action_send_status_report()
 {
-  DPRINTF(">> %s(), send status report[%d] and end.\n", __func__, myOta.statusReport);
 
   // OTA should be finished after this point. Send Status report.
   // SendFirmwareUpdateStatusReport() will also stop any running timers
@@ -1504,7 +1427,6 @@ static void fw_action_send_status_report()
 /// Verifies image and sends FW Update Status Report.
 static void fw_action_verify_image(void)
 {
-  DPRINTF(">> %s() \n", __func__);
   resetReceivedReportsData();
   if (myOta.fwExtern != 0)
   {
@@ -1522,7 +1444,6 @@ static void fw_action_verify_image(void)
     }
     else
     {
-      DPRINT("FIRMWARE_UPDATE_MD_STATUS_REPORT_DOES_NOT_MATCH_THE_FIRMWARE_TARGET_V5");
       myOta.finishStatus = OTA_STATUS_ABORT;
       myOta.statusReport = FIRMWARE_UPDATE_MD_STATUS_REPORT_DOES_NOT_MATCH_THE_FIRMWARE_TARGET_V5;
       ota_data_send_end(OTA_ERROR);
@@ -1533,13 +1454,11 @@ static void fw_action_verify_image(void)
 
 static void fw_action_reboot_and_Install(void)
 {
-  DPRINTF(">> %s() \n", __func__);
   reboot_and_install();
 }
 /// No action needed.
 static void fw_action_none(void)
 {
-  DPRINTF(">> %s() - Nothing to do.\n", __func__);
 }
 
 #ifdef DEBUGPRINT
@@ -1605,10 +1524,6 @@ uint8_t getFWUpdateMDGetNumberOfReports()
   // If some received report is invalid, then next MD Get should request as many reports,
   // as it is needed to fill mdReportsStorage completely.
 
-  DPRINTF(">> %s() - Ask for %d reports. Received so far: %d\n",
-          __func__,
-          mdGetNumberOfReports - myOta.reportsReceived,
-          myOta.reportsReceived);
 
   return mdGetNumberOfReports - myOta.reportsReceived;
 }
@@ -1672,7 +1587,6 @@ void cancel_ota_report(void)
 /// or entire transfer is complete.
 static void resetReceivedReportsData()
 {
-  DPRINTF(">> %s() - reset data\n", __func__);
   myOta.reportsReceived = 0;
   memset(mdReportsStorage, 0x00, sizeof(mdReportsStorage));
 }

@@ -55,7 +55,6 @@ void ZCB_GetDateTimeCallback(SSwTimer *pTimer)
       get_date = true;
       if (false == zaf_event_distributor_enqueue_app_event(EVENT_APP_GET_DATE))
       {
-        DPRINT("\r\n** Get Date  command sent FAILED\r\n");
       }
       TimerStop(&DateTimeGetTimer);
       TimerStart(&DateTimeGetTimer, TIME_GET_ONCE_INTERVAL_SEC * 1000);
@@ -64,8 +63,7 @@ void ZCB_GetDateTimeCallback(SSwTimer *pTimer)
     {
       get_time = true;
       if (false == zaf_event_distributor_enqueue_app_event(EVENT_APP_GET_TIME))
-      {
-        DPRINT("\r\n** Get Time command sent FAILED\r\n");
+      {        
       }
       TimerStop(&DateTimeGetTimer);
     }

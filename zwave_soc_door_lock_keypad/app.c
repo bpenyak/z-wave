@@ -82,13 +82,12 @@ ZW_APPLICATION_STATUS ApplicationInit(EResetReason_t eResetReason)
 
   UNUSED(eResetReason);
 
-  DPRINT("Enabling watchdog\n");
   zpal_enable_watchdog(true);
 
 #ifdef DEBUGPRINT
   zpal_debug_init();
   DebugPrintConfig(m_aDebugPrintBuffer, sizeof(m_aDebugPrintBuffer), zpal_debug_output);
-  DebugPrintf("ApplicationInit eResetReason = %d\n", eResetReason);
+  //DebugPrintf("ApplicationInit eResetReason = %d\n", eResetReason);
 #endif
 
   RadioConfig = zaf_get_radio_config();
@@ -104,8 +103,6 @@ ZW_APPLICATION_STATUS ApplicationInit(EResetReason_t eResetReason)
   {
     ZW_SetMfgTokenDataCountryRegion((void *)&RadioConfig->eRegion);
   }
-
-  DPRINTF("Rf region: %d\n", RadioConfig->eRegion);
 
   /*************************************************************************************
    * CREATE USER TASKS  -  ZW_ApplicationRegisterTask() and ZW_UserTask_CreateTask()
@@ -181,7 +178,6 @@ void ApplicationTask(SApplicationHandles *pAppHandles)
 
   // Wait for and process events
 
-  DPRINT("DoorLockKeyPad Event processor Started\r\n");
   for (;;)
   {
     if (!zaf_event_distributor_distribute())
@@ -197,7 +193,6 @@ void ApplicationTask(SApplicationHandles *pAppHandles)
  */
 void zaf_event_distributor_app_event_manager(const uint8_t event)
 {
-  DPRINTF("zaf_event_distributor_app_event_manager Ev: %d\r\n", event);
 
   switch (event)
   {

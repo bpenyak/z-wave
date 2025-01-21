@@ -113,12 +113,10 @@ bool cc_battery_check_level_changed(void)
   if (EINCLUSIONSTATE_EXCLUDED == ZAF_GetInclusionState())
   {
     // We are not network included. Nothing to do.
-    DPRINTF("\r\n%s: Not included\r\n", __func__);
     return false;
   }
 
   currentBatteryLevel = CC_Battery_BatteryGet_handler(ENDPOINT_ROOT);
-  DPRINTF("\r\n%s: Current Level=%d, Last reported level=%d\r\n", __func__, currentBatteryLevel, BatteryData.lastReportedBatteryLevel);
 
   if ((currentBatteryLevel == BatteryData.lastReportedBatteryLevel) ||
       (currentBatteryLevel == BatteryData.lastReportedBatteryLevel + cc_battery_config_get_reporting_decrements())) // Hysteresis

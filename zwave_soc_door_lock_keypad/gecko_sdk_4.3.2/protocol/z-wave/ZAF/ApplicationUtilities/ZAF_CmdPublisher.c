@@ -76,7 +76,6 @@ STATIC_ASSERT(ZAF_CP_STORAGE_SIZE(15) == offsetof(s_ZAF_CP_Context_t, subscriber
 
 CP_Handle_t ZAF_CP_Init(void *pStorage, uint8_t numSubscribers)
 {
-  DPRINTF("%s\n", __func__);
   s_ZAF_CP_Context_t *pCtx = (s_ZAF_CP_Context_t *) pStorage;
   pCtx->cmdSubscriberListLength = numSubscribers;
 
@@ -144,8 +143,6 @@ void ZAF_CP_CommandPublish(CP_Handle_t handle, void* pRxPackage)
   for (int i = 0; i < pContext->cmdSubscriberListLength; i++)
   {
     SZwaveReceivePackage* pZwRxPackage = (SZwaveReceivePackage*) pRxPackage;
-//    DPRINTF("Entry %d type: %d, CmdClass: %#02x Cmd: %#02x\n", i, pContext->subscriberList[i].type,
-//            pContext->subscriberList[i].CmdClass, pContext->subscriberList[i].Cmd);
     switch (pContext->subscriberList[i].type)
     {
       case CP_SUBSCRIBER_TYPE_ALL:
@@ -344,8 +341,6 @@ static uint8_t SizeofSubscribersList(CP_Handle_t handle)
  */
 static bool validityCheck(s_ZAF_CP_Subscriber_t* subscriber)
 {
-//  DPRINTF("%s type: %d, CC:%#02x, Cmd: %#02x, function: %p\n",
-//          __func__, subscriber->type, subscriber->CmdClass, subscriber->Cmd, subscriber->pFunction);
   if ((NULL == subscriber->pFunction) ||
       (CP_SUBSCRIBER_TYPE_CC == subscriber->type && !subscriber->CmdClass) ||
       (CP_SUBSCRIBER_TYPE_CMD == subscriber->type && (!subscriber->Cmd || !subscriber->CmdClass)))

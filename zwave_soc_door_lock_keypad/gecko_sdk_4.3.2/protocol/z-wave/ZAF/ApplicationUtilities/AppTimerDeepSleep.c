@@ -57,14 +57,12 @@ extern bool g_deepSleepTimersLoaded;
 /* This function will be called in the correct task context */
 void AppTimerDeepSleepCallbackWrapper(SSwTimer* pTimer)
 {
-  DPRINTF("AppTimerDeepSleepCallbackWrapper timerId=%d\n", pTimer->Id);
   AppTimerDeepSleepPersistentSaveAll();
 
   ASSERT(g_AppTimer.DeepSleepPersistent[pTimer->Id] && g_AppTimer.pDeepSleepCallback[pTimer->Id]);
 
   if (g_AppTimer.pDeepSleepCallback[pTimer->Id])
   {
-    DPRINTF("Calling g_AppTimer.pDeepSleepCallback[%d] = %p\n", pTimer->Id, g_AppTimer.pDeepSleepCallback[pTimer->Id]);
     (g_AppTimer.pDeepSleepCallback[pTimer->Id])(pTimer);
   }
 }
@@ -90,7 +88,6 @@ bool AppTimerDeepSleepPersistentRegister(SSwTimer* pTimer,
   if (count >= MAX_NUM_PERSISTENT_APP_TIMERS)
   {
     /* All timer retention registers are taken */
-    DPRINTF("AppTimerDeepSleepPersistentRegister: Max number of registrations exceeded (%d)\n", MAX_NUM_PERSISTENT_APP_TIMERS);
     return false;
   }
 
@@ -103,7 +100,6 @@ bool AppTimerDeepSleepPersistentRegister(SSwTimer* pTimer,
                                                       bAutoReload,
                                                       AppTimerDeepSleepCallbackWrapper);
 
-  DPRINTF("AppTimerDeepSleepPersistentRegister() id=%d pCallback=%p\n", pTimer->Id, pCallback);
   if (status == ESWTIMERLIAISON_STATUS_SUCCESS)
   {
     g_AppTimer.DeepSleepPersistent[pTimer->Id] = true;
@@ -117,7 +113,6 @@ bool AppTimerDeepSleepPersistentRegister(SSwTimer* pTimer,
 
 ESwTimerStatus AppTimerDeepSleepPersistentStart(SSwTimer* pTimer, uint32_t iTimeout)
 {
-  DPRINTF("AppTimerDeepSleepPersistentStart() id=%d, timeout=%u\n", pTimer->Id, iTimeout);
   ESwTimerStatus status = TimerStart(pTimer, iTimeout);
   AppTimerDeepSleepPersistentSaveAll();
   return status;
@@ -126,7 +121,6 @@ ESwTimerStatus AppTimerDeepSleepPersistentStart(SSwTimer* pTimer, uint32_t iTime
 
 ESwTimerStatus AppTimerDeepSleepPersistentRestart(SSwTimer* pTimer)
 {
-  DPRINTF("AppTimerDeepSleepPersistentRestart() id=%d\n", pTimer->Id);
   ESwTimerStatus status = TimerRestart(pTimer);
   AppTimerDeepSleepPersistentSaveAll();
   return status;
@@ -135,7 +129,6 @@ ESwTimerStatus AppTimerDeepSleepPersistentRestart(SSwTimer* pTimer)
 
 ESwTimerStatus AppTimerDeepSleepPersistentStop(SSwTimer* pTimer)
 {
-  DPRINTF("AppTimerDeepSleepPersistentStop() id=%d\n", pTimer->Id);
   ESwTimerStatus status = TimerStop(pTimer);
   AppTimerDeepSleepPersistentSaveAll();
   return status;
@@ -193,7 +186,6 @@ void AppTimerDeepSleepPersistentSaveAll(void)
   uint32_t taskTickCount = xTaskGetTickCount();
   zpal_retention_register_write(TASKTICK_AT_SAVETIMERS_RETENTION_REGISTER, taskTickCount);
 
-  DPRINTF("AppTimerDeepSleepPersistentSaveAll tick: %u\n", taskTickCount);
 
   for (uint32_t timerId = 0; timerId < MAX_NUM_APP_TIMERS; timerId++)
   {
@@ -204,7 +196,6 @@ void AppTimerDeepSleepPersistentSaveAll(void)
 
       TimerGetMsUntilTimeout(pTimer, taskTickCount, &timerValue_ms);
 
-      DPRINTF("Saving value for timer %d: %u (0x%x) ms\n", timerId, timerValue_ms, timerValue_ms);
 
       zpal_retention_register_write(reg, timerValue_ms);
       reg++;
@@ -242,10 +233,8 @@ void AppTimerDeepSleepPersistentLoadAll(EResetReason_t resetReason)
 
   /* Read the task tick values saved before sleeping in Deep Sleep */
   zpal_retention_register_read(TASKTICK_AT_POWERDOWN_RETENTION_REGISTER, &tickValueAtPowerDown);
-  DPRINTF("Loaded tickValueAtPowerDown: %u\n", tickValueAtPowerDown);
 
   zpal_retention_register_read(TASKTICK_AT_SAVETIMERS_RETENTION_REGISTER, &tickValueAtSaveTimers);
-  DPRINTF("Loaded tickValueAtSaveTimers: %u\n", tickValueAtSaveTimers);
 
   if ((0 == tickValueAtPowerDown) || (0 == tickValueAtSaveTimers))
   {
@@ -271,7 +260,6 @@ void AppTimerDeepSleepPersistentLoadAll(EResetReason_t resetReason)
   elapsedMsFromTimerValueSave = elapsedMsFromSaveTimerValuesToSleep +
                                 GetCompletedSleepDurationMs();
 
-  DPRINTF("elapsedMsFromTimerValueSave=%u\n", elapsedMsFromTimerValueSave);
 
   /* Read saved timer values from retention registers into array
    * while looking for smallest value larger than savedBeforePowerdownMs */
@@ -284,7 +272,6 @@ void AppTimerDeepSleepPersistentLoadAll(EResetReason_t resetReason)
       {
         SSwTimer *pTimer = g_AppTimer.aTimerPointerArray[timerId];
 
-        DPRINTF("Loaded value for timer %d: %u ms\n", timerId, savedTimerValue);
 
         /* We don't expect any timer to expire before power down without being restarted */
         ASSERT(savedTimerValue > elapsedMsFromSaveTimerValuesToSleep);
@@ -300,7 +287,6 @@ void AppTimerDeepSleepPersistentLoadAll(EResetReason_t resetReason)
           durationDiffMs = 0;
         }
 
-        DPRINTF("durationDiffMs=%u\n", durationDiffMs);
 
         /* If the timer timeout is within APP_TIMER_TRIGGER_DELTA_MS milliseconds
          * of the wakeup time - no matter if the wakeup was caused by an RTCC
@@ -313,7 +299,6 @@ void AppTimerDeepSleepPersistentLoadAll(EResetReason_t resetReason)
          */
         if (durationDiffMs < APP_TIMER_TRIGGER_DELTA_MS)
         {
-          DPRINTF("Timer %d has expired. Activating callback.\n", timerId);
 
           /* Activate the callback for the expired timer (for Deep Sleep persistent timer
            * this will call the wrapper AppTimerDeepSleepCallcackWrapper that will call
@@ -330,7 +315,6 @@ void AppTimerDeepSleepPersistentLoadAll(EResetReason_t resetReason)
           if ((UINT32_MAX != savedTimerValue) && (elapsedMsFromTimerValueSave < savedTimerValue))
           {
             uint32_t newTimerValue = savedTimerValue - elapsedMsFromTimerValueSave;
-            DPRINTF("Setting timer %d to %u ms\n", timerId, newTimerValue);
             /* We call TimerStart() here instead of AppTimerDeepSleepPersistentStart()
              * to avoid AppTimerDeepSleepPersistentSaveAll() being called multiple
              * times. Instead we call AppTimerDeepSleepPersistentSaveAll() once for
@@ -372,7 +356,6 @@ void AppTimerDeepSleepPersistentResetStorage(void)
   uint32_t first       = AppTimerDeepSleepGetFirstRetentionRegister();
   uint32_t last        = AppTimerDeepSleepGetLastRetentionRegister();
 
-  DPRINTF("\nResetDeepSleepPersistentAppTimerStorage first=%u, last=%ux\n", first, last);
 
   ASSERT(first < last);
   for (uint32_t reg = first; reg <= last; reg++)

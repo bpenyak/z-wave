@@ -183,20 +183,17 @@ void cc_door_lock_handle_set(bool pressed)
 {
   door_lock_hw.handle_pressed = pressed;
   Board_SetLed(DOOR_HANDLE_STATUS_LED, pressed ? LED_ON : LED_OFF);
-  DPRINTF("Handle %s\r\n", pressed ? "pressed" : "not pressed");
 }
 
 void cc_door_lock_latch_set(bool opened)
 {
   door_lock_hw.latch_closed = !opened;
-  DPRINTF("Latch %s\r\n", opened ? "open" : "false");
 }
 
 void cc_door_lock_bolt_set(bool locked)
 {
   door_lock_hw.bolt_unlocked = !locked;
   Board_SetLed(BOLT_STATUS_LED, locked ? LED_ON : LED_OFF);
-  DPRINTF("Bolt %s\r\n", locked ? "locked" : "unlocked");
 }
 
 bool door_lock_hw_bolt_is_unlocked()
@@ -257,10 +254,6 @@ CC_Battery_BatteryGet_handler(uint8_t endpoint)
 
 uint8_t cc_door_lock_mode_hw_change(door_lock_mode_t mode)
 {
-  DPRINTF("%s(): Switch to %s mode %#02x\r\n",
-          __func__,
-          (DOOR_MODE_SECURED == mode) ? "Secured" : "Unsecured",
-          mode);
   // Timed change happened - simulate timed hardware operation
   // This will also stop any active session
   door_lock_operation_set_timer.dummy[0] = (uint8_t)mode;

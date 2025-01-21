@@ -124,7 +124,6 @@ SaveStatus(void)
  */
 e_cmd_handler_return_code_t CC_DoorLock_ConfigurationSet_handler(cc_door_lock_configuration_t *pData)
 {
-  DPRINT("Door Lock Configuration Set\n");
 
   // Ignore handles from the incomming frame which aren't supported by the application
   uint8_t inside_handles_to_set = cc_door_lock_get_supported_inside_handles() & pData->insideDoorHandleMode;
@@ -242,7 +241,6 @@ operation_report_condition_get()
     condition |= CC_DOOR_LOCK_LATCH_FLAG;
   }
 
-  DPRINTF("SetCondition con = %d\r\n", condition);
   return condition;
 }
 
@@ -426,10 +424,6 @@ CC_DoorLock_operation_report_stx(zaf_tx_options_t *tx_options, void *pData)
 {
   UNUSED(pData);
   UNUSED(tx_options);
-  DPRINTF("* %s() *\n"
-          "\ttxOpt.src = %d\n"
-          "\ttxOpt.options %#02x\n",
-          __func__, tx_options->source_endpoint, tx_options->tx_options);
 
   /* Prepare payload for report */
 
@@ -447,10 +441,6 @@ CC_DoorLock_operation_report_ipc_stx(zaf_tx_options_t *tx_options, void *pData)
 {
   UNUSED(pData);
   UNUSED(tx_options);
-  DPRINTF("* %s() *\n"
-          "\ttxOpt.src = %d\n"
-          "\ttxOpt.options %#02x\n",
-          __func__, tx_options->source_endpoint, tx_options->tx_options);
 
   /* Prepare payload for report */
 
@@ -481,7 +471,6 @@ static uint8_t get_inside_outside_door_handle_mode(door_lock_mode_t mode)
 void CC_DoorLock_SetOutsideDoorHandleState(cc_door_lock_handle_t handle)
 {
   UNUSED(handle); // Only one handle is supported
-  DPRINTF("Set outsideDoorHandleState %d\r\n", handle);
 
   // Handle pressed
   cc_door_lock_handle_set(true);
@@ -501,7 +490,6 @@ void CC_DoorLock_SetOutsideDoorHandleState(cc_door_lock_handle_t handle)
 void CC_DoorLock_ClearOutsideDoorHandleState(cc_door_lock_handle_t handle)
 {
   UNUSED(handle); // Only one handle is supported
-  DPRINTF("Clear outsideDoorHandleState %d\r\n", handle);
 
   // Handle released
   cc_door_lock_handle_set(false);

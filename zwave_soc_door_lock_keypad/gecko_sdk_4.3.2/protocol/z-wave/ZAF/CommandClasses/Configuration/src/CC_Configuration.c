@@ -492,7 +492,6 @@ cc_configuration_command_get(RECEIVE_OPTIONS_TYPE_EX *pRxOpt,
 #endif
   uart_set_data_to_queue_from_z_to_s(conf_data);
   set_rx_opt(pRxOpt);
-
   return RECEIVED_FRAME_STATUS_SUCCESS;
 }
 

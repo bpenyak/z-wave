@@ -56,7 +56,6 @@ bool AppTimerRegister(
                                                       bAutoReload,
                                                       pCallback);
 
-  DPRINTF("AppTimerRegister() id=%d\n", pTimer->Id);
 
   // Do not fail if timer is already registered, just return
   if (status == ESWTIMERLIAISON_STATUS_ALREADY_REGISTRERED)

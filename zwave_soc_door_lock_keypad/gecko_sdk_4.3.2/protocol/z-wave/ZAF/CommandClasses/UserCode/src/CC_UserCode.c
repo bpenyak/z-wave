@@ -254,11 +254,6 @@ CC_UserCode_Set_handler(
     ASSERT(status);
   }
 
-  for (i = 0; i < len; i++)
-  {
-    DPRINTF("%d", *(pUserCode + i));
-  }
-  DPRINT("\r\n");
   return E_CMD_HANDLER_RETURN_CODE_HANDLED;
 }
 
@@ -295,13 +290,6 @@ bool CC_UserCode_Report_handler(
   if (USERCODE_MAX_LEN >= *pLen)
   {
     memcpy(pUserCode, userCodeData.userCode, *pLen);
-
-    DPRINT("hCmdUC_Report = ");
-    for (size_t i = 0; i < *pLen; i++)
-    {
-      DPRINTF("%d", *(pUserCode + i));
-    }
-    DPRINT("\r\n");
     return true;
   }
   return false;
@@ -318,21 +306,17 @@ void CC_UserCode_reset_data(void)
   userCodeDefaultData.userCodeLen = sizeof(defaultUserCode);
   memcpy(userCodeDefaultData.userCode, defaultUserCode, userCodeDefaultData.userCodeLen);
 
-  // status = CC_UserCode_Write(1, &userCodeDefaultData);
   status = true;
   ASSERT(status);
 
-  if (CC_USER_CODE_MAX_IDS > 1)
-  {
-    for (i = 1; i < CC_USER_CODE_MAX_IDS; i++)
-    {
-      userCodeDefaultData.user_id_status = USER_ID_AVAILABLE;
-      userCodeDefaultData.userCodeLen = sizeof(defaultUserCode);
-      memset(userCodeDefaultData.userCode, 0xFF, userCodeDefaultData.userCodeLen);
-      // status = CC_UserCode_Write(i + 1, &userCodeDefaultData);
-      status = true;
-      ASSERT(status);
-    }
+  if (CC_USER_CODE_MAX_IDS > 1) {
+  for (i = 1; i < CC_USER_CODE_MAX_IDS; i++) {
+  userCodeDefaultData.user_id_status = USER_ID_AVAILABLE;
+  userCodeDefaultData.userCodeLen = sizeof(defaultUserCode);
+  memset(userCodeDefaultData.userCode, 0xFF, userCodeDefaultData.userCodeLen);
+  status = true;
+  ASSERT(status);
+  }
   }
 }
 

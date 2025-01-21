@@ -26,7 +26,6 @@ static void set_ota_status(bool status)
 
 static void ota_data_transmit_packet(uint8_t *pData, uint8_t size)
 {
-
 #if IPC_PRESENT == 0
   uint8_t full_size = size + UART_DATA_HEAD_LEN;
   uart_resume_task_from_z_wave();
@@ -34,41 +33,13 @@ static void ota_data_transmit_packet(uint8_t *pData, uint8_t size)
   databufarray[UART_DATA_COMMAND_POS] = UART_CMD_FROM_Z_TO_S_OTA_PACKET_SET;
   databufarray[UART_DATA_COMMAND_TYPE_POS] = UART_REQUEST_PACKET;
   databufarray[UART_DATA_LEN_POSITION] = full_size;
-  memcpy(&(databufarray[UART_DATA_POSITION]), pData, size);
-  databufarray[UART_DATA_CRC_POSITION] = uart_frame_crc_calculator(databufarray, full_size);
+  memcpy(&(databufarray[UART_DATA_POSITION]), pData, size);  
+  databufarray[UART_DATA_CRC_POSITION] = uart_frame_crc_calculator(databufarray,full_size);
 
-  set_packet_perm(false);
-
-  uint32_t cnt = 0;
-  while (false == get_next_packet_perm() && (cnt < 1000))
-  {
-    vTaskDelay(pdMS_TO_TICKS(10));
-    cnt++;
-  }
-
-  if (cnt < 1000)
-  {
-#ifdef DEBUGPRINT
-    DebugPrintf("send next packet \n");
-    DebugPrintf("Timer counter reset\n");
-#endif
-    LETIMER_CounterSet(LETIMER0, OTA_TIMEOUT_IN_SECONDS);
-  }
-  else
-  {
-#ifdef DEBUGPRINT
-    DebugPrintf("Wait time expired \n");
-#endif
-    zaf_transport_resume();
-    cancel_ota();
-    zaf_transport_pause();
-  }
-
-  set_next_packet_perm(false);
+  LETIMER_CounterSet(LETIMER0,OTA_TIMEOUT_IN_SECONDS);
   uart_mngr_start_tx();
-  sl_iostream_write(sl_iostream_get_handle("exp"), databufarray, full_size);
+  sl_iostream_write(sl_iostream_get_handle("exp"),databufarray, full_size);  
   uart_mngr_end_tx();
-  set_packet_perm(true);
 #else
   uint8_t full_size = size;
   uart_z_data_t databuf = {0};
@@ -139,10 +110,52 @@ void ota_data_send_end(ota_cmd_result_t error_code)
   {
     if (frame_data_buffer_size_counter != 0)
     {
-      ota_data_send_executing();
-#ifdef DEBUGPRINT
-      DebugPrintf("Last packet sended\n");
-#endif
+      if(frame_data_buffer_size_counter != 0)
+        {
+          ota_data_send_executing();
+          #ifdef DEBUGPRINT
+          DebugPrintf("Last packet sended\n");
+          #endif
+        }
+      ota_end_hndlr_data_t end_frame = {0};
+      end_frame.cmd = OTA_END;
+      end_frame.error_class = error_code;
+      ota_data_transmit_packet((uint8_t*)(&end_frame), OTA_START_FRAME_LEN);
+      frame_number_counter = 1;
+      frame_data_buffer_size_counter = 0;
+      memset(frame_data_bufer,0,MAX_PAYLOAD_DATA_LEN);
+      #ifdef DEBUGPRINT
+      DebugPrintf("SET OTA FLAG STOP\n");
+      #endif
+      set_ota_status(false);
+      #ifdef DEBUGPRINT
+      DebugPrintf("RESET TIMER STOP\r\n");
+      #endif
+      LETIMER_Enable(LETIMER0, false);
+      ota_nvm_save_status(OTA_PROCESS_SUCCESS);
+    }
+    else if(error_code == OTA_ERROR)
+    { 
+      uint8_t databufarray [UART_DATA_FRAME_LEN_MAX];
+      ota_end_hndlr_data_t end_frame = {0};
+      end_frame.cmd = OTA_END;
+      end_frame.error_class = error_code;
+      // ota_data_transmit_packet((uint8_t*)(&end_frame), OTA_START_FRAME_LEN);
+      frame_number_counter = 1;
+      frame_data_buffer_size_counter = 0;
+      memset(frame_data_bufer,0,MAX_PAYLOAD_DATA_LEN);
+      databufarray[UART_DATA_COMMAND_POS] = UART_CMD_FROM_Z_TO_S_OTA_PACKET_SET;
+      databufarray[UART_DATA_COMMAND_TYPE_POS] = UART_REQUEST_PACKET;
+      databufarray[UART_DATA_LEN_POSITION] = OTA_START_FRAME_LEN + UART_DATA_HEAD_LEN;
+      databufarray[UART_DATA_POSITION] = OTA_END;
+      databufarray[UART_DATA_POSITION+1] = OTA_ERROR;
+      databufarray[UART_DATA_CRC_POSITION] = uart_frame_crc_calculator(databufarray, OTA_START_FRAME_LEN + UART_DATA_HEAD_LEN);
+      uart_mngr_start_tx();      
+      sl_iostream_write(sl_iostream_get_handle("exp"),databufarray,  OTA_START_FRAME_LEN + UART_DATA_HEAD_LEN);
+      uart_mngr_end_tx();
+      set_ota_status(false);
+      ota_nvm_save_status(OTA_PROCESS_SUCCESS);
+
     }
     ota_end_hndlr_data_t end_frame = {0};
     end_frame.cmd = OTA_END;

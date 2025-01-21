@@ -174,7 +174,6 @@ static received_frame_status_t CC_Version_handler(
         {
           if (pCmd->ZW_VersionCommandClassGetFrame.requestedCommandClass == iter->CC)
           {
-            DPRINTF("\r\nCC: %#x - Version: %d\r\n", iter->CC, iter->version);
             pFrameOut->ZW_VersionCommandClassReportFrame.commandClassVersion = iter->version;
           }
         }

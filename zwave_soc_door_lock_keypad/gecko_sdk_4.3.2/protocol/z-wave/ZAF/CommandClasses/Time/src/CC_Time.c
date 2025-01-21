@@ -47,6 +47,7 @@ CC_Time_handler(
             return RECEIVED_FRAME_STATUS_FAIL;
         }
         zaf_transport_rx_to_tx_options(input->rx_options, &tx_options_temp);
+
         memset(&conf_data, 0, sizeof(uart_z_data_t));
         conf_data.z_wave_module = Z_WAWE_TIME_MODULE;
         conf_data.command = IPC_TIME_CLASS_DATE_GET;
