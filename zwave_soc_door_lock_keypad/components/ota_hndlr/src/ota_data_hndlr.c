@@ -79,6 +79,7 @@ void ota_data_send_start(uint8_t target)
   if (target != 0)
   {
     set_ota_status(true);
+    uart_stop_task();
   }
   else
   {
@@ -104,7 +105,7 @@ void ota_data_send_executing(void)
 }
 
 void ota_data_send_end(ota_cmd_result_t error_code)
-{
+{  
   ota_status_set(false);
   if (error_code == OTA_OK)
   {
@@ -120,6 +121,19 @@ void ota_data_send_end(ota_cmd_result_t error_code)
       ota_end_hndlr_data_t end_frame = {0};
       end_frame.cmd = OTA_END;
       end_frame.error_class = error_code;
+      volatile int counter = 0;
+      while(1)
+      {
+        if(get_ota_work_status())
+        {
+
+        }
+        if(counter > 1000000)
+        {
+          break;
+        }
+        ++counter;
+      }
       ota_data_transmit_packet((uint8_t*)(&end_frame), OTA_START_FRAME_LEN);
       frame_number_counter = 1;
       frame_data_buffer_size_counter = 0;
@@ -192,6 +206,7 @@ void ota_data_send_end(ota_cmd_result_t error_code)
     set_ota_status(false);
     ota_nvm_save_status(OTA_PROCESS_SUCCESS);
   }
+    uart_start_task();
 }
 
 void ota_data_send_error_after_reboot(void)

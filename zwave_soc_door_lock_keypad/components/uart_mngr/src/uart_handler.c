@@ -127,6 +127,7 @@ static uint8_t UARTDataProcStackBuffer[UART_HNDLR_DATA_PROC_TASK_STACK_SIZE];
 sl_iostream_t *exp_iostream = NULL;
 
 static bool timer_flag = false;
+static bool ipc_ota_flag = false;
 
 static SSwTimer UARTCommTimer;
 
@@ -175,17 +176,30 @@ NO_RETURN static void executeUARTRxTask(void)
 
     if (rec_data.rlen > 0)
     {
-      // sent_packet_perm = false;
-      ret = xQueueSend(UARTTxQueue, &rec_data, 10);
-      if (ret == pdFAIL)
-      {
-#ifdef DEBUGPRINT
-        DebugPrintf("Failed to send RX data to queue\n");
-#endif
+      if(ipc_ota_flag)
+      {        
+        int index;
+        for(index = 0; index < rec_data.rlen; ++index)
+        {
+          if(rec_data.rbuffer[index] == 0x21)
+          {            
+            DebugPrintf("!!!!!!!!! OTA ERROR from stm !!!!!!!!!\n");
+            vTaskDelay(pdMS_TO_TICKS(2000));
+            cancel_ota_report();
+            vTaskDelay(pdMS_TO_TICKS(2000));
+            zaf_transport_pause();
+            DebugPrintf("!!! OTA is terminated !!! \n");
+            vTaskDelay(pdMS_TO_TICKS(2000));
+            zpal_reboot();            
+          }
+        }
       }
-    }
-    // sent_packet_perm = true;
-    vTaskDelay(pdMS_TO_TICKS(UART_RX_TASK_DELAY_MS));
+      else
+      {
+        ret = xQueueSend(UARTTxQueue, &rec_data, 10);      
+      }
+    }    
+    vTaskDelay(pdMS_TO_TICKS(UART_RX_TASK_DELAY_MS*2));
   }
 }
 
@@ -314,7 +328,7 @@ NO_RETURN static void executeUARTDataProcTask(void)
   for (;;)
   {
     task_time_cnt += UART_DATA_PROC_TASK_DELAY_MS;
-
+    DebugPrintf("executeUARTDataProcTask\n");
     switch (data_proc_current_state)
     {
     case UART_DATA_PROC_IDLE:
@@ -1106,6 +1120,20 @@ void uart_suspend_task(void)
   zpal_pm_cancel(uart_ipc_lock);
 }
 
+void uart_start_task(void)
+{
+  vTaskResume(m_xUARTDataProcTask);
+  vTaskResume(m_xUARTDataHndlTask);
+  ipc_ota_flag = false;
+}
+
+void uart_stop_task(void)
+{
+  vTaskSuspend(m_xUARTDataProcTask);
+  vTaskSuspend(m_xUARTDataHndlTask);
+  ipc_ota_flag = true;
+}
+
 void uart_resume_task(void)
 {
   zpal_pm_stay_awake(uart_ipc_lock, UART_HNDLR_WAKE_UP_TIME_MS);
@@ -1239,7 +1267,7 @@ void uart_mngr_start_tx(void)
 
     }
 
-    if(count > 30000)
+    if(count > 15000)
     {
       break;
     }
