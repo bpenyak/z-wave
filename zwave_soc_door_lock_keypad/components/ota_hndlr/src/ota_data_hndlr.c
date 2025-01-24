@@ -79,7 +79,7 @@ void ota_data_send_start(uint8_t target)
   if (target != 0)
   {
     set_ota_status(true);
-    uart_stop_task();
+    uart_suspend_for_ota();
   }
   else
   {
@@ -206,7 +206,7 @@ void ota_data_send_end(ota_cmd_result_t error_code)
     set_ota_status(false);
     ota_nvm_save_status(OTA_PROCESS_SUCCESS);
   }
-    uart_start_task();
+    uart_resume_after_ota();
 }
 
 void ota_data_send_error_after_reboot(void)

@@ -127,7 +127,6 @@ static uint8_t UARTDataProcStackBuffer[UART_HNDLR_DATA_PROC_TASK_STACK_SIZE];
 sl_iostream_t *exp_iostream = NULL;
 
 static bool timer_flag = false;
-static bool ipc_ota_flag = false;
 
 static SSwTimer UARTCommTimer;
 
@@ -146,6 +145,12 @@ static bool uart_check_responce_packet_from_s(uart_command_data_t responce_data,
 static bool uart_data_from_s_parser(uart_command_data_t *data_from_s_to_z);
 static bool check_request_is_get_tupe(uart_command_data_t request_data);
 static bool uart_mngr_check_ota_terminate(uart_command_data_t responce_data);
+static bool uart_frame_crc_validator(uint8_t *data, uint8_t data_len);
+
+#define BUF_FOR_OTA_RESPONCE_SIZE 8
+static bool ipc_ota_flag = false;
+static uint8_t buf_for_ota_responce[BUF_FOR_OTA_RESPONCE_SIZE] = {0};
+static uint8_t data_len_in_ota_buf = 0;
 /****************************************************************
  * STATIC FUNCTIONS
  ***************************************************************/
@@ -164,6 +169,44 @@ static void uart_cut_data_frame(uint8_t *temp_command, uint8_t *rx_data, uint8_t
   memcpy(rx_data, temp_data, *data_len);
 }
 
+static void recognize_ota_error(uart_rx_data_t *rec_data)
+{
+  if(data_len_in_ota_buf >= BUF_FOR_OTA_RESPONCE_SIZE)
+  {
+    data_len_in_ota_buf = 0;
+  }
+
+  if(rec_data->rlen < BUF_FOR_OTA_RESPONCE_SIZE)
+  {
+    memcpy(&buf_for_ota_responce[data_len_in_ota_buf], rec_data->rbuffer, rec_data->rlen);
+    data_len_in_ota_buf += rec_data->rlen;        
+    if(buf_for_ota_responce[UART_DATA_COMMAND_POS] == UART_CMD_FROM_Z_TO_S_OTA_PACKET_SET)
+    {
+      if(uart_all_data_is_received(buf_for_ota_responce, data_len_in_ota_buf))
+      {
+        if(uart_frame_crc_validator(buf_for_ota_responce, UART_DATA_HEAD_LEN))
+        {
+          if (true == IS_BIT_SET(buf_for_ota_responce[UART_DATA_COMMAND_TYPE_POS], IPC_OTA_FW_ABORT_BIT_POSITION))
+          {
+            DebugPrintf("!!!STM TERMINATED OTA!!! \n");  
+            cancel_ota_report();
+            vTaskDelay(pdMS_TO_TICKS(2000));
+            cancel_ota();
+            vTaskDelay(pdMS_TO_TICKS(2000));
+            zpal_reboot();
+          }
+        }
+        memcpy(&buf_for_ota_responce, &buf_for_ota_responce[UART_DATA_HEAD_LEN], data_len_in_ota_buf-UART_DATA_HEAD_LEN);
+        data_len_in_ota_buf -= UART_DATA_HEAD_LEN;
+      }
+    }
+    else
+    {
+      memcpy(&buf_for_ota_responce, &buf_for_ota_responce[UART_DATA_COMMAND_TYPE_POS], --data_len_in_ota_buf);
+    }
+  }
+}
+
 NO_RETURN static void executeUARTRxTask(void)
 {
   uart_rx_data_t rec_data = {0};  
@@ -171,28 +214,13 @@ NO_RETURN static void executeUARTRxTask(void)
 
   for (;;)
   {
-    sl_iostream_read(exp_iostream, (void *)rec_data.rbuffer, SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE, (size_t *)&rec_data.rlen);
-    // CC_WakeUp_stayAwake3s();
+    sl_iostream_read(exp_iostream, rec_data.rbuffer, SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE, &rec_data.rlen);
 
     if (rec_data.rlen > 0)
     {
       if(ipc_ota_flag)
       {        
-        int index;
-        for(index = 0; index < rec_data.rlen; ++index)
-        {
-          if(rec_data.rbuffer[index] == 0x21)
-          {            
-            DebugPrintf("!!!!!!!!! OTA ERROR from stm !!!!!!!!!\n");
-            vTaskDelay(pdMS_TO_TICKS(2000));
-            cancel_ota_report();
-            vTaskDelay(pdMS_TO_TICKS(2000));
-            zaf_transport_pause();
-            DebugPrintf("!!! OTA is terminated !!! \n");
-            vTaskDelay(pdMS_TO_TICKS(2000));
-            zpal_reboot();            
-          }
-        }
+        recognize_ota_error(&rec_data);
       }
       else
       {
@@ -1120,18 +1148,19 @@ void uart_suspend_task(void)
   zpal_pm_cancel(uart_ipc_lock);
 }
 
-void uart_start_task(void)
+void uart_resume_after_ota(void)
 {
   vTaskResume(m_xUARTDataProcTask);
   vTaskResume(m_xUARTDataHndlTask);
   ipc_ota_flag = false;
 }
 
-void uart_stop_task(void)
+void uart_suspend_for_ota(void)
 {
   vTaskSuspend(m_xUARTDataProcTask);
   vTaskSuspend(m_xUARTDataHndlTask);
   ipc_ota_flag = true;
+  data_len_in_ota_buf = 0;
 }
 
 void uart_resume_task(void)
