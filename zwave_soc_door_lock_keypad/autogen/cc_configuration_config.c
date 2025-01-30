@@ -708,7 +708,7 @@ static const cc_config_parameter_metadata_t parameter_pool[] = {
   },
       {
     .number            = 36,
-    .next_number       = 0,
+    .next_number       = 37,
     .file_id           = ZAF_FILE_ID_CC_CONFIGURATION_WITH_OFFSET(35),
     .migration_handler = NULL,
 
@@ -720,6 +720,25 @@ static const cc_config_parameter_metadata_t parameter_pool[] = {
       .min_value.as_uint32 = 0x00,        //
       .max_value.as_uint32 = 0xffffffff,        //
       .default_value.as_uint32 = 0x00,    //
+      .flags.read_only = 0,
+      .flags.altering_capabilities = 0,
+      .flags.advanced = 0,
+    },
+  },  
+      {
+    .number            = 37,
+    .next_number       = 0,
+    .file_id           = ZAF_FILE_ID_CC_CONFIGURATION_WITH_OFFSET(36),
+    .migration_handler = NULL,
+
+    .attributes = {
+      .name = "Battery levels thresholds",
+      .info = "Battery levels thresholds",
+      .format = CC_CONFIG_PARAMETER_FORMAT_UNSIGNED_INTEGER,
+      .size = CC_CONFIG_PARAMETER_SIZE_32_BIT,
+      .min_value.as_uint32 = 0x00,        
+      .max_value.as_uint32 = 0xffffffff,        
+      .default_value.as_uint32 = 0x00,    
       .flags.read_only = 0,
       .flags.altering_capabilities = 0,
       .flags.advanced = 0,
