@@ -868,7 +868,9 @@ cc_configuration_command_get(  RECEIVE_OPTIONS_TYPE_EX *pRxOpt,
   conf_data.command = IPC_CONFIGURATION_CLASS_COMMAND_GET;
   conf_data.command_data_len = (cmdLength - IPC_CONFIGURATION_CLASS_COMMAND_GET_DATA_HEADER_LEN);
   conf_data.command_data[IPC_CONFIGURATION_CLASS_COMMAND_GET_DATA_POS] = parameter_number;
+  #ifdef DEBUGPRINT
   DebugPrintf("CONFIGURATION_CLASS GET is triggered \n");
+  #endif
   uart_set_data_to_queue_from_z_to_s(conf_data);
   set_rx_opt(pRxOpt);
   // end processing
@@ -1447,7 +1449,9 @@ cc_configuration_set(uint16_t parameter_number,  cc_config_parameter_value_t* ne
             conf_data.command = IPC_CONFIGURATION_CLASS_COMMAND_SET;
             conf_data.command_data_len = (size + IPC_CONFIGURATION_CLASS_COMMAND_GET_DATA_HEADER_LEN);
             //conf_data.command_data[IPC_CONFIGURATION_CLASS_COMMAND_GET_DATA_POS] = parameter_number;
+            #ifdef DEBUGPRINT
             DebugPrintf("CONFIGURATION_CLASS SET is triggered \n");
+            #endif
             memcpy(conf_data.command_data, (void*)(uint8_t*)&parameter_buffer.data_buffer.as_uint8_array, size);
             conf_data.command_data[size + IPC_CONFIGURATION_CLASS_COMMAND_SET_CMD_DATA_LEN_POS] = size;  
             conf_data.command_data[size + IPC_CONFIGURATION_CLASS_COMMAND_SET_CMD_NUMBER_POS] = parameter_number;

@@ -70,13 +70,17 @@ bool setting_hndrl_test(uint8_t * notifications)
       if (strstr((const char*)notifications, "smart"))
       {
         settings_set_learn_mode(false);
+        #ifdef DEBUGPRINT
         DebugPrintf("SYS reset \n");
+        #endif
         status = true;
       }
       else if (strstr((const char*)notifications, "reset"))
       {
         settings_set_system_reset_mode(false);
+        #ifdef DEBUGPRINT
         DebugPrintf("SYS reset all\n");
+        #endif
         status = true;
       }
     }
@@ -93,14 +97,12 @@ bool ipc_to_reset_device(uint8_t *data_from_s_to_z)
     switch (data_from_s_to_z[SETTINGS_HNDLR_COMMAND_POS])
     {
     case SETTINGS_HNDLR_COMMAND_SOFT_START:
-      //DebugPrintf("SmartStart command \n");
       button_commant_handler(EVENT_SYSTEM_LEARNMODE_TOGGLE, false);
       //settings_set_learn_mode(false);
       //vTaskDelay(1000);
       break;
 
     case SETTINGS_HNDLR_COMMAND_DELETE_CONNECTION_INFO:
-      //DebugPrintf("System reset command \n");
       button_commant_handler(EVENT_SYSTEM_RESET, false);
       //settings_set_system_reset_mode(false);
       //vTaskDelay(1000);

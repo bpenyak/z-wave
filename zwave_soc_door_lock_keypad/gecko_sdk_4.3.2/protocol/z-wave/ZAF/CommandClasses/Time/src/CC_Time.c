@@ -67,7 +67,9 @@ CC_Time_handler(
         conf_data.z_wave_module = Z_WAWE_TIME_MODULE;
         conf_data.command = IPC_TIME_CLASS_DATE_GET;
         conf_data.command_data_len = IPC_TIME_CLASS_TO_STM_GET_LEN;
+        #ifdef DEBUGPRINT
         DebugPrintf("TIME_DATE get is triggered \n");
+        #endif
 
         conf_data.command_data[IPC_TIME_CLASS_TO_STM_GET_COMMAND_POS] = IPC_TIME_CLASS_TYPE_DATE;
         uart_set_data_to_queue_from_z_to_s(conf_data);
@@ -93,7 +95,9 @@ CC_Time_handler(
         conf_data.z_wave_module = Z_WAWE_TIME_MODULE;
         conf_data.command = IPC_TIME_CLASS_TIME_GET;
         conf_data.command_data_len = IPC_TIME_CLASS_TO_STM_GET_LEN;
+        #ifdef DEBUGPRINT
         DebugPrintf("TIME_TIME get is triggered \n");
+        #endif
 
         conf_data.command_data[IPC_TIME_CLASS_TO_STM_GET_COMMAND_POS] = IPC_TIME_CLASS_TYPE_TIME;
         uart_set_data_to_queue_from_z_to_s(conf_data);
@@ -109,7 +113,9 @@ CC_Time_handler(
         conf_data.z_wave_module = Z_WAWE_TIME_MODULE;
         conf_data.command = IPC_TIME_CLASS_DATE_REPORT;
         conf_data.command_data_len = IPC_TIME_CLASS_DATE_TIME_LEN;
+        #ifdef DEBUGPRINT
         DebugPrintf("TIME_DATE report is triggered \n");
+        #endif
 
         conf_data.command_data[IPC_TIME_CLASS_DATE_TIME_TYPE_POS] = IPC_TIME_CLASS_TYPE_DATE;
         conf_data.command_data[IPC_TIME_CLASS_DATE_YEAR_1_POS] = input->frame->ZW_DateReportV2Frame.year1;
@@ -128,7 +134,9 @@ CC_Time_handler(
         conf_data.z_wave_module = Z_WAWE_TIME_MODULE;
         conf_data.command = IPC_TIME_CLASS_TIME_REPORT;
         conf_data.command_data_len = IPC_TIME_CLASS_DATE_TIME_LEN;
+        #ifdef DEBUGPRINT
         DebugPrintf("TIME_TIME report is triggered \n");
+        #endif
 
         conf_data.command_data[IPC_TIME_CLASS_DATE_TIME_TYPE_POS] = IPC_TIME_CLASS_TYPE_TIME;
         conf_data.command_data[IPC_TIME_CLASS_TIME_HOUR] = input->frame->ZW_TimeReportV2Frame.properties1 & TIME_REPORT_PROPERTIES1_HOUR_LOCAL_TIME_MASK;;

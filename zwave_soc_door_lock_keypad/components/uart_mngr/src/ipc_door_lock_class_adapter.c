@@ -61,26 +61,34 @@ bool class_door_lock_to_ipc_parser(uart_command_data_t *current_data_from_z_to_s
   switch (data_from_z_wave.command)
   {
   case IPC_DOOR_LOCK_CLASS_COMMAND_GET:
+    #ifdef DEBUGPRINT
     DebugPrintf("IPC Door lock GET \n");
+    #endif
     current_data_from_z_to_s->command = UART_CMD_FROM_Z_TO_S_DOOR_LOCK_OPERATION_GET;
     current_data_from_z_to_s->packet_type = UART_REQUEST_PACKET;
     current_data_from_z_to_s->err_code = UART_FRAME_NO_ERROR;
     current_data_from_z_to_s->command_data_len = data_from_z_wave.command_data_len;
 
+    #ifdef DEBUGPRINT
     DebugPrintf("data Door Lock class get len: %d, payload %d\n", current_data_from_z_to_s->command_data_len, data_from_z_wave.command_data[0]);
+    #endif
     memcpy(current_data_from_z_to_s->command_data, data_from_z_wave.command_data, current_data_from_z_to_s->command_data_len);
     status = true;
 
     break;
 
   case IPC_DOOR_LOCK_CLASS_COMMAND_SET:
+    #ifdef DEBUGPRINT
     DebugPrintf("IPC Door lock SET \n");
+    #endif
     current_data_from_z_to_s->command = UART_CMD_FROM_Z_TO_S_DOOR_LOCK_OPERATION_SET;
     current_data_from_z_to_s->packet_type = UART_REQUEST_PACKET;
     current_data_from_z_to_s->err_code = UART_FRAME_NO_ERROR;
     current_data_from_z_to_s->command_data_len = data_from_z_wave.command_data_len;
 
+    #ifdef DEBUGPRINT
     DebugPrintf("data Door Lock class set len: %d, payload %x\n", current_data_from_z_to_s->command_data_len, data_from_z_wave.command_data[0]);
+    #endif
     memcpy(current_data_from_z_to_s->command_data, data_from_z_wave.command_data, current_data_from_z_to_s->command_data_len);
     status = true;
 
@@ -109,21 +117,28 @@ bool ipc_to_class_door_lock_parser(uart_command_data_t *data_from_s_to_z)
       
       CC_DoorLock_Operation_Report();
 
+      #ifdef DEBUGPRINT
       DebugPrintf("Door Lock report data:");
+      
       for (size_t i = 0; i < data_from_s_to_z->command_data_len; i++)
       {
         DebugPrintf(" %X,", data_from_s_to_z->command_data[i]);
       }
       DebugPrintf("\n");
+      #endif
     }else
     {
+      #ifdef DEBUGPRINT
       DebugPrintf("Door Lock report data not valid:");
+      #endif
     }
 
 
   }else
   {
+    #ifdef DEBUGPRINT
     DebugPrintf("Door Lock data len not valid");
+    #endif
   }
   
   return status;

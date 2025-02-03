@@ -96,38 +96,50 @@ bool class_user_code_to_ipc_parser(uart_command_data_t *current_data_from_z_to_s
   switch (data_from_z_wave.command)
   {
   case IPC_USER_CODE_CLASS_COMMAND_GET:
+    #ifdef DEBUGPRINT
     DebugPrintf("User Code GET \n");
+    #endif
     current_data_from_z_to_s->command = UART_CMD_FROM_Z_TO_S_USER_CODE_GET;
     current_data_from_z_to_s->packet_type = UART_REQUEST_PACKET;
     current_data_from_z_to_s->err_code = UART_FRAME_NO_ERROR;
     current_data_from_z_to_s->command_data_len = data_from_z_wave.command_data_len;
 
+    #ifdef DEBUGPRINT
     DebugPrintf("data user code GET len: %d\n", current_data_from_z_to_s->command_data_len);
+    #endif
     memcpy(current_data_from_z_to_s->command_data, data_from_z_wave.command_data, current_data_from_z_to_s->command_data_len);
     status = true;
     break;
 
   case IPC_USER_CODE_CLASS_COMMAND_SET:
+    #ifdef DEBUGPRINT
     DebugPrintf("User Code SET \n");
+    #endif
     current_data_from_z_to_s->command = UART_CMD_FROM_Z_TO_S_USER_CODE_SET;
     current_data_from_z_to_s->packet_type = UART_REQUEST_PACKET;
     current_data_from_z_to_s->err_code = UART_FRAME_NO_ERROR;
     current_data_from_z_to_s->command_data_len = data_from_z_wave.command_data_len;
-  
+
+    #ifdef DEBUGPRINT
     DebugPrintf("data user code SET len: %d\n", current_data_from_z_to_s->command_data_len);
+    #endif
     memcpy(current_data_from_z_to_s->command_data, data_from_z_wave.command_data, current_data_from_z_to_s->command_data_len);
     //class_user_code_revert_bytes(current_data_from_z_to_s);
     status = true;
     break;
 
   case IPC_USER_NUMBER_COMMAND_GET:
+    #ifdef DEBUGPRINT
     DebugPrintf("User Number Get \n");
+    #endif
     current_data_from_z_to_s->command = UART_CMD_FROM_Z_TO_S_USER_NUMBER_GET;
     current_data_from_z_to_s->packet_type = UART_REQUEST_PACKET;
     current_data_from_z_to_s->err_code = UART_FRAME_NO_ERROR;
     current_data_from_z_to_s->command_data_len = data_from_z_wave.command_data_len;
 
+    #ifdef DEBUGPRINT
     DebugPrintf("data user number GET len: %d\n", current_data_from_z_to_s->command_data_len);
+    #endif
     memcpy(current_data_from_z_to_s->command_data, data_from_z_wave.command_data, current_data_from_z_to_s->command_data_len);
     status = true;
     break;
@@ -165,13 +177,14 @@ bool class_ipc_to_user_code_parser(uart_command_data_t *data_from_s_to_z)
     break;
   }
 
-
+  #ifdef DEBUGPRINT
   DebugPrintf("data User Code class set:");
   for (size_t i = 0; i < data_from_s_to_z->command_data_len; i++)
   {
     DebugPrintf(" %X,", data_from_s_to_z->command_data[i]);
   }
   DebugPrintf("\n");
+  #endif
     
   return status;
 }

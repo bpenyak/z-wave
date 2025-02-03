@@ -52,13 +52,17 @@ static void ota_data_transmit_packet(uint8_t *pData, uint8_t size)
 
   if(cnt < 1000)
   {
+    #ifdef DEBUGPRINT
     DebugPrintf("send next packet \n");
     DebugPrintf("Timer counter reset\n");
+    #endif
     LETIMER_CounterSet(LETIMER0,OTA_TIMEOUT_IN_SECONDS);
   }
   else
   {
+    #ifdef DEBUGPRINT
     DebugPrintf("Wait time expired \n");
+    #endif
     zaf_transport_resume();
     cancel_ota();
     zaf_transport_pause();
@@ -102,7 +106,9 @@ void ota_data_send_start(uint8_t target)
   ota_start_hndlr_data_t start_frame = {0};
   start_frame.cmd = OTA_START;
   start_frame.target_number = target;
+  #ifdef DEBUGPRINT
   DebugPrintf("OTA TARGET %d\n", target);
+  #endif
   ota_data_transmit_packet((uint8_t *)(&start_frame), OTA_START_FRAME_LEN);
   
   if (target != 0)
@@ -111,7 +117,9 @@ void ota_data_send_start(uint8_t target)
   }
   else
   {
+    #ifdef DEBUGPRINT
     DebugPrintf("Timer counter Stop\n");
+    #endif
     LETIMER_Enable(LETIMER0, false);
     set_ota_status(false);
   }
@@ -144,7 +152,9 @@ void ota_data_send_end(ota_cmd_result_t error_code)
       if(frame_data_buffer_size_counter != 0)
         {
           ota_data_send_executing();
+          #ifdef DEBUGPRINT
           DebugPrintf("Last packet sended\n");
+          #endif
         }
       ota_end_hndlr_data_t end_frame = {0};
       end_frame.cmd = OTA_END;
@@ -153,9 +163,13 @@ void ota_data_send_end(ota_cmd_result_t error_code)
       frame_number_counter = 1;
       frame_data_buffer_size_counter = 0;
       memset(frame_data_bufer,0,MAX_PAYLOAD_DATA_LEN);
+      #ifdef DEBUGPRINT
       DebugPrintf("SET OTA FLAG STOP\n");
+      #endif
       set_ota_status(false);
+      #ifdef DEBUGPRINT
       DebugPrintf("RESET TIMER STOP\r\n");
+      #endif
       LETIMER_Enable(LETIMER0, false);
       ota_nvm_save_status(OTA_PROCESS_SUCCESS);
     }
@@ -206,8 +220,9 @@ void ota_data_add(uint8_t* buf, uint8_t size)
       // {
       //   /* code */
       // }
-      
+      #ifdef DEBUGPRINT
       DebugPrintf("Ota trigger\n");
+      #endif
       ota_data_send_executing();
       frame_number_counter++;
       frame_data_buffer_size_counter = 0;

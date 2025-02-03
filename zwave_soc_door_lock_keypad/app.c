@@ -10,7 +10,7 @@
 #include "zw_config_rf.h"
 #include "Assert.h"
 #include "MfgTokens.h"
-#define DEBUGPRINT
+//#define DEBUGPRINT
 #include "DebugPrint.h"
 #include "DebugPrintConfig.h"
 #include "AppTimer.h"
@@ -131,8 +131,9 @@ ZW_APPLICATION_STATUS ApplicationInit(EResetReason_t eResetReason)
   ASSERT(bWasTaskCreated);
 
   uart_handler_init();
+  #ifdef DEBUGPRINT
   DebugPrintf("VERSION: %d.%d\r\n", APP_VERSION, APP_REVISION);
-
+  #endif
   return(APPLICATION_RUNNING);
 
 }
@@ -164,7 +165,9 @@ ApplicationTask(SApplicationHandles* pAppHandles)
   vTaskDelay(pdMS_TO_TICKS(5000));
   if (true == zaf_event_distributor_enqueue_app_event(EVENT_APP_GET_FW_VERSION))
   {
+    #ifdef DEBUGPRINT
     DebugPrintf("\r\n** Get FW event\r\n");
+    #endif
   }
   /* Enter SmartStart*/
   /* Protocol will commence SmartStart only if the node is NOT already included in the network */
@@ -172,10 +175,14 @@ ApplicationTask(SApplicationHandles* pAppHandles)
   
   if (OTA_PROCESS_ERROR == ota_nvm_restore_status())
   {
+    #ifdef DEBUGPRINT
     DebugPrintf("\r\n** Sent OTA err after reboot\r\n");
+    #endif
     if (true == zaf_event_distributor_enqueue_app_event(EVENT_APP_SENT_OTA_ERR))
     {
+      #ifdef DEBUGPRINT
       DebugPrintf("\r\n** APP sent OTA error\r\n");
+      #endif
     }
   }
 
@@ -218,11 +225,9 @@ zaf_event_distributor_app_event_manager(const uint8_t event)
       }
       break;
     case EVENT_APP_UART_RX_INT:
-      // DebugPrintf("UART Wake Up by interrupt\r\n");
       // uart_resume_task();
       break;
     case EVENT_APP_PERIODIC_BATTERY_CHECK_TRIGGER:
-      // DebugPrintf("\r\n** task wake up \r\n");
       /* Check the battery level and send a report to lifeline if required */
       //if (cc_battery_check_level_changed()) {
         //send_battery_level_report();
@@ -250,13 +255,17 @@ zaf_event_distributor_app_event_manager(const uint8_t event)
       conf_data.command_data_len = IPC_INCLUSION_DATA_LEN;
       conf_data.command_data[IPC_INCLUSION_DATA_POS] = ((uint8_t) ZAF_GetInclusionState()) + 1;
       uart_set_data_to_queue_from_z_to_s(conf_data);
+      #ifdef DEBUGPRINT
       DebugPrintf("Inclusion end: %d\r\n",(uint8_t) ((uint8_t) ZAF_GetInclusionState()) + 1);
+      #endif
       DateTimeTimerStart();
       break;
     }
     case EVENT_APP_GET_FW_VERSION:
     {
+      #ifdef DEBUGPRINT
       DebugPrintf("!!! GET VERSION \r\n");
+      #endif
       if (false == get_target_fw_version_set_status(TARGET_STM_VERSION_STAT_POS))
       {
         ipc_ota_request_fw_version(IPC_OTA_TARGET_1);
@@ -275,16 +284,22 @@ zaf_event_distributor_app_event_manager(const uint8_t event)
     }
     case EVENT_APP_SENT_OTA_ERR:
     {
+      #ifdef DEBUGPRINT
       DebugPrintf("!!! APP OTA status is false \r\n");
+      #endif
       ota_nvm_save_status(OTA_PROCESS_SUCCESS);
       //vTaskDelay(pdMS_TO_TICKS(6000));
+      #ifdef DEBUGPRINT
       DebugPrintf("!!! APP OTA is terminated report to base station!!! \n");
+      #endif
       zaf_transport_resume();
       //vTaskDelay(pdMS_TO_TICKS(3000));
       cancel_ota_report();
       //vTaskDelay(pdMS_TO_TICKS(3000));
       zaf_transport_pause();
+      #ifdef DEBUGPRINT
       DebugPrintf("!!! APP OTA is terminated after reboot!!! \n");
+      #endif
       //vTaskDelay(pdMS_TO_TICKS(3000));
       ota_data_send_error_after_reboot();
       zpal_reboot();

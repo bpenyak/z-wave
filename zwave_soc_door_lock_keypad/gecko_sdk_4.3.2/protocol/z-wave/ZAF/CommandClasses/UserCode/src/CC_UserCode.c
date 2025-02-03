@@ -91,7 +91,9 @@ CC_UserCode_handler(
         conf_data.z_wave_module = Z_WAWE_USER_CODE_MODULE;
         conf_data.command = IPC_USER_CODE_CLASS_COMMAND_GET;
         conf_data.command_data_len = IPC_USER_CODE_GET_COMMAND_LEN;
+        #ifdef DEBUGPRINT
         DebugPrintf("USER_CODE_GET is triggered \n");
+        #endif
         conf_data.command_data[IPC_USER_CODE_ID_POS] = pCmd->ZW_UserCodeGetFrame.userIdentifier;
         uart_set_data_to_queue_from_z_to_s(conf_data);
       }
@@ -168,7 +170,9 @@ CC_UserCode_handler(
             conf_data.command_data[IPC_USER_CODE_DATA_POS + i] = (uint8_t)*(&pCmd->ZW_UserCodeSet1byteFrame.userCode1 + i);
           }
           
+          #ifdef DEBUGPRINT
           DebugPrintf("USER_CODE_SET is triggered \n");
+          #endif
           uart_set_data_to_queue_from_z_to_s(conf_data);
 
           return RECEIVED_FRAME_STATUS_SUCCESS;
@@ -186,7 +190,9 @@ CC_UserCode_handler(
         conf_data.command_data_len = IPC_USER_NUMBER_GET_COMMAND_LEN;
         conf_data.command_data[IPC_USER_NUMBER_COMMAND_GET_POS] = IPC_USER_NUMBER_COMMAND_GET_VAL;
           
+        #ifdef DEBUGPRINT  
         DebugPrintf("USER_NUMBER_GET is triggered \n");
+        #endif
         uart_set_data_to_queue_from_z_to_s(conf_data);
 
       return RECEIVED_FRAME_STATUS_SUCCESS;

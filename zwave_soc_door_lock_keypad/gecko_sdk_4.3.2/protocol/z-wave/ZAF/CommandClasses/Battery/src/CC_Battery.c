@@ -68,7 +68,9 @@ CC_Battery_handler(
     }
     zaf_transport_rx_to_tx_options(rxOpt, &tx_options);
 
+    #ifdef DEBUGPRINT
     DebugPrintf("BATTERY_CLASS GET is triggered \n");
+    #endif
     data.z_wave_module = Z_WAWE_BATTERY_MODULE;
     data.command = IPC_BATTERY_COMMAND_GET;
     data.command_data_len = IPC_BATTERY_COMMAND_DATA_LEN;

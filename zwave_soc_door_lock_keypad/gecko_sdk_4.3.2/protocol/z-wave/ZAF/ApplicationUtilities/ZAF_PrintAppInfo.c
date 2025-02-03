@@ -15,6 +15,8 @@ void ZAF_PrintAppInfo()
 {
   char app_name[ZAF_FILE_SIZE_APP_NAME];
   ZAF_AppName_Read(app_name);
+  
+  #ifdef DEBUGPRINT
   DebugPrint("\n\n----------------------------------\n");
   DebugPrintf("Z-Wave Sample App: %s \n", app_name);
   DebugPrintf("SDK: %d.%d.%d ZAF: %d.%d.%d.%d\n",
@@ -25,4 +27,5 @@ void ZAF_PrintAppInfo()
               zpal_get_app_version_minor(),
               zpal_get_app_version_patch(),
               ZAF_BUILD_NO);
+  #endif
 }

@@ -279,7 +279,9 @@ bool notification_report_get_data(notification_type_t* pType,
   notif_data.command_data[IPC_NOTIFICATION_ALARM_LEVEL_POS] = 0x00;
   notif_data.command_data[IPC_NOTIFICATION_NOTIF_TYPE_POS] = *pType;
   notif_data.command_data[IPC_NOTIFICATION_EVENT_POS] = *pEvent;
+  #ifdef DEBUGPRINT
   DebugPrintf("NOTIFICATION_CLASS GET is triggered \n");
+  #endif
   uart_set_data_to_queue_from_z_to_s(notif_data);
   // end processing
 

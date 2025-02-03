@@ -184,7 +184,9 @@ NO_RETURN static void executeUARTRxTask(void)
       ret = xQueueSend(UARTTxQueue, &rec_data, 10);
       if (ret == pdFAIL)
       {
+        #ifdef DEBUGPRINT
         DebugPrintf("Failed to send RX data to queue\n");
+        #endif
       }
     }
     //sent_packet_perm = true;
@@ -329,29 +331,40 @@ NO_RETURN static void executeUARTDataProcTask(void)
       uart_resume_task_from_z_wave();
       if (ret == pdPASS)
       {
+        #ifdef DEBUGPRINT
         DebugPrintf("Get data from z-wave \n");
+        #endif
           if (true == uart_data_from_z_parser(&current_data_from_z_to_s, data_from_z_wave))
           {
+            #ifdef DEBUGPRINT
             DebugPrintf("Get data from z-wave is valid \n");
+            #endif
             data_proc_current_state = UART_DATA_PROC_SEND_REQUEST;
             request_cnt = 0;
+            #ifdef DEBUGPRINT
             DebugPrintf("send request \n");
+            #endif
           }
 
       }
       else
         {
+          #ifdef DEBUGPRINT
           DebugPrintf("IPC Queue get an error \n");
+          #endif
         }
       break;
 
     case UART_DATA_PROC_SEND_REQUEST:
         uart_resume_task_from_z_wave();
-        // DebugPrintf("reset resp Q \n");
         // xQueueReset(UARTSendToZwaveRespQueue);
+        #ifdef DEBUGPRINT
         DebugPrintf("TRY TO SENT \n");
+        #endif
         uart_send_request_data_frame(&current_data_from_z_to_s);
+        #ifdef DEBUGPRINT
         DebugPrintf("SENT \n");
+        #endif
         start_resp_time_ms = task_time_cnt;
 
         data_proc_current_state = UART_DATA_PROC_WAIT_TO_RESP;
@@ -365,12 +378,14 @@ NO_RETURN static void executeUARTDataProcTask(void)
       {
         if (true == uart_check_responce_packet_from_s(data_from_s_to_z, current_data_from_z_to_s))
         {
+          #ifdef DEBUGPRINT
           DebugPrintf("Received responce packet: %X, %X, %X \n", data_from_s_to_z.command, data_from_s_to_z.packet_type, data_from_s_to_z.err_code);
           DebugPrintf("Received responce data len: %d \n", strlen(data_from_s_to_z.command_data));
           for (size_t i = 0; i < strlen(data_from_s_to_z.command_data); i++)
           {
             DebugPrintf(" ,%X", data_from_s_to_z.command_data[i]);
           }
+          #endif
 
           if (true == check_request_is_get_tupe(current_data_from_z_to_s))
           {
@@ -387,13 +402,17 @@ NO_RETURN static void executeUARTDataProcTask(void)
           {
             // TODO: start OTA termination process
             vTaskDelay(pdMS_TO_TICKS(6000));
+            #ifdef DEBUGPRINT
             DebugPrintf("!!! OTA is terminated report!!! \n");
+            #endif
             zaf_transport_resume();
             vTaskDelay(pdMS_TO_TICKS(3000));
             cancel_ota_report();
             vTaskDelay(pdMS_TO_TICKS(3000));
             zaf_transport_pause();
+            #ifdef DEBUGPRINT
             DebugPrintf("!!! OTA is terminated !!! \n");
+            #endif
             vTaskDelay(pdMS_TO_TICKS(3000));
             zpal_reboot();
           }
@@ -409,7 +428,9 @@ NO_RETURN static void executeUARTDataProcTask(void)
       if ((task_time_cnt - start_resp_time_ms) > UART_DATA_WAIT_RESPONCE_FROM_S_TIME)
       {
         uart_resume_task_from_z_wave();
+        #ifdef DEBUGPRINT
         DebugPrintf("Response timeout: %d\n" , request_cnt);
+        #endif
         if( request_cnt < UART_TRY_TO_REQUEST_DATA_MAX_VAL)
         {
           data_proc_current_state = UART_DATA_PROC_SEND_REQUEST;
@@ -439,7 +460,9 @@ static bool check_request_is_get_tupe(uart_command_data_t request_data)
     if (request_data.command == get_request_type[i])
     {
       status = true;
+      #ifdef DEBUGPRINT
       DebugPrintf("Request command is GET type\n");
+      #endif
       break;
     }
     
@@ -520,7 +543,6 @@ void UARTTimerCallback(SSwTimer *pTimer)
   UNUSED(pTimer);
   set_timer_flag(true);
 
-  //DebugPrintf("\r\nTemperatureTimerCallback!");
 }
 
 void set_timer_flag(bool state)
@@ -595,7 +617,9 @@ static bool uart_frame_crc_validator(uint8_t *data, uint8_t data_len)
     status = true;
   }
 
+  #ifdef DEBUGPRINT
   DebugPrintf("CRC: %x\n", calculate_crc);
+  #endif
   return status;
 }
 
@@ -709,7 +733,9 @@ static bool uart_data_parser(uint8_t *data)
     //ret = xQueueSend(UARTSendToZwaveRespQueue, &data_to_z_wave, 1);
     if (data_to_z_wave.command == UART_CMD_FROM_Z_TO_S_OTA_PACKET_SET)
     {
+      #ifdef DEBUGPRINT
       DebugPrintf("OTA RESP OK\r\n");
+      #endif
       set_next_packet_perm(true);
     }
     else
@@ -723,7 +749,9 @@ static bool uart_data_parser(uint8_t *data)
     {
       if (true == IS_BIT_SET(data_to_z_wave.packet_type, OTA_RESPONCE_ERROR_BIT_POS))
       {
+        #ifdef DEBUGPRINT
         DebugPrintf("OTA RESP FALSE\r\n");
+        #endif
         cancel_ota();
       }
     }
@@ -761,8 +789,10 @@ static void uart_send_responce_data_frame(uart_command_data_t data)
 #else
   data_buf[UART_DATA_CRC_POSITION] = 0;
 #endif
+
+#ifdef DEBUGPRINT
   DebugPrintf("Send Responce: %X, %X, %X, %X \n", data_buf[UART_DATA_COMMAND_POS], data_buf[UART_DATA_COMMAND_TYPE_POS], data_buf[UART_DATA_LEN_POSITION], data_buf[UART_DATA_CRC_POSITION]);
-  
+#endif  
   if (data_buf[UART_DATA_LEN_POSITION] <= UART_DATA_FRAME_LEN_MIN)
   {
     uart_mngr_start_tx();
@@ -811,7 +841,9 @@ static bool uart_data_from_z_parser(uart_command_data_t *current_data_from_z_to_
       break;
 
     case Z_WAWE_BATTERY_MODULE:
+      #ifdef DEBUGPRINT
       DebugPrintf("Get data from battery class \n");
+      #endif
       status = class_battery_to_ipc_parser(current_data_from_z_to_s, data_from_z_wave);
       break;
 
@@ -851,22 +883,30 @@ static bool uart_data_from_s_parser(uart_command_data_t *data_from_s_to_z)
   switch (data_from_s_to_z->command)
   {
     case UART_CMD_FROM_S_TO_Z_DOOR_LOCK_OPERATION_REPORT:
+      #ifdef DEBUGPRINT
       DebugPrintf("Set Door Lock report from S to Z \n");
+      #endif
       status = ipc_to_class_door_lock_parser(data_from_s_to_z);
       break;
 
     case UART_CMD_FROM_S_TO_Z_PARAMETER_SET:
+      #ifdef DEBUGPRINT
       DebugPrintf("Set parameter from S to Z \n");
+      #endif
       status = ipc_to_class_configuration_parser(data_from_s_to_z);
       break;
 
     case UART_CMD_FROM_S_TO_Z_NOTIFICATION_SET:
+      #ifdef DEBUGPRINT
       DebugPrintf("Set notification from S to Z \n");
+      #endif
       status = ipc_to_class_notifications_parser(data_from_s_to_z);
       break;
 
     case UART_CMD_FROM_S_TO_Z_BATT_LVL_SET:
+      #ifdef DEBUGPRINT
       DebugPrintf("Set Battery lvl from S to Z \n");
+      #endif
       status = ipc_to_class_battery_parser(data_from_s_to_z);
       break;
 
@@ -972,7 +1012,9 @@ static bool uart_mngr_check_ota_terminate(uart_command_data_t responce_data)
 
   if (true == IS_BIT_SET(responce_data.packet_type, IPC_OTA_FW_ABORT_BIT_POSITION))
   {
+    #ifdef DEBUGPRINT
     DebugPrintf("*** Aborting OTA *** \n");
+    #endif
     status = true;
   }
   
@@ -1057,19 +1099,25 @@ void uart_handler_init(void)
   UartTxMutex = xSemaphoreCreateMutex();
   if (UartTxMutex != NULL)
   {
+    #ifdef DEBUGPRINT
     DebugPrintf("UartTxMutex created \n");
+    #endif
   }
 
   /******* Created UART QUEUE *******/
   status = uart_init_queue();
   if (true == status)
   {
+    #ifdef DEBUGPRINT
     DebugPrintf("UART  queues created \n");
+    #endif
     status = true;
   }
   else
   {
+    #ifdef DEBUGPRINT
     DebugPrintf("UART  queues not created \n");
+    #endif
     status = false;
   }
   /******* end Created UART QUEUE *******/
@@ -1093,11 +1141,15 @@ void uart_handler_init(void)
   xReturned = ZW_UserTask_CreateTask(&rx_task, &m_xUARTRxTask);
   if( xReturned == Code_Success )
   {
+    #ifdef DEBUGPRINT
     DebugPrintf("uart_rx_task created \n");
+    #endif
   }
   else
   {
+    #ifdef DEBUGPRINT
     DebugPrintf("uart_rx_task not created \n");
+    #endif
   }
   /******** end uart rx task creating **********/
 
@@ -1120,11 +1172,15 @@ void uart_handler_init(void)
   xReturned = ZW_UserTask_CreateTask(&hndlr_task, &m_xUARTDataHndlTask);
   if( xReturned == Code_Success )
   {
+    #ifdef DEBUGPRINT
     DebugPrintf("uart_hndlr task created \n");
+    #endif
   }
   else
   {
+    #ifdef DEBUGPRINT
     DebugPrintf("uart_hndlr task not created \n");
+    #endif
   }
   /********* end data handler task creating ********/
 
@@ -1147,11 +1203,15 @@ void uart_handler_init(void)
   xReturned = ZW_UserTask_CreateTask(&proc_task, &m_xUARTDataProcTask);
   if( xReturned == Code_Success )
   {
+    #ifdef DEBUGPRINT
     DebugPrintf("uart_proc task created \n");
+    #endif
   }
   else
   {
+    #ifdef DEBUGPRINT
     DebugPrintf("uart_proc task not created \n");
+    #endif
   }
   /********* end data processing task creating ********/
 
@@ -1162,7 +1222,9 @@ void uart_handler_init(void)
 
 void uart_suspend_task(void)
 {
+  #ifdef DEBUGPRINT
   DebugPrintf("uart_hndlr task suspended \n");
+  #endif
   is_task_resumed = false;
   vTaskSuspend(m_xUARTDataProcTask);
   vTaskSuspend(m_xUARTDataHndlTask);
@@ -1173,7 +1235,9 @@ void uart_suspend_task(void)
 void uart_resume_task(void)
 {
   zpal_pm_stay_awake(uart_ipc_lock, UART_HNDLR_WAKE_UP_TIME_MS);
+  #ifdef DEBUGPRINT
   DebugPrintf("uart_hndlr task resume \n");
+  #endif
   //vTaskResume(m_xUARTDataProcTask);
   //vTaskResume(m_xUARTDataHndlTask);
   //vTaskResume(m_xUARTRxTask);
@@ -1187,7 +1251,10 @@ void uart_resume_task_from_z_wave(void)
 #elif
   zpal_pm_stay_awake(uart_ipc_lock, 0);
 #endif
+
+#ifdef DEBUGPRINT
   DebugPrintf("uart_hndlr task resume from z-wave \n");
+#endif
 
 #if UART_USE_TRACKING_TASK_STATE == 1
   if (false == is_task_resumed)
@@ -1204,7 +1271,9 @@ void uart_resume_task_from_z_wave(void)
 
 void uart_suspend_task_from_z_wave(void)
 {
+  #ifdef DEBUGPRINT
   DebugPrintf("uart_hndlr task suspended from zvave \n");
+  #endif
   is_task_resumed = false;
   //vTaskSuspend(m_xUARTDataProcTask);
   //vTaskSuspend(m_xUARTDataHndlTask);
@@ -1222,7 +1291,9 @@ void uart_mngr_process_rx_command(void)
   {
     if (data_from_s_to_z.packet_type == UART_REQUEST_PACKET)
     {
+      #ifdef DEBUGPRINT
       DebugPrintf("Receive request packet from S \n");
+      #endif
       if (true == uart_data_from_s_parser(&data_from_s_to_z))
       {
         //send responce
@@ -1281,7 +1352,9 @@ bool uart_mngr_permission_to_set_data_frame(void)
   //xSemaphoreTake(UartTxMutex, portMAX_DELAY);
   free_space = uxQueueSpacesAvailable(UARTSendFromZwaveDataQueue);
 
+  #ifdef DEBUGPRINT
   DebugPrintf("UART TX queue free space: %d\n", free_space);
+  #endif
 
   if (0 < free_space)
   {

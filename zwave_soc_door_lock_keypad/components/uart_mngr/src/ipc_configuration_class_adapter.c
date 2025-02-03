@@ -28,25 +28,34 @@ bool class_configuration_to_ipc_parser(uart_command_data_t *current_data_from_z_
    switch (data_from_z_wave.command)
    {
    case IPC_CONFIGURATION_CLASS_COMMAND_GET:
+      #ifdef DEBUGPRINT
      DebugPrintf("Configuration class is GET \n");
+     #endif
      current_data_from_z_to_s->command = UART_CMD_FROM_Z_TO_S_PARAMETER_GET;
      current_data_from_z_to_s->packet_type = UART_REQUEST_PACKET;
      current_data_from_z_to_s->err_code = UART_FRAME_NO_ERROR;
      current_data_from_z_to_s->command_data_len = data_from_z_wave.command_data_len;
 
+     #ifdef DEBUGPRINT
      DebugPrintf("data configuration class get len: %d\n", current_data_from_z_to_s->command_data_len);
+     #endif
      memcpy(current_data_from_z_to_s->command_data, data_from_z_wave.command_data, current_data_from_z_to_s->command_data_len);
      status = true;
      break;
 
    case IPC_CONFIGURATION_CLASS_COMMAND_SET:
+    
+     #ifdef DEBUGPRINT
      DebugPrintf("Configuration class is SET \n");
+     #endif
      current_data_from_z_to_s->command = UART_CMD_FROM_Z_TO_S_PARAMETER_SET;
      current_data_from_z_to_s->packet_type = UART_REQUEST_PACKET;
      current_data_from_z_to_s->err_code = UART_FRAME_NO_ERROR;
      current_data_from_z_to_s->command_data_len = data_from_z_wave.command_data_len;
     
+     #ifdef DEBUGPRINT
      DebugPrintf("data configuration class SET len: %d\n", current_data_from_z_to_s->command_data_len);
+     #endif
      memcpy(current_data_from_z_to_s->command_data, data_from_z_wave.command_data, current_data_from_z_to_s->command_data_len);
      class_configuration_revert_bytes(current_data_from_z_to_s);
      status = true;
@@ -71,12 +80,15 @@ bool ipc_to_class_configuration_parser(uart_command_data_t *data_from_s_to_z)
 
   status = true;
 
+  #ifdef DEBUGPRINT
   DebugPrintf("data configuration class set:");
+  
   for (size_t i = 0; i < data_from_s_to_z->command_data_len; i++)
   {
     DebugPrintf(" %X,", data_from_s_to_z->command_data[i]);
   }
   DebugPrintf("\n");
+  #endif
     
   return status;
 }

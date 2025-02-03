@@ -224,7 +224,9 @@ bool notification_class_uart_data_proc(uint8_t * notifications, uint8_t notifica
 
       if (strstr((const char*)notifications, "\r\n"))
       {
+        #ifdef DEBUGPRINT
         DebugPrintf("%s", notifications);
+        #endif
         uint8_t data[4] = {0};
 
         //test

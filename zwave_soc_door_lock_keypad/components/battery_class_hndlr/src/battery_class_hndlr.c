@@ -94,49 +94,8 @@ uint32_t uart_get_batt_voltage_mv(void)
   {
     bat_voltage = 2300;
   }
-  
+  #ifdef DEBUGPRINT
   DebugPrintf("UART bat voltage mv: %d \n", bat_voltage);
-
+  #endif
   return bat_voltage;
 }
-
-
-// bool battery_class_send_status(uint8_t * data, uint8_t data_len)
-// {
-//   //test functions
-//   UNUSED(data_len);
-//   bool status = false;
-
-//   if (strstr((const char*)data, "\r\n"))
-//   {
-//     if (strstr((const char*)data, "bat:"))
-//     {
-//       uint8_t data_idx = 0;
-//       uint8_t data_str[4] = {0};
-//       uint8_t i = 0;
-//       uint8_t bat_lvl = 0;
-
-//       data_idx = get_start_index_substr_in_str(data, "bat:");
-//       data_idx += strlen("bat:");
-
-//         for (; data[data_idx] != '\r'; data_idx++)
-//         {
-//           data_str[i++] = data[data_idx];
-//         }
-
-//         if (isNumeric(data_str))
-//         {
-//           bat_lvl = atoi(data_str);
-
-//           if (bat_lvl > 100)
-//           {
-//             bat_lvl = 100;
-//           }
-//           DebugPrintf("Bat_lvl: %d", bat_lvl);
-//           uart_zwave_batt_voltage_mv_send(bat_lvl);
-//         }
-//         status = true;
-//     }
-//   }
-//   return status;
-// }

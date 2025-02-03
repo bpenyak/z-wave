@@ -213,11 +213,16 @@ static received_frame_status_t CC_DoorLock_handler(
     case DOOR_LOCK_OPERATION_SET_V4:
       if (!is_mode_valid(input->frame->ZW_DoorLockOperationSetV2Frame.doorLockMode))
       {
+        #ifdef DEBUGPRINT
         DebugPrintf("DOOR_LOCK_OPERATION_SET: Mode %#02x not supported, failing \r\n",
                 input->frame->ZW_DoorLockOperationSetV2Frame.doorLockMode);
+        #endif
         return RECEIVED_FRAME_STATUS_FAIL;
       }
+
+      #ifdef DEBUGPRINT
       DebugPrintf("DOOR_LOCK_OPERATION_SET is triggered: %#02x\n", input->frame->ZW_DoorLockOperationSetV2Frame.doorLockMode);
+      #endif
       // if (getCurrentMode() == input->frame->ZW_DoorLockOperationSetV2Frame.doorLockMode)
       // {
       //   // Already at requested mode, nothing to change. Just exit with default return value
@@ -254,7 +259,9 @@ static received_frame_status_t CC_DoorLock_handler(
         return RECEIVED_FRAME_STATUS_FAIL;
       }      
       zaf_transport_rx_to_tx_options(input->rx_options, &tx_options_temp);
+      #ifdef DEBUGPRINT
       DebugPrintf("DOOR_LOCK_OPERATION_GET is triggered \n");
+      #endif
       conf_data.z_wave_module = Z_WAVE_DOOR_LOCK_MODULE;
       conf_data.command = IPC_DOOR_LOCK_CLASS_COMMAND_GET;
       conf_data.command_data_len = IPC_DOOR_LOCK_CLASS_COMMAND_GET_LEN;
