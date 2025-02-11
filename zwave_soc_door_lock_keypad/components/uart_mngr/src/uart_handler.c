@@ -210,11 +210,10 @@ static void recognize_ota_error(uart_rx_data_t *rec_data)
 NO_RETURN static void executeUARTRxTask(void)
 {
   uart_rx_data_t rec_data = {0};  
-  BaseType_t ret;
 
   for (;;)
   {
-    sl_iostream_read(exp_iostream, rec_data.rbuffer, SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE, &rec_data.rlen);
+    sl_iostream_read(exp_iostream, (void *)rec_data.rbuffer, SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE, (size_t *)&rec_data.rlen);
 
     if (rec_data.rlen > 0)
     {
@@ -224,7 +223,7 @@ NO_RETURN static void executeUARTRxTask(void)
       }
       else
       {
-        ret = xQueueSend(UARTTxQueue, &rec_data, 10);      
+        xQueueSend(UARTTxQueue, &rec_data, 10);
       }
     }    
     vTaskDelay(pdMS_TO_TICKS(UART_RX_TASK_DELAY_MS*2));
@@ -926,8 +925,6 @@ static void uart_send_request_data_frame(uart_command_data_t *data)
   data_buf[UART_DATA_CRC_POSITION] = uart_frame_crc_calculator((uint8_t *)data_buf, data_buf[UART_DATA_LEN_POSITION]);
 #endif
   
-  if (data_buf[UART_DATA_LEN_POSITION] <= SL_IOSTREAM_USART_EXP_RX_BUFFER_SIZE)
-  {
     xSemaphoreTake(UartTxMutex, portMAX_DELAY);
     uart_mngr_start_tx();
     sent_packet_perm = false;
@@ -935,8 +932,6 @@ static void uart_send_request_data_frame(uart_command_data_t *data)
     sent_packet_perm = true;
     xSemaphoreGive(UartTxMutex);
     uart_mngr_end_tx();
-  }
-    
 }
 
 static bool uart_check_responce_packet_from_s(uart_command_data_t responce_data, uart_command_data_t request_data)

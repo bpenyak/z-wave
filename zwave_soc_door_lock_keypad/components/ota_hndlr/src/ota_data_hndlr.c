@@ -151,10 +151,6 @@ void ota_data_send_end(ota_cmd_result_t error_code)
     else if(error_code == OTA_ERROR)
     { 
       uint8_t databufarray [UART_DATA_FRAME_LEN_MAX];
-      ota_end_hndlr_data_t end_frame = {0};
-      end_frame.cmd = OTA_END;
-      end_frame.error_class = error_code;
-      // ota_data_transmit_packet((uint8_t*)(&end_frame), OTA_START_FRAME_LEN);
       frame_number_counter = 1;
       frame_data_buffer_size_counter = 0;
       memset(frame_data_bufer,0,MAX_PAYLOAD_DATA_LEN);
