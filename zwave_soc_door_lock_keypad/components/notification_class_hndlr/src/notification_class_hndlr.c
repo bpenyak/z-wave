@@ -24,7 +24,6 @@
 #include "SwTimer.h"
 #include "CC_Battery.h"
 
-
 #include "zw_config_rf.h"
 #include "Assert.h"
 #include "ZW_system_startup_api.h"
@@ -45,7 +44,7 @@
 #include "CC_Notification.h"
 #include "cc_notification_config_api.h"
 
-static void parsing_notification_arg(uint8_t * notifications_arg, uint8_t arg_len, uint8_t *command_data)
+static void parsing_notification_arg(uint8_t *notifications_arg, uint8_t arg_len, uint8_t *command_data)
 {
   uint8_t data_cnt = 0;
   uint8_t temp_command_data[NOTIFICATION_CLASS_HNDLR_COMMAND_ARG_LEN] = {0};
@@ -57,7 +56,7 @@ static void parsing_notification_arg(uint8_t * notifications_arg, uint8_t arg_le
     {
       temp_command_data[j] = notifications_arg[data_cnt++];
     }
-    command_data [i] = strtol(temp_command_data, NULL, 16); 
+    command_data[i] = strtol((const char *)temp_command_data, NULL, 16);
 
     if (data_cnt >= arg_len)
     {
@@ -75,7 +74,7 @@ static int8_t get_notification_type_index(uint8_t *data)
   return notification_type;
 }
 
-static bool check_notification_type(uint8_t * data)
+static bool check_notification_type(uint8_t *data)
 {
   bool status = false;
   int8_t notification_type = -1;
@@ -90,16 +89,16 @@ static bool check_notification_type(uint8_t * data)
     status = true;
 
   } while (0);
-  
+
   return status;
 }
 
-static bool check_notification_event(uint8_t * data)
+static bool check_notification_event(uint8_t *data)
 {
   bool status = false;
   int8_t notification_event = -1;
   int8_t notification_index = -1;
-  
+
   do
   {
     notification_index = get_notification_type_index(data);
@@ -107,7 +106,7 @@ static bool check_notification_event(uint8_t * data)
     {
       break;
     }
-    
+
     notification_event = cc_notification_find_event(data[NOTIFICATION_EVENT_POS], notification_index);
     if (notification_event < 0)
     {
@@ -116,33 +115,7 @@ static bool check_notification_event(uint8_t * data)
     status = true;
 
   } while (0);
-  
-  return status;
-}
 
-static bool check_alarm_type(uint8_t * data)
-{
-  bool status = false;
-
-  if ((data[NOTIFICATION_ALARM_TYPE_POS] >= NOTIFICATION_CLASS_ALARM_TYPE_MIN)
-      && (data[NOTIFICATION_ALARM_TYPE_POS] <= NOTIFICATION_CLASS_ALARM_TYPE_MAX))
-  {
-    status = true;
-  }
-  
-  return status;
-}
-
-static bool check_alarm_level(uint8_t * data)
-{
-  bool status = false;
-
-  if ((data[NOTIFICATION_ALARM_LEVEL_POS] >= NOTIFICATION_CLASS_ALARM_LEVEL_MIN)
-      && (data[NOTIFICATION_ALARM_LEVEL_POS] <= NOTIFICATION_CLASS_ALARM_LEVEL_MAX))
-  {
-    status = true;
-  }
-  
   return status;
 }
 
@@ -150,11 +123,8 @@ static bool notification_data_validator(uint8_t *cmd_data)
 {
   bool status = true;
 
-  status &= check_notification_type(cmd_data);  
-  status &= check_notification_event(cmd_data); 
-  status &= check_alarm_type(cmd_data);
-  status &= check_alarm_level(cmd_data);  
-
+  status &= check_notification_type(cmd_data);
+  status &= check_notification_event(cmd_data);
   return status;
 }
 
@@ -166,11 +136,11 @@ static bool check_notification_argument_len(uint8_t len)
   {
     status = true;
   }
-  
+
   return status;
 }
 
-void convert_command_char_to_hex(uint8_t * notifications, uint8_t notification_len, uint8_t *command_data)
+void convert_command_char_to_hex(uint8_t *notifications, uint8_t notification_len, uint8_t *command_data)
 {
   do
   {
@@ -181,7 +151,6 @@ void convert_command_char_to_hex(uint8_t * notifications, uint8_t notification_l
     parsing_notification_arg(notifications, notification_len, command_data);
 
   } while (0);
-  
 }
 
 bool notification_class_set_notification(uint8_t *command_data)
@@ -192,24 +161,24 @@ bool notification_class_set_notification(uint8_t *command_data)
 
   do
   {
-    if(true == notification_data_validator(command_data))
+    if (true == notification_data_validator(command_data))
     {
       notification_data.alarm_type = command_data[NOTIFICATION_ALARM_TYPE_POS];
       notification_data.alarm_level = command_data[NOTIFICATION_ALARM_LEVEL_POS];
       notification_data.notification_type_index = cc_notification_get_index_by_type_and_endpoint(command_data[NOTIFICATION_TYPE_POS], NOTIFICATION_ENDPOINT);
       notification_data.notification_event = command_data[NOTIFICATION_EVENT_POS];
-      
-      CC_Notification_TriggerAndTransmit( notification_data.notification_type_index,
-                                          notification_data.alarm_type,
-                                          notification_data.alarm_level,
-                                          notification_data.notification_event,
-                                          NULL,
-                                          0,
-                                          NULL,
-                                          false);
 
-      //TODO: check result
-      status = true; 
+      CC_Notification_TriggerAndTransmit(notification_data.notification_type_index,
+                                         notification_data.alarm_type,
+                                         notification_data.alarm_level,
+                                         notification_data.notification_event,
+                                         NULL,
+                                         0,
+                                         NULL,
+                                         false);
+
+      // TODO: check result
+      status = true;
     }
 
   } while (0);
@@ -217,24 +186,23 @@ bool notification_class_set_notification(uint8_t *command_data)
   return status;
 }
 
-
-bool notification_class_uart_data_proc(uint8_t * notifications, uint8_t notification_len)
+bool notification_class_uart_data_proc(uint8_t *notifications, uint8_t notification_len)
 {
   bool status = false;
 
-      if (strstr((const char*)notifications, "\r\n"))
-      {
-        #ifdef DEBUGPRINT
-        DebugPrintf("%s", notifications);
-        #endif
-        uint8_t data[4] = {0};
+  if (strstr((const char *)notifications, "\r\n"))
+  {
+#ifdef DEBUGPRINT
+    DebugPrintf("%s", notifications);
+#endif
+    uint8_t data[4] = {0};
 
-        //test
-        convert_command_char_to_hex(notifications, notification_len, data);
-        //test
+    // test
+    convert_command_char_to_hex(notifications, notification_len, data);
+    // test
 
-        notification_class_set_notification(data);
-        status = true;
-      }
+    notification_class_set_notification(data);
+    status = true;
+  }
   return status;
 }

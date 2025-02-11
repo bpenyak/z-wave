@@ -26,7 +26,6 @@
 #include "SwTimer.h"
 #include "CC_Battery.h"
 
-
 #include "zw_config_rf.h"
 #include "Assert.h"
 #include "ZW_system_startup_api.h"
@@ -47,39 +46,9 @@
 
 #include "battery_class_hndlr.h"
 
-static uint16_t get_start_index_substr_in_str(uint8_t *str, uint8_t *substr);
-static bool isNumeric(const char* s);
-
 bool uart_zwave_batt_voltage_proc_send(uint8_t bat_level_proc)
 {
   return CC_Battery_LevelReport_transmite(NULL, ENDPOINT_ROOT, NULL, bat_level_proc);
-}
-
-static uint16_t get_start_index_substr_in_str(uint8_t *str, uint8_t *substr)
-{
-  uint32_t start_str_addr = 0;
-  uint32_t start_sub_str_addr = 0;
-  uint16_t index = 0;
-
-  start_str_addr = (uint32_t)str;
-  start_sub_str_addr = (uint32_t)strstr(str, substr);
-
-  if (start_sub_str_addr >= start_str_addr)
-  {
-    index = start_sub_str_addr - start_str_addr;
-  }
-
-  return index;
-}
-
-static bool isNumeric(const char* s)
-{
-    while(*s){
-        if(*s < '0' || *s > '9')
-            return false;
-        ++s;
-    }
-    return true;
 }
 
 uint32_t uart_get_batt_voltage_mv(void)
@@ -94,8 +63,8 @@ uint32_t uart_get_batt_voltage_mv(void)
   {
     bat_voltage = 2300;
   }
-  #ifdef DEBUGPRINT
+#ifdef DEBUGPRINT
   DebugPrintf("UART bat voltage mv: %d \n", bat_voltage);
-  #endif
+#endif
   return bat_voltage;
 }

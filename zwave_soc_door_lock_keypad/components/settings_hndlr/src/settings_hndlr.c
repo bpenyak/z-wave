@@ -11,7 +11,7 @@
 #include <events.h>
 #include <Assert.h>
 #include <zaf_event_distributor_soc.h>
-//#define DEBUGPRINT
+// #define DEBUGPRINT
 #include <DebugPrint.h>
 #include <CC_Battery.h>
 #include "CC_DoorLock.h"
@@ -19,8 +19,6 @@
 #include "cc_user_code_config.h"
 #include "AppTimer.h"
 #include "board.h"
-
-
 
 void settings_set_learn_mode(bool is_called_from_isr)
 {
@@ -41,7 +39,6 @@ void settings_set_learn_mode(bool is_called_from_isr)
   }
 }
 
-
 void settings_set_system_reset_mode(bool is_called_from_isr)
 {
   uint8_t app_event = EVENT_EMPTY;
@@ -61,59 +58,52 @@ void settings_set_system_reset_mode(bool is_called_from_isr)
   }
 }
 
-bool setting_hndrl_test(uint8_t * notifications)
+bool setting_hndrl_test(uint8_t *notifications)
 {
   bool status = false;
 
-  if (strstr((const char*)notifications, "\r\n"))
+  if (strstr((const char *)notifications, "\r\n"))
+  {
+    if (strstr((const char *)notifications, "smart"))
     {
-      if (strstr((const char*)notifications, "smart"))
-      {
-        settings_set_learn_mode(false);
-        #ifdef DEBUGPRINT
-        DebugPrintf("SYS reset \n");
-        #endif
-        status = true;
-      }
-      else if (strstr((const char*)notifications, "reset"))
-      {
-        settings_set_system_reset_mode(false);
-        #ifdef DEBUGPRINT
-        DebugPrintf("SYS reset all\n");
-        #endif
-        status = true;
-      }
+      settings_set_learn_mode(false);
+#ifdef DEBUGPRINT
+      DebugPrintf("SYS reset \n");
+#endif
+      status = true;
     }
+    else if (strstr((const char *)notifications, "reset"))
+    {
+      settings_set_system_reset_mode(false);
+#ifdef DEBUGPRINT
+      DebugPrintf("SYS reset all\n");
+#endif
+      status = true;
+    }
+  }
   return status;
 }
-
 
 bool ipc_to_reset_device(uint8_t *data_from_s_to_z)
 {
   bool status = false;
 
-  if (0 < strlen(data_from_s_to_z))
+  if (0 < strlen((const char *)data_from_s_to_z))
   {
     switch (data_from_s_to_z[SETTINGS_HNDLR_COMMAND_POS])
     {
     case SETTINGS_HNDLR_COMMAND_SOFT_START:
       button_commant_handler(EVENT_SYSTEM_LEARNMODE_TOGGLE, false);
-      //settings_set_learn_mode(false);
-      //vTaskDelay(1000);
       break;
 
     case SETTINGS_HNDLR_COMMAND_DELETE_CONNECTION_INFO:
       button_commant_handler(EVENT_SYSTEM_RESET, false);
-      //settings_set_system_reset_mode(false);
-      //vTaskDelay(1000);
       break;
 
     default:
       break;
     }
-
-    //status = true;
   }
-  
+
   return status;
 }

@@ -10,7 +10,7 @@
 #include "zw_config_rf.h"
 #include "Assert.h"
 #include "MfgTokens.h"
-//#define DEBUGPRINT
+// #define DEBUGPRINT
 #include "DebugPrint.h"
 #include "DebugPrintConfig.h"
 #include "AppTimer.h"
@@ -31,6 +31,7 @@
 #include "zpal_misc.h"
 #include "zw_build_no.h"
 #include "zaf_protocol_config.h"
+#include "zaf_transport_tx.h"
 #include "ipc_inclusion_data_adapter.h"
 #include "ipc_ota_class_adapter.h"
 #include "ota_data_hndlr.h"
@@ -52,13 +53,9 @@ static uint8_t m_aDebugPrintBuffer[96];
 #endif
 
 /* Interval for checking and reporting battery status (in minutes) */
-#define PERIODIC_BATTERY_CHECKING_INTERVAL_MINUTES  1
+#define PERIODIC_BATTERY_CHECKING_INTERVAL_MINUTES 1
 
-static SSwTimer BatteryCheckTimer;
-
-
-void ApplicationTask(SApplicationHandles* pAppHandles);
-void ZCB_BatteryCheckTimerCallback(SSwTimer *pTimer);
+void ApplicationTask(SApplicationHandles *pAppHandles);
 
 void letimer_init(void)
 {
@@ -74,14 +71,14 @@ void letimer_init(void)
   letimerInit.repMode = letimerRepeatFree;
   LETIMER_IntEnable(LETIMER0, LETIMER_IF_UF);
   LETIMER_Init(LETIMER0, &letimerInit);
-  LETIMER_CounterSet(LETIMER0,OTA_TIMEOUT_IN_SECONDS);
+  LETIMER_CounterSet(LETIMER0, OTA_TIMEOUT_IN_SECONDS);
 }
 /**
  * @brief See description for function prototype in ZW_basis_api.h.
  */
 ZW_APPLICATION_STATUS ApplicationInit(EResetReason_t eResetReason)
 {
-  SRadioConfig_t* RadioConfig;
+  SRadioConfig_t *RadioConfig;
 
   UNUSED(eResetReason);
 
@@ -98,11 +95,14 @@ ZW_APPLICATION_STATUS ApplicationInit(EResetReason_t eResetReason)
 
   // Read Rf region from MFG_ZWAVE_COUNTRY_FREQ
   zpal_radio_region_t regionMfg;
-  ZW_GetMfgTokenDataCountryFreq((void*) &regionMfg);
-  if (isRfRegionValid(regionMfg)) {
+  ZW_GetMfgTokenDataCountryFreq((void *)&regionMfg);
+  if (isRfRegionValid(regionMfg))
+  {
     RadioConfig->eRegion = regionMfg;
-  } else {
-    ZW_SetMfgTokenDataCountryRegion((void*) &RadioConfig->eRegion);
+  }
+  else
+  {
+    ZW_SetMfgTokenDataCountryRegion((void *)&RadioConfig->eRegion);
   }
 
   DPRINTF("Rf region: %d\n", RadioConfig->eRegion);
@@ -123,27 +123,24 @@ ZW_APPLICATION_STATUS ApplicationInit(EResetReason_t eResetReason)
    *************************************************************************************/
 
   bool bWasTaskCreated = ZW_ApplicationRegisterTask(
-                                                    ApplicationTask,
-                                                    EAPPLICATIONEVENT_ZWRX,
-                                                    EAPPLICATIONEVENT_ZWCOMMANDSTATUS,
-                                                    zaf_get_protocol_config()
-                                                    );
+      ApplicationTask,
+      EAPPLICATIONEVENT_ZWRX,
+      EAPPLICATIONEVENT_ZWCOMMANDSTATUS,
+      zaf_get_protocol_config());
   ASSERT(bWasTaskCreated);
 
   uart_handler_init();
-  #ifdef DEBUGPRINT
+#ifdef DEBUGPRINT
   DebugPrintf("VERSION: %d.%d\r\n", APP_VERSION, APP_REVISION);
-  #endif
-  return(APPLICATION_RUNNING);
-
+#endif
+  return (APPLICATION_RUNNING);
 }
 
 /**
  * A pointer to this function is passed to ZW_ApplicationRegisterTask() making it the FreeRTOS
  * application task.
  */
-void
-ApplicationTask(SApplicationHandles* pAppHandles)
+void ApplicationTask(SApplicationHandles *pAppHandles)
 {
   ZAF_Init(xTaskGetCurrentTaskHandle(), pAppHandles);
 
@@ -153,36 +150,32 @@ ApplicationTask(SApplicationHandles* pAppHandles)
 
   app_hw_init();
 
-  /* Timer for periodic battery level checking */
-  //AppTimerRegister(&BatteryCheckTimer, true, ZCB_BatteryCheckTimerCallback);
-  //TimerStart(&BatteryCheckTimer, PERIODIC_BATTERY_CHECKING_INTERVAL_MINUTES * 60 * 1000);
-
   DateTimeTimerInit();
   DateTimeTimerStart();
-  
+
   letimer_init();
-  //UART_timer_init();
+  // UART_timer_init();
   vTaskDelay(pdMS_TO_TICKS(5000));
   if (true == zaf_event_distributor_enqueue_app_event(EVENT_APP_GET_FW_VERSION))
   {
-    #ifdef DEBUGPRINT
+#ifdef DEBUGPRINT
     DebugPrintf("\r\n** Get FW event\r\n");
-    #endif
+#endif
   }
   /* Enter SmartStart*/
   /* Protocol will commence SmartStart only if the node is NOT already included in the network */
   ZAF_setNetworkLearnMode(E_NETWORK_LEARN_MODE_INCLUSION_SMARTSTART);
-  
+
   if (OTA_PROCESS_ERROR == ota_nvm_restore_status())
   {
-    #ifdef DEBUGPRINT
+#ifdef DEBUGPRINT
     DebugPrintf("\r\n** Sent OTA err after reboot\r\n");
-    #endif
+#endif
     if (true == zaf_event_distributor_enqueue_app_event(EVENT_APP_SENT_OTA_ERR))
     {
-      #ifdef DEBUGPRINT
+#ifdef DEBUGPRINT
       DebugPrintf("\r\n** APP sent OTA error\r\n");
-      #endif
+#endif
     }
   }
 
@@ -196,133 +189,113 @@ ApplicationTask(SApplicationHandles* pAppHandles)
       return;
     }
   }
-
-
 }
 
 /**
  * @brief The core state machine of this sample application.
  * @param event The event that triggered the call of zaf_event_distributor_app_event_manager.
  */
-void
-zaf_event_distributor_app_event_manager(const uint8_t event)
+void zaf_event_distributor_app_event_manager(const uint8_t event)
 {
   DPRINTF("zaf_event_distributor_app_event_manager Ev: %d\r\n", event);
 
-  switch (event) {
-    case EVENT_APP_GET_DATE:
-      if (EINCLUSIONSTATE_SECURE_INCLUDED == ZAF_GetInclusionState()
-          && (false == get_ota_state()))
-      {
-        request_date_from_base_station();
-      }
-      break;
-    case EVENT_APP_GET_TIME:
-      if (EINCLUSIONSTATE_SECURE_INCLUDED == ZAF_GetInclusionState()
-        && (false == get_ota_state()))
-      {
-        request_time_from_base_station();
-      }
-      break;
-    case EVENT_APP_UART_RX_INT:
-      // uart_resume_task();
-      break;
-    case EVENT_APP_PERIODIC_BATTERY_CHECK_TRIGGER:
-      /* Check the battery level and send a report to lifeline if required */
-      //if (cc_battery_check_level_changed()) {
-        //send_battery_level_report();
-      //}
-      break;
-    case EVENT_APP_DOORHANDLE_ACTIVATED:
-    {
-      /* Outside door handle #1 activated? */
-      //CC_DoorLock_SetOutsideDoorHandleState(DOOR_HANDLE_1);
-      break;
-    }
-    case EVENT_APP_DOORHANDLE_DEACTIVATED:
-    {
-      /* Outside door handle #1 deactivated? */
-      //CC_DoorLock_ClearOutsideDoorHandleState(DOOR_HANDLE_1);
-      break;
-    }
-
-    case EVENT_APP_INCLUSION_END_EVT:
-    {
-      uart_z_data_t conf_data ={0};
-
-      conf_data.z_wave_module = Z_WAWE_INCLUSION_MODULE;
-      conf_data.command = IPC_INCLUSION_SET_CMD;
-      conf_data.command_data_len = IPC_INCLUSION_DATA_LEN;
-      conf_data.command_data[IPC_INCLUSION_DATA_POS] = ((uint8_t) ZAF_GetInclusionState()) + 1;
-      uart_set_data_to_queue_from_z_to_s(conf_data);
-      #ifdef DEBUGPRINT
-      DebugPrintf("Inclusion end: %d\r\n",(uint8_t) ((uint8_t) ZAF_GetInclusionState()) + 1);
-      #endif
-      DateTimeTimerStart();
-      break;
-    }
-    case EVENT_APP_GET_FW_VERSION:
-    {
-      #ifdef DEBUGPRINT
-      DebugPrintf("!!! GET VERSION \r\n");
-      #endif
-      if (false == get_target_fw_version_set_status(TARGET_STM_VERSION_STAT_POS))
-      {
-        ipc_ota_request_fw_version(IPC_OTA_TARGET_1);
-      }
-
-      if (false == get_target_fw_version_set_status(TARGET_NXP_VERSION_STAT_POS))
-      {
-        ipc_ota_request_fw_version(IPC_OTA_TARGET_2);
-      }
-      break;
-    }
-    case EVENT_APP_PROCESS_UART_COMMAND:
-    {
-      //uart_mngr_process_rx_command();
-      break;
-    }
-    case EVENT_APP_SENT_OTA_ERR:
-    {
-      #ifdef DEBUGPRINT
-      DebugPrintf("!!! APP OTA status is false \r\n");
-      #endif
-      ota_nvm_save_status(OTA_PROCESS_SUCCESS);
-      //vTaskDelay(pdMS_TO_TICKS(6000));
-      #ifdef DEBUGPRINT
-      DebugPrintf("!!! APP OTA is terminated report to base station!!! \n");
-      #endif
-      zaf_transport_resume();
-      //vTaskDelay(pdMS_TO_TICKS(3000));
-      cancel_ota_report();
-      //vTaskDelay(pdMS_TO_TICKS(3000));
-      zaf_transport_pause();
-      #ifdef DEBUGPRINT
-      DebugPrintf("!!! APP OTA is terminated after reboot!!! \n");
-      #endif
-      //vTaskDelay(pdMS_TO_TICKS(3000));
-      ota_data_send_error_after_reboot();
-      zpal_reboot();
-      break;
-    }
-    
-    default:
-      break;
-  }
-}
-
-/**
- * @brief Timer function for periodic battery level checking
- * @param pTimer Timer object assigned to this function
- */
-void
-ZCB_BatteryCheckTimerCallback(SSwTimer *pTimer)
-{
-  UNUSED(pTimer);
-
-  /* Send a battery level report to the lifeline  */
-  if (false == zaf_event_distributor_enqueue_app_event(EVENT_APP_PERIODIC_BATTERY_CHECK_TRIGGER))
+  switch (event)
   {
-    DPRINT("\r\n** Periodic battery checking trigger FAILED\r\n");
+  case EVENT_APP_GET_DATE:
+    if (EINCLUSIONSTATE_SECURE_INCLUDED == ZAF_GetInclusionState() && (false == get_ota_state()))
+    {
+      request_date_from_base_station();
+    }
+    break;
+  case EVENT_APP_GET_TIME:
+    if (EINCLUSIONSTATE_SECURE_INCLUDED == ZAF_GetInclusionState() && (false == get_ota_state()))
+    {
+      request_time_from_base_station();
+    }
+    break;
+  case EVENT_APP_UART_RX_INT:
+    // uart_resume_task();
+    break;
+  case EVENT_APP_PERIODIC_BATTERY_CHECK_TRIGGER:
+    /* Check the battery level and send a report to lifeline if required */
+    // if (cc_battery_check_level_changed()) {
+    // send_battery_level_report();
+    //}
+    break;
+  case EVENT_APP_DOORHANDLE_ACTIVATED:
+  {
+    /* Outside door handle #1 activated? */
+    // CC_DoorLock_SetOutsideDoorHandleState(DOOR_HANDLE_1);
+    break;
+  }
+  case EVENT_APP_DOORHANDLE_DEACTIVATED:
+  {
+    /* Outside door handle #1 deactivated? */
+    // CC_DoorLock_ClearOutsideDoorHandleState(DOOR_HANDLE_1);
+    break;
+  }
+
+  case EVENT_APP_INCLUSION_END_EVT:
+  {
+    uart_z_data_t conf_data = {0};
+
+    conf_data.z_wave_module = Z_WAWE_INCLUSION_MODULE;
+    conf_data.command = IPC_INCLUSION_SET_CMD;
+    conf_data.command_data_len = IPC_INCLUSION_DATA_LEN;
+    conf_data.command_data[IPC_INCLUSION_DATA_POS] = ((uint8_t)ZAF_GetInclusionState()) + 1;
+    uart_set_data_to_queue_from_z_to_s(conf_data);
+#ifdef DEBUGPRINT
+    DebugPrintf("Inclusion end: %d\r\n", (uint8_t)((uint8_t)ZAF_GetInclusionState()) + 1);
+#endif
+    DateTimeTimerStart();
+    break;
+  }
+  case EVENT_APP_GET_FW_VERSION:
+  {
+#ifdef DEBUGPRINT
+    DebugPrintf("!!! GET VERSION \r\n");
+#endif
+    if (false == get_target_fw_version_set_status(TARGET_STM_VERSION_STAT_POS))
+    {
+      ipc_ota_request_fw_version(IPC_OTA_TARGET_1);
+    }
+
+    if (false == get_target_fw_version_set_status(TARGET_NXP_VERSION_STAT_POS))
+    {
+      ipc_ota_request_fw_version(IPC_OTA_TARGET_2);
+    }
+    break;
+  }
+  case EVENT_APP_PROCESS_UART_COMMAND:
+  {
+    // uart_mngr_process_rx_command();
+    break;
+  }
+  case EVENT_APP_SENT_OTA_ERR:
+  {
+#ifdef DEBUGPRINT
+    DebugPrintf("!!! APP OTA status is false \r\n");
+#endif
+    ota_nvm_save_status(OTA_PROCESS_SUCCESS);
+// vTaskDelay(pdMS_TO_TICKS(6000));
+#ifdef DEBUGPRINT
+    DebugPrintf("!!! APP OTA is terminated report to base station!!! \n");
+#endif
+    zaf_transport_resume();
+    // vTaskDelay(pdMS_TO_TICKS(3000));
+    cancel_ota_report();
+    // vTaskDelay(pdMS_TO_TICKS(3000));
+    zaf_transport_pause();
+#ifdef DEBUGPRINT
+    DebugPrintf("!!! APP OTA is terminated after reboot!!! \n");
+#endif
+    // vTaskDelay(pdMS_TO_TICKS(3000));
+    ota_data_send_error_after_reboot();
+    zpal_reboot();
+    break;
+  }
+
+  default:
+    break;
   }
 }

@@ -554,4 +554,4 @@ zaf_event_distributor_app_zw_command_status(SZwaveCommandStatusPackage *Status)
 }
 
 /* Register dummy entry to ensure that the section exists */
-ZAF_EVENT_DISTRIBUTOR_REGISTER_CC_EVENT_HANDLER(0xFF, NULL);
+ZAF_EVENT_DISTRIBUTOR_REGISTER_CC_EVENT_HANDLER(0xFF, NULL); // @suppress("Unused variable declaration in file scope")

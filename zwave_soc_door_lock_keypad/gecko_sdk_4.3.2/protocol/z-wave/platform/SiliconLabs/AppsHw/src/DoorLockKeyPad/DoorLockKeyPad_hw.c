@@ -1,7 +1,7 @@
 /**
  * @file
  * Platform abstraction for Door Lock Key Pad application
- * 
+ *
  * @copyright 2021 Silicon Laboratories Inc.
  */
 #include <app_hw.h>
@@ -10,7 +10,7 @@
 #include <events.h>
 #include <Assert.h>
 #include <zaf_event_distributor_soc.h>
-//#define DEBUGPRINT
+// #define DEBUGPRINT
 #include <DebugPrint.h>
 #include <CC_Battery.h>
 #include "CC_DoorLock.h"
@@ -18,28 +18,27 @@
 #include "cc_user_code_config.h"
 #include "AppTimer.h"
 
-#define DOORHANDLE_BTN         APP_BUTTON_A
-#define BATTERY_REPORT_BTN     APP_BUTTON_B
-#define ENTER_USER_CODE        APP_BUTTON_C
+#define DOORHANDLE_BTN APP_BUTTON_A
+#define BATTERY_REPORT_BTN APP_BUTTON_B
+#define ENTER_USER_CODE APP_BUTTON_C
 #define DOOR_HANDLE_STATUS_LED APP_LED_A
-#define BOLT_STATUS_LED        APP_LED_B
+#define BOLT_STATUS_LED APP_LED_B
 
 /* Ensure we did not allocate the same physical button or led to more than one function */
 STATIC_ASSERT((APP_BUTTON_LEARN_RESET != DOORHANDLE_BTN) &&
-              (APP_BUTTON_LEARN_RESET != BATTERY_REPORT_BTN) &&
-              (APP_BUTTON_LEARN_RESET != ENTER_USER_CODE) &&
-              (DOORHANDLE_BTN != BATTERY_REPORT_BTN) &&
-              (DOORHANDLE_BTN != ENTER_USER_CODE) &&
-              (BATTERY_REPORT_BTN != ENTER_USER_CODE),
+                  (APP_BUTTON_LEARN_RESET != BATTERY_REPORT_BTN) &&
+                  (APP_BUTTON_LEARN_RESET != ENTER_USER_CODE) &&
+                  (DOORHANDLE_BTN != BATTERY_REPORT_BTN) &&
+                  (DOORHANDLE_BTN != ENTER_USER_CODE) &&
+                  (BATTERY_REPORT_BTN != ENTER_USER_CODE),
               STATIC_ASSERT_FAILED_button_overlap);
 STATIC_ASSERT((APP_LED_INDICATOR != DOOR_HANDLE_STATUS_LED) &&
-              (APP_LED_INDICATOR != BOLT_STATUS_LED) &&
-              (DOOR_HANDLE_STATUS_LED != BOLT_STATUS_LED),
+                  (APP_LED_INDICATOR != BOLT_STATUS_LED) &&
+                  (DOOR_HANDLE_STATUS_LED != BOLT_STATUS_LED),
               STATIC_ASSERT_FAILED_led_overlap);
 
-
-#define MY_BATTERY_SPEC_LEVEL_FULL         3000  // My battery's 100% level (millivolts)
-#define MY_BATTERY_SPEC_LEVEL_EMPTY        2400  // My battery's 0% level (millivolts)
+#define MY_BATTERY_SPEC_LEVEL_FULL 3000  // My battery's 100% level (millivolts)
+#define MY_BATTERY_SPEC_LEVEL_EMPTY 2400 // My battery's 0% level (millivolts)
 
 /// Timeout simulates hardware action. Can be removed when the actual hardware is used.
 #define CC_DOOR_LOCK_DEFAULT_OPERATION_SET_TIMEOUT 2000
@@ -61,11 +60,11 @@ static void button_handler(BUTTON_EVENT event, bool is_called_from_isr)
   uint8_t cc_event;
   void *cc_data;
 
-      /* Outside door handle #1 deactivated?
-       * NB: If DOORHANDLE_BTN is held for more than 5 seconds then BTN_EVENT_LONG_PRESS
-       *     will be received on DOORHANDLE_BTN release instead of BTN_EVENT_UP
-       */
-   
+  /* Outside door handle #1 deactivated?
+   * NB: If DOORHANDLE_BTN is held for more than 5 seconds then BTN_EVENT_LONG_PRESS
+   *     will be received on DOORHANDLE_BTN release instead of BTN_EVENT_UP
+   */
+
   if (BTN_EVENT_LONG_PRESS(APP_BUTTON_LEARN_RESET) == event)
   {
     app_event = EVENT_SYSTEM_RESET;
@@ -73,10 +72,6 @@ static void button_handler(BUTTON_EVENT event, bool is_called_from_isr)
   else if (BTN_EVENT_SHORT_PRESS(APP_BUTTON_LEARN_RESET) == event)
   {
     app_event = EVENT_SYSTEM_LEARNMODE_TOGGLE;
-  }
-  else if (BTN_EVENT_SHORT_PRESS(BATTERY_REPORT_BTN) == event)
-  {
-    //app_event = EVENT_APP_UART_RX_INT;
   }
   else if (BTN_EVENT_SHORT_PRESS(ENTER_USER_CODE) == event)
   {
@@ -120,26 +115,26 @@ static void button_handler(BUTTON_EVENT event, bool is_called_from_isr)
     }
   }
 
-  if(command_class != COMMAND_CLASS_NO_OPERATION) {
-    if (is_called_from_isr) {
+  if (command_class != COMMAND_CLASS_NO_OPERATION)
+  {
+    if (is_called_from_isr)
+    {
       zaf_event_distributor_enqueue_cc_event_from_isr(command_class, cc_event, cc_data);
-    } else {
+    }
+    else
+    {
       zaf_event_distributor_enqueue_cc_event(command_class, cc_event, cc_data);
-    }    
+    }
   }
 }
 
 void button_commant_handler(uint8_t app_event, bool is_called_from_isr)
 {
-  uint16_t command_class = COMMAND_CLASS_NO_OPERATION;
-  uint8_t cc_event;
-  void *cc_data;
+  /* Outside door handle #1 deactivated?
+   * NB: If DOORHANDLE_BTN is held for more than 5 seconds then BTN_EVENT_LONG_PRESS
+   *     will be received on DOORHANDLE_BTN release instead of BTN_EVENT_UP
+   */
 
-      /* Outside door handle #1 deactivated?
-       * NB: If DOORHANDLE_BTN is held for more than 5 seconds then BTN_EVENT_LONG_PRESS
-       *     will be received on DOORHANDLE_BTN release instead of BTN_EVENT_UP
-       */
-   
   if (EVENT_SYSTEM_RESET == app_event)
   {
     app_event = EVENT_SYSTEM_RESET;
@@ -180,9 +175,7 @@ void app_hw_init(void)
   Board_EnableButton(DOORHANDLE_BTN);
   Board_EnableButton(BATTERY_REPORT_BTN);
   Board_EnableButton(ENTER_USER_CODE);
-//  GPIO_PinModeSet(gpioPortB,13,gpioModeInputPull,1);
   GPIO_EM4EnablePinWakeup(GPIO_EXTILEVEL_EM4WU9, 0);
-//  GPIOINT_CallbackRegister(4,&IrqCallbackWakeUpYourMom);
   AppTimerRegister(&door_lock_operation_set_timer, false, door_lock_operation_set_callback);
 }
 
@@ -190,22 +183,21 @@ void cc_door_lock_handle_set(bool pressed)
 {
   door_lock_hw.handle_pressed = pressed;
   Board_SetLed(DOOR_HANDLE_STATUS_LED, pressed ? LED_ON : LED_OFF);
-  DPRINTF("Handle %s\r\n", pressed ? "pressed":"not pressed");
+  DPRINTF("Handle %s\r\n", pressed ? "pressed" : "not pressed");
 }
 
 void cc_door_lock_latch_set(bool opened)
 {
   door_lock_hw.latch_closed = !opened;
-  DPRINTF("Latch %s\r\n", opened ? "open":"false");
+  DPRINTF("Latch %s\r\n", opened ? "open" : "false");
 }
 
 void cc_door_lock_bolt_set(bool locked)
 {
   door_lock_hw.bolt_unlocked = !locked;
   Board_SetLed(BOLT_STATUS_LED, locked ? LED_ON : LED_OFF);
-  DPRINTF("Bolt %s\r\n", locked ? "locked":"unlocked");
+  DPRINTF("Bolt %s\r\n", locked ? "locked" : "unlocked");
 }
-
 
 bool door_lock_hw_bolt_is_unlocked()
 {
@@ -222,7 +214,7 @@ bool door_lock_hw_handle_is_pressed()
   return door_lock_hw.handle_pressed;
 }
 
-uint8_t 
+uint8_t
 CC_Battery_BatteryGet_handler(uint8_t endpoint)
 {
   uint32_t VBattery;
@@ -236,12 +228,7 @@ CC_Battery_BatteryGet_handler(uint8_t endpoint)
    * Simple example how to use the ADC to measure the battery voltage
    * and convert to a percentage battery level on a linear scale.
    */
-  //ADC_Enable();
   VBattery = uart_get_batt_voltage_mv();
-  //VBattery = ADC_Measure_VSupply();
-  //DPRINTF("\r\nBattery voltage: %dmV", VBattery);
-  //ADC_Disable();
-
   if (MY_BATTERY_SPEC_LEVEL_FULL <= VBattery)
   {
     // Level is full
@@ -272,7 +259,7 @@ uint8_t cc_door_lock_mode_hw_change(door_lock_mode_t mode)
 {
   DPRINTF("%s(): Switch to %s mode %#02x\r\n",
           __func__,
-          (DOOR_MODE_SECURED == mode) ? "Secured":"Unsecured",
+          (DOOR_MODE_SECURED == mode) ? "Secured" : "Unsecured",
           mode);
   // Timed change happened - simulate timed hardware operation
   // This will also stop any active session
@@ -281,11 +268,10 @@ uint8_t cc_door_lock_mode_hw_change(door_lock_mode_t mode)
              CC_DOOR_LOCK_DEFAULT_OPERATION_SET_TIMEOUT);
 
   // Return estimated duration
-  return CC_DOOR_LOCK_DEFAULT_OPERATION_SET_TIMEOUT/1000;
+  return CC_DOOR_LOCK_DEFAULT_OPERATION_SET_TIMEOUT / 1000;
 }
 
-void
-door_lock_operation_set_callback(SSwTimer *pTimer)
+void door_lock_operation_set_callback(SSwTimer *pTimer)
 {
   UNUSED(pTimer);
   door_lock_mode_t mode = (door_lock_mode_t)pTimer->dummy[0];

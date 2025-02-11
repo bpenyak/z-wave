@@ -28,7 +28,7 @@
 
 #define IS_BIT_SET(n,x)   ((n&(1<<x))?1:0)
 #define SET_BIT(p,n) ((p) |= (1 << (n)))
-#define CLR_BIT(p,n) ((p) &= (~(1) << (n)))
+#define CLR_BIT(p,n) ((p) &= (~(1U) << (n)))
 
 
 #define UART_TIMER_RX_WAIT_MS 1000

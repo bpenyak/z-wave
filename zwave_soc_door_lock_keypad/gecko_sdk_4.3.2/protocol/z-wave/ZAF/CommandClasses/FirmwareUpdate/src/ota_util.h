@@ -40,7 +40,7 @@
 #endif
 
 #define OTA_PROCESS_SUCCESS 0xAB
-#define OTA_PROCESS_ERROR   0xCD
+#define OTA_PROCESS_ERROR 0xCD
 
 /**
  * Please see description of CC_FirmwareUpdate_Init().
@@ -84,9 +84,9 @@ typedef void (*CC_FirmwareUpdate_finish_callback_t)(OTA_STATUS status);
  * @private
  */
 bool CC_FirmwareUpdate_Init(
-  CC_FirmwareUpdate_start_callback_t pOtaStart,
-  CC_FirmwareUpdate_finish_callback_t pOtaFinish,
-  bool support_activation);
+    CC_FirmwareUpdate_start_callback_t pOtaStart,
+    CC_FirmwareUpdate_finish_callback_t pOtaFinish,
+    bool support_activation);
 
 /**
  * @brief ZCB_CmdClassFwUpdateMdReqReport
@@ -94,7 +94,7 @@ bool CC_FirmwareUpdate_Init(
  * @param pTxResult : TRANSMIT_COMPLETE_OK, TRANSMIT_COMPLETE_NO_ACK, TRANSMIT_COMPLETE_FAIL...
  * @private
  */
-void ZCB_CmdClassFwUpdateMdReqReport(transmission_result_t * pTxResult);
+void ZCB_CmdClassFwUpdateMdReqReport(transmission_result_t *pTxResult);
 
 /**
  * Handles an Activation Set command.
@@ -109,8 +109,8 @@ void ZCB_CmdClassFwUpdateMdReqReport(transmission_result_t * pTxResult);
  * @private
  */
 bool CC_FirmwareUpdate_ActivationSet_handler(
-  ZW_FIRMWARE_UPDATE_ACTIVATION_SET_V5_FRAME * pFrame,
-  uint8_t * pStatus);
+    ZW_FIRMWARE_UPDATE_ACTIVATION_SET_V5_FRAME *pFrame,
+    uint8_t *pStatus);
 
 /**
  * Returns the maximum fragment size.
@@ -151,12 +151,11 @@ uint16_t handleFirmWareIdGetExtended(uint8_t n);
  *                       FIRMWARE_UPDATE_MD_REQUEST_REPORT_VALID_COMBINATION_V5
  * @private
  */
-void
-handleCmdClassFirmwareUpdateMdReqGet(
-  RECEIVE_OPTIONS_TYPE_EX *rxOpt,
-  ZW_FIRMWARE_UPDATE_MD_REQUEST_GET_V5_FRAME * pFrame,
-  uint8_t cmdLength,
-  uint8_t* pStatus);
+void handleCmdClassFirmwareUpdateMdReqGet(
+    RECEIVE_OPTIONS_TYPE_EX *rxOpt,
+    ZW_FIRMWARE_UPDATE_MD_REQUEST_GET_V5_FRAME *pFrame,
+    uint8_t cmdLength,
+    uint8_t *pStatus);
 
 /**
  * @brief handleCmdClassFirmwareUpdateMdReport
@@ -168,13 +167,11 @@ handleCmdClassFirmwareUpdateMdReqGet(
  * @param fw_actualFrameSize
  * @private
  */
-void
-handleCmdClassFirmwareUpdateMdReport(uint16_t crc16Result,
-                                     uint16_t firmwareUpdateReportNumber,
-                                     uint8_t properties,
-                                     uint8_t* pData,
-                                     uint8_t fw_actualFrameSize);
-
+void handleCmdClassFirmwareUpdateMdReport(uint16_t crc16Result,
+                                          uint16_t firmwareUpdateReportNumber,
+                                          uint8_t properties,
+                                          uint8_t *pData,
+                                          uint8_t fw_actualFrameSize);
 
 void reboot_on_timer(void);
 void cancel_ota(void);
@@ -182,7 +179,8 @@ void cancel_ota_report(void);
 void ota_nvm_save_context(void);
 void ota_nvm_save_status(uint8_t status);
 uint8_t ota_nvm_restore_status(void);
-
+bool get_ota_state(void);
+void ota_status_set(bool status);
 /**
  * @}
  * @}
