@@ -126,5 +126,5 @@ size_t ZAF_CC_config_map_size(void)
  * Make sure at least one entry exists. If zero entries exist, the linking will fail because
  * start and stop variables are not defined.
  */
-REGISTER_CC(0xFF, 0xFF, NULL); // @suppress("Unused variable declaration in file scope")
-ZAF_CC_REGISTER_CONFIG(0xFF, NULL, 0); // @suppress("Unused variable declaration in file scope")
+REGISTER_CC(0xFF, 0xFF, NULL);
+ZAF_CC_REGISTER_CONFIG(0xFF, NULL, 0);

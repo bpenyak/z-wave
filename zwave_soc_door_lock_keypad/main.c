@@ -1,4 +1,4 @@
-/**
+/***************************************************************************//**
  * @file main.c
  * @brief main() function.
  *******************************************************************************
@@ -14,37 +14,36 @@
  * sections of the MSLA applicable to Source Code.
  *
  ******************************************************************************/
-
 #include "sl_component_catalog.h"
 #include "sl_system_init.h"
 #include "sl_system_kernel.h"
 #include "uart_handler.h"
 #include "FreeRTOSConfig.h"
-#include "zpal_misc.h"
 
 /**
  * @brief User defined assertion call. This function is plugged into configASSERT.
  * See FreeRTOSConfig.h to define configASSERT to something different.
  */
-void vAssertCalled(const char *pcFile, uint32_t ulLine)
-{
-  /* FIX ME. If necessary, update to applicable assertion routine actions. */
-  //    const uint32_t ulLongSleep = 1000UL;
-  //    volatile uint32_t ulBlockVariable = 0UL;
-  volatile char *pcFileName = (volatile char *)pcFile;
-  volatile int ulLineNumber = ulLine;
-  (void)pcFileName;
-  (void)ulLineNumber;
-#ifdef DEBUGPRINT
-  DebugPrintf("vAssertCalled %s, %d\r\n", pcFile, ulLine);
-#endif
-  /* Setting ulBlockVariable to a non-zero value in the debugger will allow
-   * this function to be exited. */
-  zpal_reboot();
-  for (;;)
-  {
-  }
-}
+void vAssertCalled( const char * pcFile, uint32_t ulLine )
+ {
+    /* FIX ME. If necessary, update to applicable assertion routine actions. */
+    //    const uint32_t ulLongSleep = 1000UL;
+    //    volatile uint32_t ulBlockVariable = 0UL;
+    volatile char *pcFileName = (volatile char *)pcFile;
+    volatile int ulLineNumber = ulLine;
+    (void)pcFileName;
+    (void)ulLineNumber;
+    #ifdef DEBUGPRINT
+    DebugPrintf("vAssertCalled %s, %d\r\n", pcFile, ulLine);
+    #endif
+    /* Setting ulBlockVariable to a non-zero value in the debugger will allow
+     * this function to be exited. */
+    zpal_reboot();
+        for (;;)
+        {
+
+        }
+ }
 
 int main(void)
 {

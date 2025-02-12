@@ -97,6 +97,7 @@
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/emdrv/gpiointerrupt/inc}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/service/iostream/inc}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/security/sl_component/sl_mbedtls_support/config}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/security/sl_component/sl_mbedtls_support/config/preset}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/security/sl_component/sl_mbedtls_support/inc}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/util/third_party/mbedtls/include}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/util/third_party/mbedtls/library}&quot;"/>
@@ -283,6 +284,7 @@
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/emdrv/gpiointerrupt/inc}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/service/iostream/inc}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/security/sl_component/sl_mbedtls_support/config}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/security/sl_component/sl_mbedtls_support/config/preset}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/security/sl_component/sl_mbedtls_support/inc}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/util/third_party/mbedtls/include}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/util/third_party/mbedtls/library}&quot;"/>
@@ -448,6 +450,7 @@
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/emdrv/gpiointerrupt/inc}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/service/iostream/inc}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/security/sl_component/sl_mbedtls_support/config}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/security/sl_component/sl_mbedtls_support/config/preset}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/platform/security/sl_component/sl_mbedtls_support/inc}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/util/third_party/mbedtls/include}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/gecko_sdk_4.3.2/util/third_party/mbedtls/library}&quot;"/>

@@ -990,7 +990,6 @@ BaseType_t xQueueGenericSend( QueueHandle_t xQueue,
             return errQUEUE_FULL;
         }
     } /*lint -restore */
-    return pdFAIL;
 }
 /*-----------------------------------------------------------*/
 
@@ -1469,7 +1468,6 @@ BaseType_t xQueueReceive( QueueHandle_t xQueue,
             }
         }
     } /*lint -restore */
-    return pdFAIL;
 }
 /*-----------------------------------------------------------*/
 
@@ -1689,7 +1687,6 @@ BaseType_t xQueueSemaphoreTake( QueueHandle_t xQueue,
             }
         }
     } /*lint -restore */
-    return pdFAIL;
 }
 /*-----------------------------------------------------------*/
 
@@ -1841,7 +1838,6 @@ BaseType_t xQueuePeek( QueueHandle_t xQueue,
             }
         }
     } /*lint -restore */
-    return pdFAIL;
 }
 /*-----------------------------------------------------------*/
 

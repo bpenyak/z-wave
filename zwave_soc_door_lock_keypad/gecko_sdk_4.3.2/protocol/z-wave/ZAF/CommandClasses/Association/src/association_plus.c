@@ -16,7 +16,7 @@
 #include <CC_Association.h>
 #include <CC_AssociationGroupInfo.h>
 #include <string.h>
-// #define DEBUGPRINT
+//#define DEBUGPRINT
 #include "DebugPrint.h"
 #include "ZAF_Common_interface.h"
 #include <ZAF_file_ids.h>
@@ -41,12 +41,12 @@
  * structures can become in memory.
  */
 #ifndef ASSOCIATION_ALLOCATION_MAX // This may be defined by the build system
-#define ASSOCIATION_ALLOCATION_MAX 18
+#define ASSOCIATION_ALLOCATION_MAX            18
 #endif
 
 #if ((CC_ASSOCIATION_MAX_GROUPS_PER_ENDPOINT + CC_ASSOCIATION_MAX_NODES_IN_GROUP + ZAF_CONFIG_NUMBER_OF_END_POINTS) > ASSOCIATION_ALLOCATION_MAX)
-#error "FATAL: The sum of CC_ASSOCIATION_MAX_GROUPS_PER_ENDPOINT, CC_ASSOCIATION_MAX_NODES_IN_GROUP and ZAF_CONFIG_NUMBER_OF_END_POINTS, may not exceed the value ASSOCIATION_ALLOCATION_MAX"
-#endif // ASSOCIATION_ALLOCATION_MAX check
+  #error "FATAL: The sum of CC_ASSOCIATION_MAX_GROUPS_PER_ENDPOINT, CC_ASSOCIATION_MAX_NODES_IN_GROUP and ZAF_CONFIG_NUMBER_OF_END_POINTS, may not exceed the value ASSOCIATION_ALLOCATION_MAX"
+#endif  // ASSOCIATION_ALLOCATION_MAX check
 
 /****************************************************************************/
 /*                      PRIVATE TYPES and DEFINITIONS                       */
@@ -54,34 +54,36 @@
 
 typedef enum _NVM_ACTION_
 {
-  NVM_ACTION_INIT_FORCE_CLEAR_MEM,        // This will reinitialize a whole new table for storing associations and clear the old if it exists.
-  NVM_ACTION_INIT_CORRECT_INVALID_NODEID, // Fetches and checks the stored associations and corrects invalid nodeIDs that were stored.
+  NVM_ACTION_INIT_FORCE_CLEAR_MEM,         // This will reinitialize a whole new table for storing associations and clear the old if it exists.
+  NVM_ACTION_INIT_CORRECT_INVALID_NODEID,  // Fetches and checks the stored associations and corrects invalid nodeIDs that were stored.
   NVM_ACTION_READ_DATA,
   NVM_ACTION_WRITE_DATA,
-} NVM_ACTION;
+}
+NVM_ACTION;
 
 typedef struct _ASSOCIATION_NODE_LIST_
 {
-  uint8_t *pNodeId;                            /*IN pointer to list of nodes*/
-  uint8_t noOfNodes;                           /*IN number of nodes in List*/
-  MULTICHAN_DEST_NODE_ID_8bit *pMulChanNodeId; /*IN pointer to list of multi channel nodes*/
-  uint8_t noOfMulchanNodes;                    /*IN number of  multi channel nodes in List*/
-} ASSOCIATION_NODE_LIST;
+  uint8_t *                     pNodeId;           /*IN pointer to list of nodes*/
+  uint8_t                       noOfNodes;         /*IN number of nodes in List*/
+  MULTICHAN_DEST_NODE_ID_8bit * pMulChanNodeId;    /*IN pointer to list of multi channel nodes*/
+  uint8_t                       noOfMulchanNodes;  /*IN number of  multi channel nodes in List*/
+}
+ASSOCIATION_NODE_LIST;
 
-#define OFFSET_CLASSCMD 0x00
-#define OFFSET_CMD 0x01
-#define OFFSET_PARAM_1 0x02
-#define OFFSET_PARAM_2 0x03
-#define OFFSET_PARAM_3 0x04
-#define OFFSET_PARAM_4 0x05
+#define OFFSET_CLASSCMD                       0x00
+#define OFFSET_CMD                            0x01
+#define OFFSET_PARAM_1                        0x02
+#define OFFSET_PARAM_2                        0x03
+#define OFFSET_PARAM_3                        0x04
+#define OFFSET_PARAM_4                        0x05
 
 /*
  * These define the valid endpoint addresses that can be bit-addressed.
  * Both values are included in the range.
  */
-#define ENDPOINT_VALUE_VALID_MAX 7
-#define ENDPOINT_VALUE_VALID_MIN 1
-#define IS_BIT_ADDRESSING_ENDPOINT(endpoint) ((endpoint >= ENDPOINT_VALUE_VALID_MIN) && (endpoint <= ENDPOINT_VALUE_VALID_MAX))
+#define ENDPOINT_VALUE_VALID_MAX              7
+#define ENDPOINT_VALUE_VALID_MIN              1
+#define IS_BIT_ADDRESSING_ENDPOINT(endpoint)  ((endpoint >= ENDPOINT_VALUE_VALID_MIN) && (endpoint <= ENDPOINT_VALUE_VALID_MAX))
 
 /****************************************************************************/
 /*                              PRIVATE DATA                                */
@@ -107,30 +109,30 @@ static uint8_t m_lastActiveGroupId = 1;
 
 static bool isGroupIdValid(uint8_t groupId, uint8_t endpoint);
 static void ExtractCmdClassNodeList(
-    ASSOCIATION_NODE_LIST *plist,
-    ZW_MULTI_CHANNEL_ASSOCIATION_SET_1BYTE_V2_FRAME *pCmd,
+    ASSOCIATION_NODE_LIST* plist,
+    ZW_MULTI_CHANNEL_ASSOCIATION_SET_1BYTE_V2_FRAME* pCmd,
     uint8_t cmdLength,
     uint8_t commandClass);
-static bool AssGroupMappingLookUp(uint8_t *pEndpoint, uint8_t *pGroupID);
+static bool AssGroupMappingLookUp(uint8_t* pEndpoint, uint8_t* pGroupID);
 static void AssociationStoreAll(void);
 static void NVM_Action(NVM_ACTION action);
 static void RemoveAssociationsFromGroup(
     uint8_t cmdClass,
     uint8_t ep,
     uint8_t groupId,
-    ASSOCIATION_NODE_LIST *pListOfNodes);
+    ASSOCIATION_NODE_LIST * pListOfNodes);
 
-static inline bool IsFree(destination_info_t *pNode)
+static inline bool IsFree(destination_info_t * pNode)
 {
   return (FREE_VALUE == pNode->node.nodeId);
 }
 
-static inline void Free(destination_info_t *pNode)
+static inline void Free(destination_info_t * pNode)
 {
   pNode->node.nodeId = FREE_VALUE;
 }
 
-static inline bool HasEndpoint(destination_info_t *pNode)
+static inline bool HasEndpoint(destination_info_t * pNode)
 {
   return (1 == pNode->nodeInfo.BitMultiChannelEncap);
 }
@@ -142,7 +144,7 @@ static inline bool HasEndpoint(destination_info_t *pNode)
  * @param index Index of the node in the group.
  * @return
  */
-static inline destination_info_t *GetNode(uint8_t endpoint, uint8_t groupID, uint8_t index)
+static inline destination_info_t * GetNode(uint8_t endpoint, uint8_t groupID, uint8_t index)
 {
   return &groups[endpoint][groupID - 1].subGrp[index];
 }
@@ -155,21 +157,20 @@ static inline destination_info_t *GetNode(uint8_t endpoint, uint8_t groupID, uin
  */
 static void
 ReorderGroupAfterRemove(
-    uint8_t groupIden,
-    uint8_t ep,
-    uint8_t emptyIndx)
+  uint8_t groupIden,
+  uint8_t ep,
+  uint8_t emptyIndx)
 {
   uint8_t move;
 
-  destination_info_t *pNodeToMove;
-  destination_info_t *pNode;
+  destination_info_t * pNodeToMove;
+  destination_info_t * pNode;
   const uint32_t iArraySize = sizeof_array(groups[ep][groupIden].subGrp);
-  for (move = emptyIndx; move < (iArraySize - 1); move++)
+  for(move = emptyIndx; move < (iArraySize - 1); move++)
   {
-    pNode = GetNode(ep, groupIden + 1, move);
+    pNode       = GetNode(ep, groupIden + 1, move);
     pNodeToMove = GetNode(ep, groupIden + 1, move + 1);
-    if (IsFree(pNodeToMove))
-      break;
+    if (IsFree(pNodeToMove)) break;
     *pNode = *pNodeToMove;
   }
 
@@ -203,23 +204,24 @@ static uint8_t get_max_nodes_in_group(uint8_t groupIden, uint8_t ep)
   /*
    * Specific returns in case of being included as a LR endpoint node.
    */
-  if (EINCLUSIONMODE_ZWAVE_LR == ZAF_GetInclusionMode()) // endpoint does not need to be checked due to the above.
+  if (EINCLUSIONMODE_ZWAVE_LR == ZAF_GetInclusionMode())  // endpoint does not need to be checked due to the above.
   {
-    return (LIFELINE_GROUP_ID == groupIden) ? 1 : // Only one association is accepted in LR.
-               0;                                 // No association is accepted for any other group than the lifeline in LR.
+    return (LIFELINE_GROUP_ID == groupIden)?
+        1:  // Only one association is accepted in LR.
+        0;  // No association is accepted for any other group than the lifeline in LR.
   }
 
-  return CC_ASSOCIATION_MAX_NODES_IN_GROUP; // Valid return for Z-Wave CLS.
+  return CC_ASSOCIATION_MAX_NODES_IN_GROUP;  // Valid return for Z-Wave CLS.
 }
 
 NODE_LIST_STATUS
 handleAssociationGetnodeList(
-    uint8_t groupId,
-    uint8_t ep,
-    destination_info_t **ppList,
-    uint8_t *pListLen)
+  uint8_t groupId,
+  uint8_t ep,
+  destination_info_t ** ppList,
+  uint8_t* pListLen)
 {
-  if ((ZAF_CONFIG_NUMBER_OF_END_POINTS + 1) < ep)
+  if((ZAF_CONFIG_NUMBER_OF_END_POINTS + 1) < ep )
   {
     return NODE_LIST_STATUS_ERR_ENDPOINT_OUT_OF_RANGE;
   }
@@ -252,12 +254,12 @@ handleAssociationGetnodeList(
     if (IsFree(*ppList + indx))
     {
       *pListLen = indx; /*number of nodes in list*/
-      break;            /* break out of loop*/
+      break;  /* break out of loop*/
     }
     DPRINTF("\n nodeId = %u, endpoint = %u, BitAddress = %u",
-            (*ppList + indx)->node.nodeId, (*ppList + indx)->node.endpoint, (*ppList + indx)->node.BitAddress);
+        (*ppList + indx)->node.nodeId, (*ppList + indx)->node.endpoint, (*ppList + indx)->node.BitAddress);
   }
-  if (0 == *pListLen)
+  if(0 == *pListLen)
   {
     return NODE_LIST_STATUS_ASSOCIATION_LIST_EMPTY;
   }
@@ -272,8 +274,8 @@ handleAssociationGetnodeList(
  */
 static bool isGroupIdValid(uint8_t groupId, uint8_t endpoint)
 {
-  if ((NOT_VALID_GROUP_ID == groupId)                     // Group ID zero is invalid
-      || (CC_AGI_groupCount_handler(endpoint) < groupId)) // Check with AGI.
+  if ((NOT_VALID_GROUP_ID == groupId)                      // Group ID zero is invalid
+      || (CC_AGI_groupCount_handler(endpoint) < groupId )) // Check with AGI.
   {
     return false; // Not a valid group ID
   }
@@ -291,10 +293,12 @@ static bool isGroupIdValid(uint8_t groupId, uint8_t endpoint)
  * @param pNodeNew Must be a new node to insert in the list of existing nodes.
  * @return -1 means that the new node is bigger than the existing node, 1 is vice versa, and 0 is equal!
  */
-static int32_t IsNewNodeGreater(destination_info_t *pNodeExisting, destination_info_t *pNodeNew)
+static int32_t IsNewNodeGreater(destination_info_t * pNodeExisting, destination_info_t * pNodeNew)
 {
   // Check to see if they are equal (memcmp() could not be used for this)
-  if ((pNodeExisting->node.nodeId == pNodeNew->node.nodeId) && (pNodeExisting->node.endpoint == pNodeNew->node.endpoint) && (pNodeExisting->node.BitAddress == pNodeNew->node.BitAddress))
+  if (   (pNodeExisting->node.nodeId     == pNodeNew->node.nodeId)
+      && (pNodeExisting->node.endpoint   == pNodeNew->node.endpoint)
+      && (pNodeExisting->node.BitAddress == pNodeNew->node.BitAddress))
   {
     return 0; // Equal/Identical
   }
@@ -308,32 +312,37 @@ static int32_t IsNewNodeGreater(destination_info_t *pNodeExisting, destination_i
   {
     if (pNodeExisting->node.endpoint < pNodeNew->node.endpoint)
     {
-      return -1; // The new node is bigger than the existing node
+      return -1;  // The new node is bigger than the existing node
     }
     else if (pNodeExisting->node.endpoint > pNodeNew->node.endpoint)
     {
-      return 1; // The new node is smaller than the existing node
+      return 1;  // The new node is smaller than the existing node
     }
   }
 
   // Check to see if the new node is smaller or bigger than pNodeExisting.
-  if ((pNodeExisting->node.nodeId > pNodeNew->node.nodeId) && (pNodeExisting->node.endpoint >= ENDPOINT_VALUE_VALID_MIN) && (0 == pNodeNew->node.endpoint))
+  if ((pNodeExisting->node.nodeId > pNodeNew->node.nodeId)
+      && (pNodeExisting->node.endpoint >= ENDPOINT_VALUE_VALID_MIN)
+      && (0 == pNodeNew->node.endpoint))
   {
-    return -1; // The new node is bigger than the existing node
+    return -1;  // The new node is bigger than the existing node
   }
-  else if ((pNodeExisting->node.nodeId < pNodeNew->node.nodeId) && (pNodeNew->node.endpoint >= ENDPOINT_VALUE_VALID_MIN) && (0 == pNodeExisting->node.endpoint))
+  else if ((pNodeExisting->node.nodeId < pNodeNew->node.nodeId)
+      && (pNodeNew->node.endpoint >= ENDPOINT_VALUE_VALID_MIN)
+      && (0 == pNodeExisting->node.endpoint))
   {
-    return 1; // The new node is smaller than the existing node
+    return 1;  // The new node is smaller than the existing node
   }
 
   // As last resort, use memcmp() to get a comparison value
   return memcmp(&pNodeExisting->node, &pNodeNew->node, sizeof(MULTICHAN_DEST_NODE_ID));
 }
 
-bool AssociationAddNode(
+bool
+AssociationAddNode(
     uint8_t groupID,
     uint8_t endpoint,
-    MULTICHAN_DEST_NODE_ID *pNodeToAdd,
+    MULTICHAN_DEST_NODE_ID* pNodeToAdd,
     bool multiChannelAssociation)
 {
   ASSERT(pNodeToAdd->nodeId <= ZW_MAX_NODES); // This makes this function LR aware!
@@ -361,12 +370,11 @@ bool AssociationAddNode(
       return false; // Reject adding non-LIFELINE group additions.
     }
 
-    MULTICHAN_NODE_ID *pList = NULL;
+    MULTICHAN_NODE_ID* pList = NULL;
     uint8_t ListLen = 0;
     handleAssociationGetnodeList(groupID, endpoint, &pList, &ListLen);
 
-    if (ListLen > 0 && !((1 == ListLen) && 1 == pList[0].node.nodeId))
-    {
+    if (ListLen > 0 && !((1 == ListLen) && 1 == pList[0].node.nodeId)) {
       // NodeId 1 is a valid value and represents controller.
       // If that is not the case, then it must be a classic node trying to be added to association.
       return false;
@@ -387,7 +395,7 @@ bool AssociationAddNode(
 
   uint8_t maxNodesInGroup = get_max_nodes_in_group(groupID, endpoint);
 
-  destination_info_t *pCurrentNode;
+  destination_info_t * pCurrentNode;
   destination_info_t newNode;
   newNode.node.nodeId = pNodeToAdd->nodeId;
   newNode.node.endpoint = pNodeToAdd->endpoint;
@@ -402,15 +410,13 @@ bool AssociationAddNode(
   for (indx = 0; indx < maxNodesInGroup; indx++)
   {
     pCurrentNode = GetNode(endpoint, groupID, (uint8_t)indx);
-    if (IsFree(pCurrentNode))
-    {
+    if (IsFree(pCurrentNode)) {
       break;
     }
 
     result = IsNewNodeGreater(pCurrentNode, &newNode);
 
-    if (0 == result)
-    {
+    if (0 == result) {
       // Node exists already. Return true to indicate that it was added.
       return true;
     }
@@ -423,13 +429,10 @@ bool AssociationAddNode(
     return false;
   }
 
-  if (maxNodesInGroup > 1)
-  {
+  if (maxNodesInGroup > 1) {
     // Compare with the second last item because the last one will always be free at this point.
     indx = maxNodesInGroup - 2;
-  }
-  else
-  {
+  } else {
     // There can only be one End Device in group.
     indx = 0;
   }
@@ -439,25 +442,20 @@ bool AssociationAddNode(
    * successively move the new node up if it is found to be smaller than the existing node (pCurrentNode)
    * at that index.
    */
-  do
-  {
+  do {
     pCurrentNode = GetNode(endpoint, groupID, (uint8_t)indx);
-    if (IsFree(pCurrentNode))
-    {
-      continue; // Skip free nodes
+    if (IsFree(pCurrentNode)) {
+      continue;  // Skip free nodes
     }
 
     // Positive results mean that the new node is smaller and must mode further up the list.
     result = IsNewNodeGreater(pCurrentNode, &newNode);
 
-    if (0 < result)
-    {
+    if (0 < result) {
       // New node is smaller than current node => Move node in current entry down with one position.
-      destination_info_t *pNewLocation = GetNode(endpoint, groupID, (uint8_t)indx + 1);
-      *pNewLocation = *pCurrentNode; // move the existing node at this index lower in the list.
-    }
-    else if (0 > result)
-    {
+      destination_info_t * pNewLocation = GetNode(endpoint, groupID, (uint8_t)indx + 1);
+      *pNewLocation = *pCurrentNode;  // move the existing node at this index lower in the list.
+    } else if (0 > result) {
       // We found a node that is smaller than the new. (The new node is bigger than the one in the list at this index.)
       break;
     }
@@ -468,20 +466,20 @@ bool AssociationAddNode(
    * that should be a free entry.
    */
   indx++;
-  pCurrentNode = GetNode(endpoint, groupID, (uint8_t)indx);                         // This returns an empty node.
-  memcpy((uint8_t *)pCurrentNode, (uint8_t *)&newNode, sizeof(destination_info_t)); // Place the new node in list.
+  pCurrentNode = GetNode(endpoint, groupID, (uint8_t)indx);  // This returns an empty node.
+  memcpy((uint8_t *)pCurrentNode, (uint8_t*)&newNode, sizeof(destination_info_t)); // Place the new node in list.
   return true;
 }
 
 e_cmd_handler_return_code_t
 AssociationRemove(
-    uint8_t groupId,
-    uint8_t ep,
-    ZW_MULTI_CHANNEL_ASSOCIATION_REMOVE_1BYTE_V2_FRAME *pCmd,
-    uint8_t cmdLength)
+  uint8_t groupId,
+  uint8_t ep,
+  ZW_MULTI_CHANNEL_ASSOCIATION_REMOVE_1BYTE_V2_FRAME* pCmd,
+  uint8_t cmdLength)
 {
   uint8_t j;
-  uint8_t *pCmdByteWise = (uint8_t *)pCmd;
+  uint8_t * pCmdByteWise = (uint8_t *)pCmd;
   ASSOCIATION_NODE_LIST list;
   uint8_t maxNumberOfGroups;
 
@@ -520,11 +518,11 @@ AssociationRemove(
          * MC=F |  %  |   V   |
          * --------------------
          */
-        destination_info_t *pCurrentNode = GetNode(ep, groupId, (uint8_t)i);
+        destination_info_t * pCurrentNode = GetNode(ep, groupId, (uint8_t)i);
         if (!((COMMAND_CLASS_ASSOCIATION == *pCmdByteWise) && (true == HasEndpoint(pCurrentNode))))
         {
           Free(pCurrentNode);
-          ReorderGroupAfterRemove(groupId - 1, ep, (uint8_t)i);
+          ReorderGroupAfterRemove(groupId-1, ep, (uint8_t)i);
         }
       }
     }
@@ -532,7 +530,7 @@ AssociationRemove(
     {
       // If this is the case, the command must be [Class, Command, GroupID, i3, i4, i5, ...].
       ExtractCmdClassNodeList(&list,
-                              (ZW_MULTI_CHANNEL_ASSOCIATION_SET_1BYTE_V2_FRAME *)pCmd,
+                              (ZW_MULTI_CHANNEL_ASSOCIATION_SET_1BYTE_V2_FRAME*)pCmd,
                               cmdLength,
                               COMMAND_CLASS_MULTI_CHANNEL_ASSOCIATION_V3);
       RemoveAssociationsFromGroup(*pCmdByteWise, ep, groupId, &list);
@@ -548,7 +546,7 @@ AssociationRemove(
      * groups.
      */
     ExtractCmdClassNodeList(&list,
-                            (ZW_MULTI_CHANNEL_ASSOCIATION_SET_1BYTE_V2_FRAME *)pCmd,
+                            (ZW_MULTI_CHANNEL_ASSOCIATION_SET_1BYTE_V2_FRAME*)pCmd,
                             cmdLength,
                             COMMAND_CLASS_MULTI_CHANNEL_ASSOCIATION_V3);
 
@@ -581,7 +579,7 @@ RemoveAssociationsFromGroup(
     uint8_t cmdClass,
     uint8_t ep,
     uint8_t groupId,
-    ASSOCIATION_NODE_LIST *pListOfNodes)
+    ASSOCIATION_NODE_LIST * pListOfNodes)
 {
   uint8_t numberOfNodes;
 
@@ -593,19 +591,19 @@ RemoveAssociationsFromGroup(
   {
     for (int8_t indx = CC_ASSOCIATION_MAX_NODES_IN_GROUP - 1; indx >= 0; indx--)
     {
-      destination_info_t *pCurrentNode = GetNode(ep, groupId, (uint8_t)indx);
+      destination_info_t * pCurrentNode = GetNode(ep, groupId, (uint8_t)indx);
       if (!IsFree(pCurrentNode) &&
           (false == HasEndpoint(pCurrentNode)) &&
           ((0 == pListOfNodes->noOfNodes && 0 == pListOfNodes->noOfMulchanNodes) || pCurrentNode->node.nodeId == pListOfNodes->pNodeId[i]))
       {
-        DPRINTF("sa: Remove: %u.%u\n", pCurrentNode->node.nodeId, pCurrentNode->node.endpoint);
+        DPRINTF("sa: Remove: %u.%u\n",pCurrentNode->node.nodeId, pCurrentNode->node.endpoint);
         Free(pCurrentNode);
         /*
          * Do reorder after freeing each entry because the command might originate from
          * CC Association and then endpoint destinations will not be deleted. Hence, they must be
          * ordered.
          */
-        ReorderGroupAfterRemove(groupId - 1, ep, (uint8_t)indx);
+        ReorderGroupAfterRemove(groupId-1, ep, (uint8_t)indx);
       }
     }
   }
@@ -622,7 +620,7 @@ RemoveAssociationsFromGroup(
   {
     for (int8_t indx = CC_ASSOCIATION_MAX_NODES_IN_GROUP - 1; indx >= 0; indx--)
     {
-      destination_info_t *pCurrentNode = GetNode(ep, groupId, (uint8_t)indx);
+      destination_info_t * pCurrentNode = GetNode(ep, groupId, (uint8_t)indx);
       // Remove node if one of following conditions is met:
       // 1. List of simple and multichannel nodes is zero (remove everything)
       // 2. Remove single node with specified NodeId, EP and bitmask, and it is found in list of multichannel associations
@@ -637,12 +635,13 @@ RemoveAssociationsFromGroup(
       if (0 == pListOfNodes->noOfNodes && 0 == pListOfNodes->noOfMulchanNodes)
       {
         // List of simple and multichannel nodes is zero (remove everything)
-        condition = true;
+        condition  = true;
       }
       else if (0 != pListOfNodes->noOfMulchanNodes)
       {
         // List of multichannel nodes is not empty -> check if this node should be deleted
-        bool bMatchingNodeId = ((pCurrentNode->node.nodeId == pListOfNodes->pMulChanNodeId[i].nodeId) || (0 == pListOfNodes->pMulChanNodeId[i].nodeId));
+        bool bMatchingNodeId = ((pCurrentNode->node.nodeId == pListOfNodes->pMulChanNodeId[i].nodeId)
+            || (0 == pListOfNodes->pMulChanNodeId[i].nodeId));
         bool bMatchingEP = (pCurrentNode->node.endpoint == pListOfNodes->pMulChanNodeId[i].endpoint);
         bool bAddr = (pCurrentNode->node.BitAddress == pListOfNodes->pMulChanNodeId[i].BitAddress);
 
@@ -653,7 +652,7 @@ RemoveAssociationsFromGroup(
       {
         DPRINTF("mlc: Remove %u.%u\n", pCurrentNode->node.nodeId,
                 pCurrentNode->node.endpoint);
-        Free(pCurrentNode);
+        Free (pCurrentNode);
 
         /*
          * In case specific multi channel destinations are specified, we need to reorder those that
@@ -663,12 +662,13 @@ RemoveAssociationsFromGroup(
          */
         if (0 < pListOfNodes->noOfMulchanNodes)
         {
-          ReorderGroupAfterRemove(groupId - 1, ep, (uint8_t)indx);
+          ReorderGroupAfterRemove(groupId-1, ep, (uint8_t)indx);
         }
       }
     }
   }
 }
+
 
 /**
  * This function takes care of stepping through the entire association table that is in memory.
@@ -690,20 +690,23 @@ static void generateAssociationAndWrite(NVM_ACTION action, SAssociationInfo *pAs
     {
       for (uint8_t node = 0; node < CC_ASSOCIATION_MAX_NODES_IN_GROUP; node++)
       {
-        if ((action == NVM_ACTION_INIT_CORRECT_INVALID_NODEID && 0 == pAssociationInfo->Groups[endpoint][group].subGrp[node].node.nodeId) || action == NVM_ACTION_INIT_FORCE_CLEAR_MEM)
+        if ((action == NVM_ACTION_INIT_CORRECT_INVALID_NODEID
+            && 0 == pAssociationInfo->Groups[endpoint][group].subGrp[node].node.nodeId)
+            || action == NVM_ACTION_INIT_FORCE_CLEAR_MEM)
         {
-          pAssociationInfo->Groups[endpoint][group].subGrp[node].node.nodeId = FREE_VALUE; // Free
+          pAssociationInfo->Groups[endpoint][group].subGrp[node].node.nodeId = FREE_VALUE;  // Free
           writeFile = true;
         }
       }
     }
   }
 
-  if (writeFile)
+  if(writeFile)
   {
     ZAF_nvm_write(ZAF_FILE_ID_ASSOCIATIONINFO, pAssociationInfo, sizeof(SAssociationInfo));
   }
 }
+
 
 /**
  * @brief Reads/Writes association data to the NVM.
@@ -712,110 +715,110 @@ static void generateAssociationAndWrite(NVM_ACTION action, SAssociationInfo *pAs
 static void
 NVM_Action(NVM_ACTION action)
 {
-  uint8_t i, j, k;
+  uint8_t i,j,k;
 
   zpal_status_t status = ZPAL_STATUS_FAIL;
-  size_t dataLen = 0;
-  bool forceClearMem = false;
-  SAssociationInfo associationInfo; // This can become a large allocation on the stack
-  SAssociationInfo *pSource = &associationInfo;
+  size_t   dataLen = 0;
+  bool     forceClearMem = false;
+  SAssociationInfo associationInfo;  // This can become a large allocation on the stack
+  SAssociationInfo* pSource = &associationInfo;
 
-  switch (action)
+  switch(action)
   {
-  case NVM_ACTION_INIT_FORCE_CLEAR_MEM:
-    forceClearMem = true;
-    break;
-    // Fall through
-  case NVM_ACTION_INIT_CORRECT_INVALID_NODEID:
+    case NVM_ACTION_INIT_FORCE_CLEAR_MEM:
+      forceClearMem = true;
+      // Fall through
+    case NVM_ACTION_INIT_CORRECT_INVALID_NODEID:
 
-    // Fetch the stored data, since we are not clearing it.
-    if (!forceClearMem)
-    {
-      status = ZAF_nvm_get_object_size(ZAF_FILE_ID_ASSOCIATIONINFO, &dataLen);
-    }
+      // Fetch the stored data, since we are not clearing it.
+      if (!forceClearMem)
+      {
+        status = ZAF_nvm_get_object_size(ZAF_FILE_ID_ASSOCIATIONINFO, &dataLen);
+      }
 
-    /*
-     * If the stored NMV3 file structure for the Association Info is different than expected here,
-     * erase it and create a new file.
-     */
-    if ((ZPAL_STATUS_OK != status) || (ZAF_FILE_SIZE_ASSOCIATIONINFO != dataLen) || (true == forceClearMem))
-    {
-      // Write default Association Info file
-      memset(&associationInfo, 0, sizeof(SAssociationInfo));
+      /*
+       * If the stored NMV3 file structure for the Association Info is different than expected here,
+       * erase it and create a new file.
+       */
+      if ((ZPAL_STATUS_OK != status) || (ZAF_FILE_SIZE_ASSOCIATIONINFO != dataLen) || (true == forceClearMem))
+      {
+        //Write default Association Info file
+        memset(&associationInfo, 0 , sizeof(SAssociationInfo));
 
-      generateAssociationAndWrite(action, &associationInfo);
-    }
-    else
-    {
-      // Make sure that free nodeIds are not set to legacy zero value
+        generateAssociationAndWrite(action, &associationInfo);
+      }
+      else
+      {
+        // Make sure that free nodeIds are not set to legacy zero value
+	  ZAF_nvm_read(ZAF_FILE_ID_ASSOCIATIONINFO, &associationInfo, sizeof(SAssociationInfo));
+
+        generateAssociationAndWrite(action, &associationInfo);
+      }
+      // Fall through
+    case NVM_ACTION_READ_DATA:
+
       ZAF_nvm_read(ZAF_FILE_ID_ASSOCIATIONINFO, &associationInfo, sizeof(SAssociationInfo));
 
-      generateAssociationAndWrite(action, &associationInfo);
-    }
-    break;
-    // Fall through
-  case NVM_ACTION_READ_DATA:
 
-    ZAF_nvm_read(ZAF_FILE_ID_ASSOCIATIONINFO, &associationInfo, sizeof(SAssociationInfo));
-
-    for (i = 0; i < CC_ASSOCIATION_MAX_GROUPS_PER_ENDPOINT; i++)
-    {
-      for (j = 0; j < ZAF_CONFIG_NUMBER_OF_END_POINTS + 1; j++)
+      for(i = 0; i < CC_ASSOCIATION_MAX_GROUPS_PER_ENDPOINT; i++)
       {
-        for (k = 0; k < CC_ASSOCIATION_MAX_NODES_IN_GROUP; k++)
+        for(j = 0; j < ZAF_CONFIG_NUMBER_OF_END_POINTS + 1; j++)
         {
-          groups[j][i].subGrp[k].node.nodeId = pSource->Groups[j][i].subGrp[k].node.nodeId;         // 1Byte
-          groups[j][i].subGrp[k].node.endpoint = pSource->Groups[j][i].subGrp[k].node.endpoint;     // 7bits
-          groups[j][i].subGrp[k].node.BitAddress = pSource->Groups[j][i].subGrp[k].node.BitAddress; // 1bit
+          for(k = 0; k < CC_ASSOCIATION_MAX_NODES_IN_GROUP; k++)
+          {
+            groups[j][i].subGrp[k].node.nodeId     = pSource->Groups[j][i].subGrp[k].node.nodeId;     //1Byte
+            groups[j][i].subGrp[k].node.endpoint   = pSource->Groups[j][i].subGrp[k].node.endpoint;   //7bits
+            groups[j][i].subGrp[k].node.BitAddress = pSource->Groups[j][i].subGrp[k].node.BitAddress; //1bit
 
-          /*
-           * Ignore bitfield conversion warnings as there is no good solution other than stop
-           * using bitfields.
-           */
+            /*
+             * Ignore bitfield conversion warnings as there is no good solution other than stop
+             * using bitfields.
+             */
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wconversion"
-          groups[j][i].subGrp[k].nodeInfo.BitMultiChannelEncap = pSource->Groups[j][i].subGrp[k].nodeInfoPacked.BitMultiChannelEncap; // 1bit to uint8_t
-          groups[j][i].subGrp[k].nodeInfo.security = (security_key_t)pSource->Groups[j][i].subGrp[k].nodeInfoPacked.security;         // 4bits to enum
+            groups[j][i].subGrp[k].nodeInfo.BitMultiChannelEncap = pSource->Groups[j][i].subGrp[k].nodeInfoPacked.BitMultiChannelEncap; //1bit to uint8_t
+            groups[j][i].subGrp[k].nodeInfo.security             = (security_key_t)pSource->Groups[j][i].subGrp[k].nodeInfoPacked.security;  //4bits to enum
 #pragma GCC diagnostic pop
+          }
         }
       }
-    }
-    break;
+      break;
 
-  case NVM_ACTION_WRITE_DATA:
+    case NVM_ACTION_WRITE_DATA:
 
-    for (i = 0; i < CC_ASSOCIATION_MAX_GROUPS_PER_ENDPOINT; i++)
-    {
-      for (j = 0; j < ZAF_CONFIG_NUMBER_OF_END_POINTS + 1; j++)
+      for(i = 0; i < CC_ASSOCIATION_MAX_GROUPS_PER_ENDPOINT; i++)
       {
-        for (k = 0; k < CC_ASSOCIATION_MAX_NODES_IN_GROUP; k++)
+        for(j = 0; j < ZAF_CONFIG_NUMBER_OF_END_POINTS + 1; j++)
         {
-          associationInfo.Groups[j][i].subGrp[k].node.nodeId = (uint8_t)groups[j][i].subGrp[k].node.nodeId; // 1Byte
-          associationInfo.Groups[j][i].subGrp[k].node.endpoint = groups[j][i].subGrp[k].node.endpoint;      // 7bits
-          associationInfo.Groups[j][i].subGrp[k].node.BitAddress = groups[j][i].subGrp[k].node.BitAddress;  // 1bit
+          for(k = 0; k < CC_ASSOCIATION_MAX_NODES_IN_GROUP; k++)
+          {
+            associationInfo.Groups[j][i].subGrp[k].node.nodeId     = (uint8_t)groups[j][i].subGrp[k].node.nodeId;     //1Byte
+            associationInfo.Groups[j][i].subGrp[k].node.endpoint   = groups[j][i].subGrp[k].node.endpoint;   //7bits
+            associationInfo.Groups[j][i].subGrp[k].node.BitAddress = groups[j][i].subGrp[k].node.BitAddress; //1bit
 
-          /*
-           * Ignore bitfield conversion warnings as there is no good solution other than stop
-           * using bitfields.
-           */
+            /*
+             * Ignore bitfield conversion warnings as there is no good solution other than stop
+             * using bitfields.
+             */
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wconversion"
-          associationInfo.Groups[j][i].subGrp[k].nodeInfoPacked.BitMultiChannelEncap = groups[j][i].subGrp[k].nodeInfo.BitMultiChannelEncap; // uint8_t to 1 bit
-          associationInfo.Groups[j][i].subGrp[k].nodeInfoPacked.security = (uint8_t)groups[j][i].subGrp[k].nodeInfo.security;                // enum to 4bits
+            associationInfo.Groups[j][i].subGrp[k].nodeInfoPacked.BitMultiChannelEncap = groups[j][i].subGrp[k].nodeInfo.BitMultiChannelEncap; //uint8_t to 1 bit
+            associationInfo.Groups[j][i].subGrp[k].nodeInfoPacked.security             = (uint8_t)groups[j][i].subGrp[k].nodeInfo.security;  //enum to 4bits
 #pragma GCC diagnostic pop
 
-          DPRINTF("associationInfo.Groups[%d][%d].subGrp[%d].node.nodeId: %d\r\n", j, i, k, associationInfo.Groups[j][i].subGrp[k].node.nodeId);
+            DPRINTF("associationInfo.Groups[%d][%d].subGrp[%d].node.nodeId: %d\r\n", j,i,k, associationInfo.Groups[j][i].subGrp[k].node.nodeId);
+          }
         }
       }
-    }
 
-    ZAF_nvm_write(ZAF_FILE_ID_ASSOCIATIONINFO, &associationInfo, sizeof(SAssociationInfo));
-    break;
+      ZAF_nvm_write(ZAF_FILE_ID_ASSOCIATIONINFO, &associationInfo, sizeof(SAssociationInfo));
+      break;
 
-  default:
-    DPRINT("FATAL: Case not handled. Invalid input.");
+    default:
+      DPRINT("FATAL: Case not handled. Invalid input.");
   }
 }
+
 
 /**
  * @brief Stores all associations in the NVM.
@@ -826,20 +829,24 @@ AssociationStoreAll(void)
   NVM_Action(NVM_ACTION_WRITE_DATA);
 }
 
-void CC_Association_Init(void)
+
+void
+CC_Association_Init(void)
 {
   m_lastActiveGroupId = 1;
   NVM_Action(NVM_ACTION_INIT_CORRECT_INVALID_NODEID);
 }
 
-void CC_Association_Reset(void)
+void
+CC_Association_Reset(void)
 {
   NVM_Action(NVM_ACTION_INIT_FORCE_CLEAR_MEM);
 }
 
+
 e_cmd_handler_return_code_t handleAssociationSet(
     uint8_t ep,
-    ZW_MULTI_CHANNEL_ASSOCIATION_SET_1BYTE_V2_FRAME *pCmd,
+    ZW_MULTI_CHANNEL_ASSOCIATION_SET_1BYTE_V2_FRAME* pCmd,
     uint8_t cmdLength,
     uint8_t commandClass)
 {
@@ -849,15 +856,17 @@ e_cmd_handler_return_code_t handleAssociationSet(
   const uint8_t group_count = CC_AGI_groupCount_handler(ep);
 
   // Set up lifeline for root device only.
-  if (((ZAF_CONFIG_NUMBER_OF_END_POINTS + 1) < ep || ((LIFELINE_GROUP_ID == pCmd->groupingIdentifier) && (ENDPOINT_ROOT < ep))) || (NOT_VALID_GROUP_ID == pCmd->groupingIdentifier) || (group_count < pCmd->groupingIdentifier))
-  {
+  if (((ZAF_CONFIG_NUMBER_OF_END_POINTS + 1) < ep
+      || ((LIFELINE_GROUP_ID == pCmd->groupingIdentifier) && (ENDPOINT_ROOT < ep)))
+      || (NOT_VALID_GROUP_ID == pCmd->groupingIdentifier)
+      || (group_count < pCmd->groupingIdentifier)) {
     return E_CMD_HANDLER_RETURN_CODE_FAIL;
   }
 
   ExtractCmdClassNodeList(&list, pCmd, cmdLength, commandClass);
 
-  if ((list.noOfNodes + list.noOfMulchanNodes) > get_max_nodes_in_group(pCmd->groupingIdentifier, ep) || 0 == (list.noOfNodes + list.noOfMulchanNodes))
-  {
+  if ((list.noOfNodes + list.noOfMulchanNodes) > get_max_nodes_in_group(pCmd->groupingIdentifier, ep)
+      || 0 == (list.noOfNodes + list.noOfMulchanNodes)) {
     return E_CMD_HANDLER_RETURN_CODE_FAIL;
   }
   DPRINTF("\nnoOfNodes + noOfMulchanNodes = %u + %u\n", list.noOfNodes, list.noOfMulchanNodes);
@@ -866,47 +875,43 @@ e_cmd_handler_return_code_t handleAssociationSet(
 
   bool allNodesAdded = true;
 
-  for (i = 0; i < list.noOfNodes; i++)
-  {
+
+  for(i = 0; i < list.noOfNodes; i++) {
     MULTICHAN_DEST_NODE_ID node;
     node.nodeId = (node_id_t)(list.pNodeId[i]);
     node.endpoint = 0;
     node.BitAddress = 0;
 
-    if (0 == node.nodeId)
-    {
+    if (0 == node.nodeId) {
       allNodesAdded = false;
       continue;
     }
 
-    if (false == AssociationAddNode(pCmd->groupingIdentifier, ep, &node, false))
-    {
+    if(false == AssociationAddNode( pCmd->groupingIdentifier, ep, &node, false)) {
       allNodesAdded = false;
       break;
     }
+
   }
 
   // Multi Channel Association ///////////////////////////////////////////////
 
   bool multiChannelAssociation = (list.noOfMulchanNodes > 0) ? true : false;
 
-  for (i = 0; i < list.noOfMulchanNodes; i++)
-  {
+  for(i = 0; i < list.noOfMulchanNodes; i++) {
     MULTICHAN_DEST_NODE_ID node;
     node.nodeId = (node_id_t)(list.pMulChanNodeId[i].nodeId);
     node.endpoint = list.pMulChanNodeId[i].endpoint;
     node.BitAddress = list.pMulChanNodeId[i].BitAddress;
 
-    if (0 == list.pMulChanNodeId[i].nodeId)
-    {
+    if (0 == list.pMulChanNodeId[i].nodeId) {
       allNodesAdded = false;
       continue;
     }
-    if (false == AssociationAddNode(pCmd->groupingIdentifier,
-                                    ep,
-                                    &node,
-                                    multiChannelAssociation))
-    {
+    if(false == AssociationAddNode(pCmd->groupingIdentifier,
+                                   ep,
+                                   &node,
+                                   multiChannelAssociation)) {
 
       allNodesAdded = false;
       break;
@@ -927,14 +932,14 @@ e_cmd_handler_return_code_t handleAssociationSet(
  */
 static void
 ExtractCmdClassNodeList(
-    ASSOCIATION_NODE_LIST *plist,
-    ZW_MULTI_CHANNEL_ASSOCIATION_SET_1BYTE_V2_FRAME *pCmd,
+    ASSOCIATION_NODE_LIST* plist,
+    ZW_MULTI_CHANNEL_ASSOCIATION_SET_1BYTE_V2_FRAME* pCmd,
     uint8_t cmdLength,
     uint8_t commandClass)
 {
-  plist->pNodeId = &pCmd->nodeId1;
-  plist->noOfNodes = 0;
-  plist->pMulChanNodeId = NULL;
+  plist->pNodeId          = &pCmd->nodeId1;
+  plist->noOfNodes        = 0;
+  plist->pMulChanNodeId   = NULL;
   plist->noOfMulchanNodes = 0;
 
   if (3 >= cmdLength)
@@ -949,15 +954,16 @@ ExtractCmdClassNodeList(
   }
 
   cmdLength -= OFFSET_PARAM_2; /*calc length on node-Id's*/
-  uint8_t *currentListElement = plist->pNodeId;
+  uint8_t * currentListElement = plist->pNodeId;
   for (uint8_t i = 0; i < cmdLength; i++, currentListElement++)
   {
-    if ((COMMAND_CLASS_MULTI_CHANNEL_ASSOCIATION_V3 == commandClass) && (MULTI_CHANNEL_ASSOCIATION_SET_MARKER_V2 == *currentListElement))
+    if ((COMMAND_CLASS_MULTI_CHANNEL_ASSOCIATION_V3 == commandClass)
+        && (MULTI_CHANNEL_ASSOCIATION_SET_MARKER_V2 == *currentListElement))
     {
       plist->noOfMulchanNodes = (uint8_t)(cmdLength - (uint8_t)(i + 1)) / 2;
       if (0 != plist->noOfMulchanNodes)
       {
-        plist->pMulChanNodeId = (MULTICHAN_DEST_NODE_ID_8bit *)(currentListElement + 1); /*Point after the marker*/
+        plist->pMulChanNodeId = (MULTICHAN_DEST_NODE_ID_8bit*)(currentListElement + 1); /*Point after the marker*/
         // all done, exit
         return;
       }
@@ -979,12 +985,11 @@ ExtractCmdClassNodeList(
  */
 static bool
 AssGroupMappingLookUp(
-    uint8_t *pEndpoint,
-    uint8_t *pGroupID)
+    uint8_t* pEndpoint,
+    uint8_t* pGroupID)
 {
 
-  if ((false == ((ENDPOINT_ROOT == *pEndpoint) && (LIFELINE_GROUP_ID != *pGroupID))) || (1 == CC_AGI_groupCount_handler(1)))
-  {
+  if ((false == ((ENDPOINT_ROOT == *pEndpoint) && (LIFELINE_GROUP_ID != *pGroupID))) || (1 == CC_AGI_groupCount_handler(1)) ) {
     return false;
   }
   uint8_t grpTest = 1;
@@ -994,8 +999,7 @@ AssGroupMappingLookUp(
   {
     uint8_t epGrpCount = CC_AGI_groupCount_handler(ep) - 1;
     grpTest += epGrpCount;
-    if (grpInput <= grpTest)
-    {
+    if (grpInput <= grpTest) {
       *pGroupID = (uint8_t)((epGrpCount - (grpTest - grpInput)) + 1);
       *pEndpoint = ep;
       return true;
@@ -1003,11 +1007,12 @@ AssGroupMappingLookUp(
   }
   return false;
 }
-void AssociationGet(
+void
+AssociationGet(
     uint8_t endpoint,
-    uint8_t *incomingFrame,
-    uint8_t *outgoingFrame,
-    uint8_t *outgoingFrameLength)
+    uint8_t * incomingFrame,
+    uint8_t * outgoingFrame,
+    uint8_t * outgoingFrameLength)
 {
   uint8_t nodeCount;
   uint8_t nodeCountMax;
@@ -1015,7 +1020,7 @@ void AssociationGet(
   uint8_t nodeFieldCount;
   uint8_t mappedEndpoint;
   uint8_t mappedGroupID;
-  MULTICHAN_NODE_ID *pCurrentNode;
+  MULTICHAN_NODE_ID * pCurrentNode;
 
   if ((*(incomingFrame + 2) > CC_AGI_groupCount_handler(endpoint)) || (0 == *(incomingFrame + 2)))
   {
@@ -1045,8 +1050,7 @@ void AssociationGet(
   {
     pCurrentNode = GetNode(mappedEndpoint, mappedGroupID, nodeCount);
 
-    if (IsFree(pCurrentNode))
-      break;
+    if (IsFree(pCurrentNode)) break;
 
     if (false == HasEndpoint(pCurrentNode))
     {
@@ -1071,8 +1075,7 @@ void AssociationGet(
       pCurrentNode = GetNode(mappedEndpoint, mappedGroupID, nodeCount);
 
       // Since the group is ordered, we can break on the first free entry.
-      if (IsFree(pCurrentNode))
-        break;
+      if (IsFree(pCurrentNode)) break;
 
       if (true == HasEndpoint(pCurrentNode))
       {
@@ -1102,28 +1105,28 @@ void AssociationGet(
   *outgoingFrameLength = (uint8_t)(sizeof(ZW_ASSOCIATION_REPORT_1BYTE_FRAME) - 1 + nodeCountNoEndpoint);
 }
 
+
 /***********************************************************************************
  * Functions used while doing transmission to association groups.
  **********************************************************************************/
 
-static destination_info_t *associatedDestinationArray[CC_ASSOCIATION_MAX_NODES_IN_GROUP];
-static uint32_t singlecastDestIndex = 0;     // The index position in the associatedDestinationArray.
-static uint32_t associatedDestinationsCount; // Number of associations in the active association group for current multi-channel transmissions.
+static destination_info_t * associatedDestinationArray[CC_ASSOCIATION_MAX_NODES_IN_GROUP];
+static uint32_t singlecastDestIndex = 0;      // The index position in the associatedDestinationArray.
+static uint32_t associatedDestinationsCount;  // Number of associations in the active association group for current multi-channel transmissions.
 static uint32_t bitAddressedIndex;
 
 /**********************************************************************************/
 
-void AssociationGetDestinationInit(destination_info_t *pFirstDestination)
+void AssociationGetDestinationInit(destination_info_t * pFirstDestination)
 {
-  bitAddressedIndex = 0; // init
+  bitAddressedIndex = 0;  // init
 
   // Find number of singlecasts
   associatedDestinationsCount = CC_ASSOCIATION_MAX_NODES_IN_GROUP;
   for (uint32_t i = 0; i < CC_ASSOCIATION_MAX_NODES_IN_GROUP; i++)
   {
     // Prepare the associatedDestinationArray
-    if (IsFree(pFirstDestination + i))
-    {
+    if (IsFree(pFirstDestination + i)) {
       associatedDestinationsCount = i;
       break;
     }
@@ -1136,27 +1139,26 @@ void AssociationGetDestinationInit(destination_info_t *pFirstDestination)
  * It iterates through all nodes in the associatedDestinationArray as initialized from the association list.
  * The initialization was done in AssociationGetDestinationInit().
  */
-destination_info_t *AssociationGetNextSinglecastDestination()
+destination_info_t * AssociationGetNextSinglecastDestination()
 {
-  destination_info_t *pNode = NULL;
+  destination_info_t * pNode = NULL;
 
   for (uint8_t j = 0; j < CC_ASSOCIATION_MAX_NODES_IN_GROUP; j++)
   {
-    pNode = associatedDestinationArray[singlecastDestIndex % associatedDestinationsCount]; // The modulus of associatedDestinationsCount might no longer be needed.
+    pNode = associatedDestinationArray[singlecastDestIndex % associatedDestinationsCount];  // The modulus of associatedDestinationsCount might no longer be needed.
     singlecastDestIndex++;
-    if (NULL != pNode)
-    {
-      break; // Return node
+    if (NULL != pNode) {
+      break;  // Return node
     }
   }
-  ASSERT(pNode != NULL); // We must never return NULL
+  ASSERT(pNode != NULL);  // We must never return NULL
   return pNode;
 }
 
 uint8_t AssociationGetSinglecastEndpointDestinationCount(void)
 {
   uint8_t epCount = 0;
-  destination_info_t *pNode;
+  destination_info_t * pNode;
 
   for (uint8_t i = 0; i < CC_ASSOCIATION_MAX_NODES_IN_GROUP; i++)
   {
@@ -1176,24 +1178,23 @@ uint32_t AssociationGetSinglecastNodeCount(void)
   {
     /* Search and remove all list-entries that are NULL, since those associations that were multi-channel
      * endpoint associations have been set to NULL in this list and already received their transmissions. */
-    if (NULL == associatedDestinationArray[i])
-    {
+    if (NULL == associatedDestinationArray[i]) {
       count--;
     }
   }
   return count;
 }
 
-bool AssociationGetBitAdressingDestination(destination_info_t **ppNodeList,
-                                           uint8_t *pListLength,
-                                           destination_info_t *pNode)
+
+bool AssociationGetBitAdressingDestination(destination_info_t ** ppNodeList,
+                                           uint8_t * pListLength,
+                                           destination_info_t * pNode)
 {
-  destination_info_t *pEntry = *ppNodeList;
+  destination_info_t * pEntry = *ppNodeList;
   node_id_t previousNodeId = 0;
 
   uint8_t i;
-  for (i = 0; i < *pListLength; i++, bitAddressedIndex++)
-  {
+  for (i = 0; i < *pListLength; i++, bitAddressedIndex++) {
     uint8_t endpoint = (pEntry + i)->node.endpoint;
     node_id_t nodeId = (pEntry + i)->node.nodeId;
     security_key_t security_key = (pEntry + i)->nodeInfo.security;
@@ -1206,33 +1207,27 @@ bool AssociationGetBitAdressingDestination(destination_info_t **ppNodeList,
      * Hereafter, are nodes that have a non-bit-addressable endpoint placed in the list.
      * Again hereafter are nodes without endpoint placed in the list.
      */
-    if (0 == i)
-    {
+    if (0 == i) {
       // Switched to a new node ID (or it is the first iteration)
-      if (IS_BIT_ADDRESSING_ENDPOINT(endpoint))
-      {
+      if (IS_BIT_ADDRESSING_ENDPOINT(endpoint)) {
         // In this case, the first node in the list has and endpoint.
         // Hence, it must be the first association of MAYBE several with endpoints.
         memset((uint8_t *)pNode, 0, sizeof(destination_info_t));
         pNode->node.nodeId = nodeId;
-        pNode->node.endpoint = ((uint8_t)(1 << (endpoint - 1)) & 0x7FU); // Set bits of endpoints
+        pNode->node.endpoint = ((uint8_t) (1 << (endpoint - 1)) & 0x7FU);  // Set bits of endpoints
         // Grab the security level from the first node because all nodes have the same level.
         pNode->nodeInfo.security = security_key;
         /*
          * If there is only one element in the list, the node will not be Bit-addressed!
          */
-      }
-      else
-      {
+      } else {
         // Current node has no endpoints. Since we know that our associations are sorted with
         // endpoint destinations first, we know that there are no more endpoint destinations.
         // Do not change list pointer or list length because we did not use anything from the list.
         pNode->node.BitAddress = 0;
         return false;
       }
-    }
-    else if (previousNodeId != nodeId || IS_BIT_ADDRESSING_ENDPOINT(endpoint) == false)
-    {
+    } else if (previousNodeId != nodeId || IS_BIT_ADDRESSING_ENDPOINT(endpoint) == false) {
       /*
        * The node ID has changed, or, while nodeID is the same, the endpoint is not valid for bit-addressing.
        * Terminate the aggregation of bit-addressed endpoint TX.
@@ -1241,32 +1236,27 @@ bool AssociationGetBitAdressingDestination(destination_info_t **ppNodeList,
        */
 
       // We must point pList to this node and update list length.
-      *ppNodeList = pEntry + i; // Move the tip of the list to start from here.
-      *pListLength -= i;        // Reduce size
+      *ppNodeList = pEntry + i;  // Move the tip of the list to start from here.
+      *pListLength -= i;         // Reduce size
 
       // Indicate further need of calling this function.
-      if (IS_BIT_ADDRESSING_ENDPOINT(endpoint))
-      {
+      if (IS_BIT_ADDRESSING_ENDPOINT(endpoint)) {
         // Next node also has endpoints.
-        return true; // Hence, this function needs to be called again.
-      }
-      else
-      {
+        return true;  // Hence, this function needs to be called again.
+      } else {
         // Set the index position of the last multi-channel endpoint transmitted association.
         // It will be used by the iterator (aka AssociationGetNextSinglecastDestination())
         singlecastDestIndex = i;
         return false;
       }
-    }
-    else
-    {
+    } else {
       // If the node ID did not change, this association MUST be at least the SECOND one with an
       // endpoint. (the endpoint is between 1 and 7!)
-      ASSERT(!(pNode->node.endpoint & (1 << (endpoint - 1)))); // Make sure that the bit is not already set.
-                                                               /*
-                                                                * Ignore bitfield conversion warnings as there is no good solution other than stop
-                                                                * using bitfields.
-                                                                */
+      ASSERT( !(pNode->node.endpoint & (1 << (endpoint - 1)) ) );  // Make sure that the bit is not already set.
+      /*
+       * Ignore bitfield conversion warnings as there is no good solution other than stop
+       * using bitfields.
+       */
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wconversion"
       pNode->node.endpoint |= (1 << (endpoint - 1));
@@ -1283,8 +1273,8 @@ bool AssociationGetBitAdressingDestination(destination_info_t **ppNodeList,
   // and that the last node was with an endpoint.
 
   // Update list and list length
-  *ppNodeList = NULL; // List is empty. All nodes are handled.
-  *pListLength = 0;   // All nodes in the list was with an endpoint.
+  *ppNodeList = NULL;  // List is empty. All nodes are handled.
+  *pListLength = 0;    // All nodes in the list was with an endpoint.
 
   return false;
 }
@@ -1305,10 +1295,10 @@ ApplicationGetLastActiveGroupId(void)
  * AGI group that matches the given profile, command class / command pair and source endpoint.
  * If found, it will request the list of nodes from the Association CC and return the TX options.
  */
-TRANSMIT_OPTIONS_TYPE_EX *ReqNodeList(
-    AGI_PROFILE const *const pProfile,
-    cc_group_t const *const pCurrentCmdGrp,
-    const uint8_t sourceEndpoint)
+TRANSMIT_OPTIONS_TYPE_EX * ReqNodeList(
+                                       AGI_PROFILE const * const pProfile,
+                                       cc_group_t const * const pCurrentCmdGrp,
+                                       const uint8_t sourceEndpoint)
 {
   NODE_LIST_STATUS status;
   uint8_t grpId = 0;
@@ -1323,8 +1313,8 @@ TRANSMIT_OPTIONS_TYPE_EX *ReqNodeList(
 
   // Used for LIFELINE transmission.
 
-  if (pProfile == NULL || (ASSOCIATION_GROUP_INFO_REPORT_PROFILE_GENERAL == pProfile->profile_MS &&
-                           ASSOCIATION_GROUP_INFO_REPORT_PROFILE_GENERAL_LIFELINE == pProfile->profile_LS))
+  if (pProfile == NULL ||  (ASSOCIATION_GROUP_INFO_REPORT_PROFILE_GENERAL == pProfile->profile_MS &&
+      ASSOCIATION_GROUP_INFO_REPORT_PROFILE_GENERAL_LIFELINE == pProfile->profile_LS))
   {
     /*endpoint is always 0 for lifeline!!*/
     status = handleAssociationGetnodeList(LIFELINE_GROUP_ID,
