@@ -47,7 +47,6 @@ CC_FirmwareUpdate_handler(
   if (true == Check_not_legal_response_job(rxOpt))
   {
     // None of the following commands support endpoint bit addressing.
-    DPRINT("RECEIVED_FRAME_STATUS_FAIL\n");
     return RECEIVED_FRAME_STATUS_FAIL;
   }
 
@@ -95,15 +94,12 @@ CC_FirmwareUpdate_handler(
     break;
     case FIRMWARE_UPDATE_MD_REPORT_V5:
       {
-        DPRINT("FIRMWARE_UPDATE_MD_REPORT_V5 - Report received!\n");
 
         uint16_t crc16Result = CRC_CheckCrc16(CRC_INITAL_VALUE, &(pCmd->ZW_Common.cmdClass), cmdLength);
-        DPRINTF("crc16Result = 0x%04x (valid CRC = %s)\n", crc16Result, (crc16Result == 0) ? "true" : "false");
 
         uint16_t  firmwareUpdateReportNumber = (uint16_t)((uint16_t)(pCmd->ZW_FirmwareUpdateMdReport1byteV5Frame.properties1 &
                                       FIRMWARE_UPDATE_MD_REPORT_PROPERTIES1_REPORT_NUMBER_1_MASK_V5) << 8) +
                                      (uint16_t)(pCmd->ZW_FirmwareUpdateMdReport1byteV5Frame.reportNumber2);
-        DPRINTF("Report number = 0x%04x (dec: %u)\n", firmwareUpdateReportNumber, firmwareUpdateReportNumber);
 
         uint8_t fw_actualFrameSize =  cmdLength -
                                   /* Calculate length of actual data1 field */
@@ -113,7 +109,6 @@ CC_FirmwareUpdate_handler(
                                    sizeof(pCmd->ZW_FirmwareUpdateMdReport1byteV5Frame.reportNumber2) +
                                    sizeof(pCmd->ZW_FirmwareUpdateMdReport1byteV5Frame.checksum1) +
                                    sizeof(pCmd->ZW_FirmwareUpdateMdReport1byteV5Frame.checksum2));
-        DPRINTF("fw_actualFrameSize = 0x%02x\n", fw_actualFrameSize);
 
         handleCmdClassFirmwareUpdateMdReport(crc16Result,
                                              firmwareUpdateReportNumber,

@@ -54,15 +54,6 @@ CC_Time_handler(
         }
         zaf_transport_rx_to_tx_options(input->rx_options, &tx_options_temp);
 
-        // output->frame->ZW_DateReportV2Frame.cmdClass = COMMAND_CLASS_TIME_V2;
-        // output->frame->ZW_DateReportV2Frame.cmd = DATE_REPORT_V2;
-        // output->frame->ZW_DateReportV2Frame.year1 = (uint8_t)(currentYear & 0xFF);
-        // output->frame->ZW_DateReportV2Frame.year2 = (uint8_t)(currentYear >> 8);
-        // output->frame->ZW_DateReportV2Frame.month = currentMonth;
-        // output->frame->ZW_DateReportV2Frame.day = currentDay;
-
-        // output->length = sizeof(ZW_DATE_REPORT_V2_FRAME);
-        //TODO: sent report
         memset(&conf_data, 0, sizeof(uart_z_data_t));
         conf_data.z_wave_module = Z_WAWE_TIME_MODULE;
         conf_data.command = IPC_TIME_CLASS_DATE_GET;
@@ -82,15 +73,7 @@ CC_Time_handler(
             return RECEIVED_FRAME_STATUS_FAIL;
         }
         zaf_transport_rx_to_tx_options(input->rx_options, &tx_options_temp);
-        //TODO: sent report
 
-        // output->frame->ZW_TimeReportV2Frame.cmdClass = COMMAND_CLASS_TIME_V2;
-        // output->frame->ZW_TimeReportV2Frame.cmd = TIME_REPORT_V2;
-        // output->frame->ZW_TimeReportV2Frame.properties1 = currentH;
-        // output->frame->ZW_TimeReportV2Frame.minuteLocalTime = currentMin;
-        // output->frame->ZW_TimeReportV2Frame.secondLocalTime = currentS;
-
-        // output->length = sizeof(ZW_TIME_REPORT_V2_FRAME);
         memset(&conf_data, 0, sizeof(uart_z_data_t));
         conf_data.z_wave_module = Z_WAWE_TIME_MODULE;
         conf_data.command = IPC_TIME_CLASS_TIME_GET;
@@ -105,9 +88,6 @@ CC_Time_handler(
         break;
 
     case DATE_REPORT_V2:
-        // currentYear = (input->frame->ZW_DateReportV2Frame.year1 << 8) | input->frame->ZW_DateReportV2Frame.year2;
-        // currentMonth = input->frame->ZW_DateReportV2Frame.month;
-        // currentDay = input->frame->ZW_DateReportV2Frame.day;
                 
         memset(&conf_data, 0, sizeof(uart_z_data_t));
         conf_data.z_wave_module = Z_WAWE_TIME_MODULE;

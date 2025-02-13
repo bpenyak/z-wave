@@ -124,7 +124,6 @@ bool class_user_code_to_ipc_parser(uart_command_data_t *current_data_from_z_to_s
     DebugPrintf("data user code SET len: %d\n", current_data_from_z_to_s->command_data_len);
     #endif
     memcpy(current_data_from_z_to_s->command_data, data_from_z_wave.command_data, current_data_from_z_to_s->command_data_len);
-    //class_user_code_revert_bytes(current_data_from_z_to_s);
     status = true;
     break;
 

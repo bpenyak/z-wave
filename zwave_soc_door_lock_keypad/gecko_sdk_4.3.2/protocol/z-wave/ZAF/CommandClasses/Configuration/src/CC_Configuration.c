@@ -873,42 +873,6 @@ cc_configuration_command_get(  RECEIVE_OPTIONS_TYPE_EX *pRxOpt,
   #endif
   uart_set_data_to_queue_from_z_to_s(conf_data);
   set_rx_opt(pRxOpt);
-  // end processing
-
-  // is_io_transaction_success = cc_configuration_get(parameter_number, &parameter_buffer);
-
-  // //Sonarcube error suppress (Dereference of undefined pointer value)
-  // if(NULL != parameter_buffer.metadata)
-  // {
-  //   parameter_number = parameter_buffer.metadata->number;
-  // }
-  
-
-  // if(is_io_transaction_success == false)
-  // {
-  //   /*Unknown parameter number, get the first one*/
-  //   is_io_transaction_success = cc_configuration_get_first_parameter(&parameter_buffer);
-  // }
-
-  // txBuf.ZW_ConfigurationReport4byteV4Frame.cmdClass        = COMMAND_CLASS_CONFIGURATION_V4;
-  // txBuf.ZW_ConfigurationReport4byteV4Frame.cmd             = CONFIGURATION_REPORT_V4;
-  // txBuf.ZW_ConfigurationReport4byteV4Frame.parameterNumber = (uint8_t)parameter_number;
-  // if(NULL != parameter_buffer.metadata)
-  // {
-  //   txBuf.ZW_ConfigurationReport4byteV4Frame.level         = (uint8_t)parameter_buffer.metadata->attributes.size;
-  // }
-  
-  // cc_configuration_copyToFrame((cc_config_parameter_value_t *)&txBuf.ZW_ConfigurationReport4byteV4Frame.configurationValue1,
-  //                                 &parameter_buffer,
-  //                                 &parameter_buffer.data_buffer);
-
-  // zaf_transport_rx_to_tx_options(pRxOpt, &tx_options);
-
-  // if(!zaf_transport_tx((uint8_t*) &txBuf, sizeof(txBuf.ZW_ConfigurationReport4byteV4Frame), NULL, &tx_options)) {
-  //   return RECEIVED_FRAME_STATUS_FAIL;
-  // }
-
-  // return RECEIVED_FRAME_STATUS_SUCCESS;
 }
 
 

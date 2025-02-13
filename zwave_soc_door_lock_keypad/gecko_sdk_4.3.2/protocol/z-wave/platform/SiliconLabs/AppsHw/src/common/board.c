@@ -724,7 +724,6 @@ void Board_ConfigLed(led_id_t led, bool enable)
       mode = gpioModePushPull;  // Set pin as output
     }
 
-//     DPRINTF("GPIO_PinModeSet: led:%u, port:%u, pin:%u, mode:0x%x, out:%u\n", led, port, pin, mode, out);
     GPIO_PinModeSet(port, pin, mode, out);
   }
 }

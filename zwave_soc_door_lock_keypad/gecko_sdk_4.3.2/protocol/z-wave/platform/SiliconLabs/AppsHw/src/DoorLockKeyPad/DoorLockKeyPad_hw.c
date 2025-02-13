@@ -180,9 +180,7 @@ void app_hw_init(void)
   Board_EnableButton(DOORHANDLE_BTN);
   Board_EnableButton(BATTERY_REPORT_BTN);
   Board_EnableButton(ENTER_USER_CODE);
-//  GPIO_PinModeSet(gpioPortB,13,gpioModeInputPull,1);
   GPIO_EM4EnablePinWakeup(GPIO_EXTILEVEL_EM4WU9, 0);
-//  GPIOINT_CallbackRegister(4,&IrqCallbackWakeUpYourMom);
   AppTimerRegister(&door_lock_operation_set_timer, false, door_lock_operation_set_callback);
 }
 
@@ -190,20 +188,17 @@ void cc_door_lock_handle_set(bool pressed)
 {
   door_lock_hw.handle_pressed = pressed;
   Board_SetLed(DOOR_HANDLE_STATUS_LED, pressed ? LED_ON : LED_OFF);
-  DPRINTF("Handle %s\r\n", pressed ? "pressed":"not pressed");
 }
 
 void cc_door_lock_latch_set(bool opened)
 {
   door_lock_hw.latch_closed = !opened;
-  DPRINTF("Latch %s\r\n", opened ? "open":"false");
 }
 
 void cc_door_lock_bolt_set(bool locked)
 {
   door_lock_hw.bolt_unlocked = !locked;
   Board_SetLed(BOLT_STATUS_LED, locked ? LED_ON : LED_OFF);
-  DPRINTF("Bolt %s\r\n", locked ? "locked":"unlocked");
 }
 
 
@@ -236,11 +231,7 @@ CC_Battery_BatteryGet_handler(uint8_t endpoint)
    * Simple example how to use the ADC to measure the battery voltage
    * and convert to a percentage battery level on a linear scale.
    */
-  //ADC_Enable();
   VBattery = uart_get_batt_voltage_mv();
-  //VBattery = ADC_Measure_VSupply();
-  //DPRINTF("\r\nBattery voltage: %dmV", VBattery);
-  //ADC_Disable();
 
   if (MY_BATTERY_SPEC_LEVEL_FULL <= VBattery)
   {
@@ -270,10 +261,6 @@ CC_Battery_BatteryGet_handler(uint8_t endpoint)
 
 uint8_t cc_door_lock_mode_hw_change(door_lock_mode_t mode)
 {
-  DPRINTF("%s(): Switch to %s mode %#02x\r\n",
-          __func__,
-          (DOOR_MODE_SECURED == mode) ? "Secured":"Unsecured",
-          mode);
   // Timed change happened - simulate timed hardware operation
   // This will also stop any active session
   door_lock_operation_set_timer.dummy[0] = (uint8_t)mode;

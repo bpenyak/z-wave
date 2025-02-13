@@ -262,7 +262,6 @@ bool Board_IndicatorControl(uint32_t on_time_ms,
 
 bool Board_IsIndicatorActive(void)
 {
-  DPRINT("Board_IsIndicatorActive()\n");
 
   return m_indicator_active_from_cc;
 }

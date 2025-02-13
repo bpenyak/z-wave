@@ -109,11 +109,6 @@ CC_UserCode_handler(
         switch (pCmd->ZW_UserCodeSet1byteFrame.userIdStatus)
         {
           case USER_ID_AVAILABLE:
-            // for (i = 0; i < user_code_length; i++)
-            // {
-            //   *(&pCmd->ZW_UserCodeSet1byteFrame.userCode1 + i) = 0x00;
-            // }
-            //user_code_length = 4;
             break;
 
           case USER_ID_OCCUPIED:
@@ -133,20 +128,6 @@ CC_UserCode_handler(
               return RECEIVED_FRAME_STATUS_FAIL;
               status = false;
             }
-            // Validate user code are digits
-            // for(i = 0; i < user_code_length; i++)
-            // {
-            //   // if( ((0x30 > (uint8_t)*(&pCmd->ZW_UserCodeSet1byteFrame.userCode1 + i)) || (0x39 < (uint8_t)*(&pCmd->ZW_UserCodeSet1byteFrame.userCode1 + i))))
-            //   // {
-            //   //   status = false;
-            //   //   break;
-            //   // }
-            //   if (0 == isxdigit((uint8_t)*(&pCmd->ZW_UserCodeSet1byteFrame.userCode1 + i)))
-            //   {
-            //     status = false;
-            //     break;
-            //   }
-            // }
             break;
 
           default:
@@ -239,10 +220,6 @@ JOB_STATUS CC_UserCode_SupportReport(
 static void 
 CC_UserCode_report_stx(zaf_tx_options_t *tx_options, void* pData)
 {
-  DPRINTF("* %s() *\n"
-      "\ttxOpt.src = %d\n"
-      "\ttxOpt.options %#02x\n",
-      __func__, tx_options->source_endpoint, tx_options->tx_options);
 
   /* Prepare payload for report */
   size_t len;
@@ -259,7 +236,6 @@ CC_UserCode_report_stx(zaf_tx_options_t *tx_options, void* pData)
       (user_id_status_t*)&(txBuf.ZW_UserCodeReport1byteFrame.userIdStatus),
       pUserCodeData->rxOptions.destNode.endpoint))
   {
-    DPRINTF("%s(): CC_UserCode_getId_handler() failed. \n", __func__);
     return;
 
   }
@@ -270,8 +246,6 @@ CC_UserCode_report_stx(zaf_tx_options_t *tx_options, void* pData)
       &len,
       pUserCodeData->rxOptions.destNode.endpoint))
   {
-    /*Job failed */
-    DPRINTF("%s(): CC_UserCode_Report_handler() failed. \n", __func__);
     return;
   }
 
@@ -320,10 +294,6 @@ CC_UserCode_Set_handler(
     ASSERT(status);
   }
 
-  for (i = 0; i < len; i++) {
-    DPRINTF("%d", *(pUserCode + i));
-  }
-  DPRINT("\r\n");
   return E_CMD_HANDLER_RETURN_CODE_HANDLED;
 }
 
@@ -361,12 +331,6 @@ CC_UserCode_Report_handler(
   *pLen = userCodeData.userCodeLen;
   if (USERCODE_MAX_LEN >= *pLen) {
     memcpy(pUserCode, userCodeData.userCode, *pLen);
-
-    DPRINT("hCmdUC_Report = ");
-    for (size_t i = 0; i < *pLen; i++) {
-      DPRINTF("%d", *(pUserCode + i));
-    }
-    DPRINT("\r\n");
     return true;
   }
   return false;
@@ -384,7 +348,6 @@ CC_UserCode_reset_data(void)
   userCodeDefaultData.userCodeLen = sizeof(defaultUserCode);
   memcpy(userCodeDefaultData.userCode, defaultUserCode, userCodeDefaultData.userCodeLen);
 
-  //status = CC_UserCode_Write(1, &userCodeDefaultData);
   status = true;
   ASSERT(status);
 
@@ -393,7 +356,6 @@ CC_UserCode_reset_data(void)
   userCodeDefaultData.user_id_status = USER_ID_AVAILABLE;
   userCodeDefaultData.userCodeLen = sizeof(defaultUserCode);
   memset(userCodeDefaultData.userCode, 0xFF, userCodeDefaultData.userCodeLen);
-  //status = CC_UserCode_Write(i + 1, &userCodeDefaultData);
   status = true;
   ASSERT(status);
   }
@@ -414,19 +376,6 @@ CC_UserCode_Validate(uint8_t identifier, const uint8_t *pCode, uint8_t len)
   UNUSED(identifier);
   UNUSED(pCode);
   UNUSED(len);
-  // bool status;
-  // SUserCode userCodeData;
-
-  // status = CC_UserCode_Read(identifier, &userCodeData);
-  // ASSERT(status);
-
-  // if ((len == userCodeData.userCodeLen)
-  //     && ((USER_ID_OCCUPIED == userCodeData.user_id_status))) {
-  //   if (0 == memcmp(pCode, userCodeData.userCode, len)) {
-  //     return true;
-  //   }
-  // }
-  // return false;
   return true;
 }
 

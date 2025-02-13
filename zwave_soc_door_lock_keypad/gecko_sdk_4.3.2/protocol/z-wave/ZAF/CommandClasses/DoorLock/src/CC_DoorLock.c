@@ -150,7 +150,6 @@ CC_DoorLock_CapabilitiesGet_handler(cc_door_lock_capabilities_report_t* pData)
  */
 e_cmd_handler_return_code_t CC_DoorLock_ConfigurationSet_handler(cc_door_lock_configuration_t * pData)
 {
-  DPRINT("Door Lock Configuration Set\n");
 
   // Ignore handles from the incomming frame which aren't supported by the application
   uint8_t inside_handles_to_set = cc_door_lock_get_supported_inside_handles() & pData->insideDoorHandleMode;
@@ -184,7 +183,6 @@ e_cmd_handler_return_code_t CC_DoorLock_ConfigurationSet_handler(cc_door_lock_co
 static void
 CC_DoorLock_ConfigurationGet_handler(cc_door_lock_configuration_t* pData)
 {
-  DPRINT("Door Lock Configuration Get\n");
 
   memset(pData, 0, sizeof(*pData));
 
@@ -236,9 +234,6 @@ static received_frame_status_t CC_DoorLock_handler(
       uart_set_data_to_queue_from_z_to_s(conf_data);
       //end test
 
-      // remaining_duration = cc_door_lock_mode_hw_change(
-      //     input->frame->ZW_DoorLockOperationSetV2Frame.doorLockMode); 
-      // output->duration = remaining_duration;
 
       // /* If the change was made, save rx options for later use */
       door_lock_rx_option = *(input->rx_options);
@@ -270,28 +265,6 @@ static received_frame_status_t CC_DoorLock_handler(
       break;
 
     case DOOR_LOCK_CONFIGURATION_SET_V2:
-      // return_code = CC_DoorLock_ConfigurationSet_handler(
-      //     (cc_door_lock_configuration_t *)&(input->frame->ZW_DoorLockConfigurationSetV2Frame.operationType));
-
-      // if (E_CMD_HANDLER_RETURN_CODE_FAIL == return_code)
-      // {
-      //   return RECEIVED_FRAME_STATUS_FAIL;
-      // }
-      // if (E_CMD_HANDLER_RETURN_CODE_NO_CHANGE == return_code)
-      // {
-      //   // Nothing changed, just exit with default return value
-      //   break;
-      // }
-      // /* If change was made, call TSE */
-      // if(E_CMD_HANDLER_RETURN_CODE_HANDLED == return_code)
-      // {
-      //   // Build up new CC data structure
-      //   door_lock_rx_option = *(input->rx_options);
-      //   if (false == ZAF_TSE_Trigger(CC_DoorLock_configuration_report_stx, (void*)&door_lock_rx_option, true))
-      //   {
-      //     DPRINTF("%s(): ZAF_TSE_Trigger failed\n", __func__);
-      //   }
-      // }
       break;
 
     case DOOR_LOCK_CONFIGURATION_GET_V2:
@@ -306,32 +279,6 @@ static received_frame_status_t CC_DoorLock_handler(
       break;
 
     case DOOR_LOCK_CAPABILITIES_GET_V4:
-      // if (true == Check_not_legal_response_job(input->rx_options))
-      // {
-      //   return RECEIVED_FRAME_STATUS_FAIL;
-      // }
-
-      // output->frame->ZW_DoorLockCapabilitiesReport1byteV4Frame.cmdClass = COMMAND_CLASS_DOOR_LOCK_V4;
-      // output->frame->ZW_DoorLockCapabilitiesReport1byteV4Frame.cmd = DOOR_LOCK_CAPABILITIES_REPORT_V4;
-      // cc_door_lock_capabilities_report_t capabilities_report;
-      // memset((uint8_t *)&capabilities_report, 0x00, sizeof(capabilities_report));
-      // CC_DoorLock_CapabilitiesGet_handler(&capabilities_report);
-      // output->frame->ZW_DoorLockCapabilitiesReport1byteV4Frame.properties1 = 1 & SUPPORTED_OPERATIONS_LENGTH_BITMASK; // Length fixed to 1
-      // uint8_t *ptr = &output->frame->ZW_DoorLockCapabilitiesReport1byteV4Frame.supportedOperationTypeBitMask1;
-      // *ptr++ = capabilities_report.supportedOperationTypeBitmask;
-      // *ptr++ = capabilities_report.lengthSupportedDoorLockModeList;
-      // for (unsigned int i = 0; i < capabilities_report.lengthSupportedDoorLockModeList; i++)
-      // {
-      //   *ptr++ = capabilities_report.supportedDoorLockModeList[i];
-      // }
-      // *ptr++ = (uint8_t)((capabilities_report.supportedOutsideHandleModes << 4) | capabilities_report.supportedInsideHandleModes);
-      // *ptr++ = capabilities_report.supportedDoorComponents;
-      // *ptr++ = (uint8_t)((capabilities_report.autoRelockSupport << 3)
-      //                  | (capabilities_report.holdAndReleaseSupport << 2)
-      //                  | (capabilities_report.twistAssistSupport << 1)
-      //                  |  capabilities_report.blockToBlockSupport);
-
-      // output->length = (uint8_t)(ptr - (uint8_t*)output->frame);
       break;
     default:
       return RECEIVED_FRAME_STATUS_NO_SUPPORT;
@@ -372,7 +319,6 @@ operation_report_condition_get()
     condition |= CC_DOOR_LOCK_LATCH_FLAG;
   }
 
-  DPRINTF("SetCondition con = %d\r\n", condition);
   return condition;
 }
 
@@ -576,10 +522,6 @@ CC_DoorLock_operation_report_stx(zaf_tx_options_t *tx_options, void* pData)
 {
   UNUSED(pData);
   UNUSED(tx_options);
-  DPRINTF("* %s() *\n"
-      "\ttxOpt.src = %d\n"
-      "\ttxOpt.options %#02x\n",
-      __func__, tx_options->source_endpoint, tx_options->tx_options);
 
   /* Prepare payload for report */
 
@@ -597,10 +539,6 @@ CC_DoorLock_operation_report_ipc_stx(zaf_tx_options_t *tx_options, void* pData)
 {
   UNUSED(pData);
   UNUSED(tx_options);
-  DPRINTF("* %s() *\n"
-      "\ttxOpt.src = %d\n"
-      "\ttxOpt.options %#02x\n",
-      __func__, tx_options->source_endpoint, tx_options->tx_options);
 
   /* Prepare payload for report */    
 
@@ -618,10 +556,6 @@ CC_DoorLock_configuration_report_stx(zaf_tx_options_t *tx_options, void* pData)
 {
   UNUSED(pData);
   UNUSED(tx_options);
-  DPRINTF("* %s() *\n"
-      "\ttxOpt.src = %d\n"
-      "\ttxOpt.options %#02x\n",
-      __func__, tx_options->source_endpoint, tx_options->tx_options);
 
   /* Prepare payload for report */
   ZW_APPLICATION_TX_BUFFER txBuf;
@@ -651,7 +585,6 @@ static uint8_t get_inside_outside_door_handle_mode(door_lock_mode_t mode)
 void CC_DoorLock_SetOutsideDoorHandleState(cc_door_lock_handle_t handle)
 {
   UNUSED(handle); // Only one handle is supported
-  DPRINTF("Set outsideDoorHandleState %d\r\n", handle);
 
   // Handle pressed
   cc_door_lock_handle_set(true);
@@ -671,7 +604,6 @@ void CC_DoorLock_SetOutsideDoorHandleState(cc_door_lock_handle_t handle)
 void CC_DoorLock_ClearOutsideDoorHandleState(cc_door_lock_handle_t handle)
 {
   UNUSED(handle); // Only one handle is supported
-  DPRINTF("Clear outsideDoorHandleState %d\r\n", handle);
 
   // Handle released
   cc_door_lock_handle_set(false);

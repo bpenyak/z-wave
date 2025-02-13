@@ -165,6 +165,8 @@ void UART_timer_init(void);
 void set_timer_flag(bool state);
 void uart_suspend_task(void);
 void uart_resume_task(void);
+void uart_suspend_for_ota(void);
+void uart_resume_after_ota(void);
 void uart_resume_task_from_z_wave(void);
 void uart_suspend_task_from_z_wave(void);
 void uart_mngr_process_rx_command(void);

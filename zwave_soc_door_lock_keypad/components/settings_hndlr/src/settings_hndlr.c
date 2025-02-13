@@ -98,21 +98,15 @@ bool ipc_to_reset_device(uint8_t *data_from_s_to_z)
     {
     case SETTINGS_HNDLR_COMMAND_SOFT_START:
       button_commant_handler(EVENT_SYSTEM_LEARNMODE_TOGGLE, false);
-      //settings_set_learn_mode(false);
-      //vTaskDelay(1000);
       break;
 
     case SETTINGS_HNDLR_COMMAND_DELETE_CONNECTION_INFO:
       button_commant_handler(EVENT_SYSTEM_RESET, false);
-      //settings_set_system_reset_mode(false);
-      //vTaskDelay(1000);
       break;
 
     default:
       break;
-    }
-
-    //status = true;
+    }    
   }
   
   return status;

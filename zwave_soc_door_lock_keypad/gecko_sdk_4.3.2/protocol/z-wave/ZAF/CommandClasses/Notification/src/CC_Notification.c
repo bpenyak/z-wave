@@ -112,8 +112,7 @@ static void reset() {
 }
 
 static void set_notification_status(uint8_t index, NOTIFICATION_STATUS notificationStatus) {
-  if (notificationStatus != notifications[index].status) {
-    DPRINTF("Change notification[%d] status from %d to %d\n", index,  notifications[index].status, notificationStatus);
+  if (notificationStatus != notifications[index].status) {    
     notifications[index].status = notificationStatus;
   }
 }
@@ -206,7 +205,6 @@ uint8_t cc_notification_supported_events_bitmask(
       }
     }
   }
-  DPRINTF("Supported Events number of bit masks = %d\n", count);
   return count;
 }
 
@@ -229,7 +227,6 @@ bool notification_report_get_data(notification_type_t* pType,
 {
   uart_z_data_t notif_data ={0};
 
-  DPRINTF("notification_report_get_data Type %d  ep %d event %d\n", *pType, endpoint, *pEvent);
   if (!endpoint) {
     endpoint = zaf_config_get_default_endpoint();
   }
@@ -349,12 +346,6 @@ JOB_STATUS CC_Notification_TriggerAndTransmit(
 
   notifications[index].current_event = notificationEvent;
 
-  DPRINTF("Notification[%d] triggered, event:%d\n", index, notificationEvent);
-  DPRINTF("%s Event params ", __func__);
-  for (uint8_t i = 0; i< evParLen; i++) {
-   DPRINTF(" %d",pEvPar[i]);
-  }
-  DPRINT(".\n");
 
   if (NOTIFICATION_STATUS_UNSOLICIT_ACTIVATED != notifications[index].status) {
     // Don't send notification report. All done, exit with success.
@@ -368,7 +359,6 @@ JOB_STATUS CC_Notification_TriggerAndTransmit(
     /* Tell the lifeline destinations that an Endpoint state has been modified */
     pData = CC_Notification_prepare_zaf_tse_data(index, pEvPar, evParLen);
     if (pData) {
-      DPRINT("Trigger TSE.\n");
       ZAF_TSE_Trigger(CC_Notification_report_stx, pData, true);
     }
   }
@@ -416,7 +406,6 @@ uint8_t cc_notification_supported_notifications_bitmask(
       }
     }
   }
-  DPRINTF("Supported Notifications number of bit masks = %d\n", count);
   return count;
 }
 
@@ -430,7 +419,6 @@ CC_Notification_handler(
 {
   size_t size;
 
-  DPRINTF("CmdClassAlarm %d\r\n", pCmd->ZW_Common.cmd);
   switch (pCmd->ZW_Common.cmd)
   {
     case NOTIFICATION_SET_V4:
@@ -449,7 +437,6 @@ CC_Notification_handler(
       }
 
       if(3 > cmdLength) {
-        DPRINT("Invalid Notification Get Frame Length\n");
         return RECEIVED_FRAME_STATUS_FAIL;
       }
       notification_type_t type;
@@ -466,22 +453,15 @@ CC_Notification_handler(
       pFrameOut->ZW_NotificationReport1byteV4Frame.mevent = 0;
 
       if(3 == cmdLength) {
-        DPRINT("ZW_ALARM_GET_V1_FRAME\n");
 
         size = sizeof(ZW_NOTIFICATION_REPORT_1BYTE_V4_FRAME) - 2; //Remove event-parameter and sequence number
         type = 0xFF;
         status = 0xFF;
       } else {
         if (4 == cmdLength) {
-          DPRINT("ZW_ALARM_GET_V2_FRAME\n");
         } else {
-          DPRINT("ZW_NOTIFICAION_GET\n");
 
           pFrameOut->ZW_NotificationReport1byteV4Frame.mevent = pCmd->ZW_NotificationGetV4Frame.mevent;
-          DPRINTF("Type %d/event %d/ EP %d\n",
-                  pCmd->ZW_NotificationGetV4Frame.notificationType,
-                  pCmd->ZW_NotificationGetV4Frame.mevent,
-                  rxOpt->destNode.endpoint);
         }
         if (!cc_notification_is_type_supported(pCmd->ZW_NotificationGetV4Frame.notificationType)
             && NOTIFICATION_TYPE_MULTIDEVICE != pCmd->ZW_NotificationGetV4Frame.notificationType) {
@@ -630,10 +610,6 @@ JOB_STATUS CmdClassNotificationReport(
 void
 CC_Notification_report_stx(zaf_tx_options_t *tx_options, void* pData)
 {
-  DPRINTF("* %s() *\n"
-      "\ttxOpt.src = %d\n"
-      "\ttxOpt.options %#02x\n",
-      __func__, tx_options->source_endpoint, tx_options->tx_options);
 
   /* Prepare payload for report */
   ZW_APPLICATION_TX_BUFFER txBuf;

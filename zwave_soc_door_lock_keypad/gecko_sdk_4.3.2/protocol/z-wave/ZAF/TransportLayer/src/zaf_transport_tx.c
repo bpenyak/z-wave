@@ -39,8 +39,6 @@ static void transport_tx(void);
 static void
 transport_callback(transmission_result_t * transmission_result)
 {
-  DPRINTF("Transport callback: Status:%d Finished:%d\n",
-          transmission_result->status, transmission_result->isFinished);
 
   if (transmission_result->isFinished != TRANSMISSION_RESULT_NOT_FINISHED) {
     /* Handle callback before transmitting again */
@@ -77,7 +75,6 @@ transport_tx(void)
   MULTICHAN_NODE_ID node_id;
 
   if (xQueueReceive(transport_queue_handle, &queue_item, 0) == pdPASS) {
-    DPRINT("Transmitting frame\n");
     transport_busy = true;
 
     transport_pending_callback = queue_item.callback;
@@ -120,7 +117,6 @@ transport_tx(void)
       }
     }
   } else {
-    DPRINT("No more frames to transmit\n");
     transport_busy = false;
   }
 }
@@ -132,7 +128,6 @@ zaf_transport_tx(const uint8_t *frame, uint8_t frame_length,
   transport_queue_item_t queue_item;
   BaseType_t ret;
 
-  DPRINT("Adding new frame to queue\n");
 
   queue_item.callback = callback;
   memcpy(&queue_item.frame, frame, frame_length);
@@ -141,7 +136,6 @@ zaf_transport_tx(const uint8_t *frame, uint8_t frame_length,
 
   ret = xQueueSend(transport_queue_handle, &queue_item, 0);
   if (ret == pdFAIL) {
-    DPRINT("Failed to add new frame to queue\n");
     return false;
   }
 
@@ -162,13 +156,11 @@ zaf_transport_init(void)
                                               ZAF_TRANSPORT_QUEUE_ITEM_SIZE,
                                               transport_queue_buffer,
                                               &transport_queue);
-  DPRINT("zaf transport init\n");
 }
 
 void
 zaf_transport_resume(void)
 {
-  DPRINTF("zaf transport resumed %d\n", transport_busy);
   transport_queue_paused = false;
   if (!transport_busy) {
     transport_tx();
@@ -178,7 +170,6 @@ zaf_transport_resume(void)
 void
 zaf_transport_pause(void)
 {
-  DPRINTF("zaf transport paused %d\n", transport_busy);
   transport_queue_paused = true;
 }
 
