@@ -27,6 +27,12 @@
 #define TARGET_STM_VERSION_STAT_POS                0
 #define TARGET_NXP_VERSION_STAT_POS                1  
 
+typedef union 
+{
+  uint16_t  fw_version_2_bytes;
+  uint8_t   fw_version_arr[IPC_OTA_MAX_TARGET_VAL - 1];
+}ipc_ota_class_adapter_fw_version_t;
+
 bool class_ota_to_ipc_parser(uart_command_data_t *current_data_from_z_to_s, uart_z_data_t data_from_z_wave);
 bool class_ipc_to_ota_parser(uart_command_data_t *data_from_s_to_z);
 bool ipc_ota_request_fw_version(uint8_t ota_target_number);

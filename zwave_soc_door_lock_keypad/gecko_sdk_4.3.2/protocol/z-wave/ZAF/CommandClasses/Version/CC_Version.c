@@ -19,6 +19,7 @@
 #include "zw_build_no.h"
 //#define DEBUGPRINT
 #include "DebugPrint.h"
+#include "ipc_ota_class_adapter.h"
 
 /****************************************************************************/
 /*                      PRIVATE TYPES and DEFINITIONS                       */
@@ -49,8 +50,27 @@ ZW_WEAK void CC_Version_GetFirmwareVersion_handler(
     uint8_t firmwareTargetIndex,
     VG_VERSION_REPORT_V2_VG* pVariantgroup)
 {
-  UNUSED(firmwareTargetIndex);
-  UNUSED(pVariantgroup);
+  //UNUSED(firmwareTargetIndex);
+  //UNUSED(pVariantgroup);
+  ipc_ota_class_adapter_fw_version_t version = {0};
+
+  switch (firmwareTargetIndex)
+  {
+  case IPC_OTA_TARGET_1:
+    version.fw_version_2_bytes = get_target_fw_version(IPC_OTA_TARGET_1);
+    pVariantgroup->firmwareVersion = version.fw_version_arr[1];
+    pVariantgroup->firmwareSubVersion = version.fw_version_arr[0];
+    break;
+
+  case IPC_OTA_TARGET_2:
+    version.fw_version_2_bytes = get_target_fw_version(IPC_OTA_TARGET_2);
+    pVariantgroup->firmwareVersion = version.fw_version_arr[1];
+    pVariantgroup->firmwareSubVersion = version.fw_version_arr[0];
+    break;
+
+  default:
+    break;
+  }
 }
 
 /****************************************************************************/
