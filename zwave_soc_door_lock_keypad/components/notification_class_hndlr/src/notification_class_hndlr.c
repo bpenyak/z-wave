@@ -146,6 +146,18 @@ static bool check_alarm_level(uint8_t * data)
   return status;
 }
 
+static bool check_alarm_type_param_len(uint8_t * data)
+{
+  bool status = false;
+
+  if ((data[NOTIFICATION_EVENT_PARAM_LEN_POS] <= EVT_PARAM_MAX_LEN))
+  {
+    status = true;
+  }
+  
+  return status;
+}
+
 static bool notification_data_validator(uint8_t *cmd_data)
 {
   bool status = true;
@@ -154,6 +166,7 @@ static bool notification_data_validator(uint8_t *cmd_data)
   status &= check_notification_event(cmd_data); 
   status &= check_alarm_type(cmd_data);
   status &= check_alarm_level(cmd_data);  
+  status &= check_alarm_type_param_len(cmd_data);
 
   return status;
 }
@@ -198,16 +211,17 @@ bool notification_class_set_notification(uint8_t *command_data)
       notification_data.alarm_level = command_data[NOTIFICATION_ALARM_LEVEL_POS];
       notification_data.notification_type_index = cc_notification_get_index_by_type_and_endpoint(command_data[NOTIFICATION_TYPE_POS], NOTIFICATION_ENDPOINT);
       notification_data.notification_event = command_data[NOTIFICATION_EVENT_POS];
-      
-      CC_Notification_TriggerAndTransmit( notification_data.notification_type_index,
-                                          notification_data.alarm_type,
-                                          notification_data.alarm_level,
-                                          notification_data.notification_event,
-                                          NULL,
-                                          0,
-                                          NULL,
-                                          false);
+      notification_data.event_param_len = command_data[NOTIFICATION_EVENT_PARAM_LEN_POS];
 
+      memcpy(&notification_data.event_param_data, &command_data[NOTIFICATION_EVENT_PARAM_DATA_POS], notification_data.event_param_len);
+      CC_Notification_TriggerAndTransmit( notification_data.notification_type_index,
+                                    notification_data.alarm_type,
+                                    notification_data.alarm_level,
+                                    notification_data.notification_event,
+                                    notification_data.event_param_data,
+                                    notification_data.event_param_len,
+                                    NULL,
+                                    false);
       //TODO: check result
       status = true; 
     }
