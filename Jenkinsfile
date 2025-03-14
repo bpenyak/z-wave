@@ -12,6 +12,7 @@ pipeline {
         FLASH_SCRIPTS_VERSION = 'Z-WAVE-20250106T150713Z-001'
     }
     options{
+        buildDiscarder(logRotator(artifactNumToKeepStr: '3', numToKeepStr: '3'))
         buildBlocker(useBuildBlocker: true, blockLevel: 'NODE', scanQueueFor: 'ALL', blockingJobs: '^(LS-TLJ_Z_Wave2.0).*$')
     }
     stages {
@@ -203,6 +204,30 @@ Last Commit Hash: ${lastCommitHash}
                 }
             }
         }
+        stage('Creating Scripts Artifacts') {
+            steps {
+                script {
+                    def socDoorLockFile = "zwave_soc_door_lock_keypad\\GNU ARM v10.3.1 - Default\\zwave_soc_door_lock_keypad.bin"
+                    def bootloaderStorageFile = "bootloader-storage-internal-single-zwave\\GNU ARM v10.3.1 - Default\\bootloader-storage-internal-single-zwave.bin"
+
+                    if (fileExists("${env.PROJECT_FOLDER_PATH}\\${socDoorLockFile}")) {
+                        bat "copy \"${env.PROJECT_FOLDER_PATH}\\${socDoorLockFile}\" Z-WAVE\\firmware\\LS-TLJ_zgm130s_SWD_v${currentBuild.displayName}.bin"
+
+                    } else {
+                        echo "zwave_soc_door_lock_keypad.bin file not found"
+                    }
+
+                    if (fileExists("${env.PROJECT_FOLDER_PATH}\\${bootloaderStorageFile}")) {
+                        bat "copy \"${env.PROJECT_FOLDER_PATH}\\${bootloaderStorageFile}\" Z-WAVE\\firmware\\LS-TLJ_zgm130s_boot_v${currentBuild.displayName}.bin"
+                    } else {
+                        echo "bootloader-storage-internal-single-zwave file not found"
+                    }
+                    def zipPath = "${env.FLASH_SCRIPTS_VERSION}.zip"
+                    bat "powershell -Command \"Compress-Archive -Path Z-WAVE -DestinationPath ${env.FLASH_SCRIPTS_VERSION}.zip\""
+                    archiveArtifacts artifacts: zipPath, onlyIfSuccessful: true, fingerprint: true
+                }
+            }
+        }
         stage('Increment Version For 2nd Build') {
             steps {
                 script {
@@ -257,6 +282,8 @@ Last Commit Hash: ${lastCommitHash}
         stage('2nd Creating Artifacts') {
             steps {
                 script {
+                    bat "del ${env.VERSION_FILE}"
+                    bat "move ${env.VERSION_FILE}2 ${env.VERSION_FILE}"
                     def doorLockKeypadFile = "zwave_soc_door_lock_keypad\\artifact\\ZWave_SoC_DoorLockKeypad_Solution-app-only-lz4.gbl"
                     def socDoorLockFile = "zwave_soc_door_lock_keypad\\GNU ARM v10.3.1 - Default\\zwave_soc_door_lock_keypad.bin"
                     def bootloaderStorageFile = "bootloader-storage-internal-single-zwave\\GNU ARM v10.3.1 - Default\\bootloader-storage-internal-single-zwave.bin"
@@ -274,32 +301,7 @@ Last Commit Hash: ${lastCommitHash}
                 }
             }
         }
-        stage('2nd Creating Scripts Artifacts') {
-            steps {
-                script {
-                    bat "del ${env.VERSION_FILE}"
-                    bat "move ${env.VERSION_FILE}2 ${env.VERSION_FILE}"
-                    def socDoorLockFile = "zwave_soc_door_lock_keypad\\GNU ARM v10.3.1 - Default\\zwave_soc_door_lock_keypad.bin"
-                    def bootloaderStorageFile = "bootloader-storage-internal-single-zwave\\GNU ARM v10.3.1 - Default\\bootloader-storage-internal-single-zwave.bin"
 
-                    if (fileExists("${env.PROJECT_FOLDER_PATH}\\${socDoorLockFile}")) {
-                        bat "copy \"${env.PROJECT_FOLDER_PATH}\\${socDoorLockFile}\" Z-WAVE\\firmware\\LS-TLJ_zgm130s_SWD_v${currentBuild.displayName}.bin"
-
-                    } else {
-                        echo "zwave_soc_door_lock_keypad.bin file not found"
-                    }
-
-                    if (fileExists("${env.PROJECT_FOLDER_PATH}\\${bootloaderStorageFile}")) {
-                        bat "copy \"${env.PROJECT_FOLDER_PATH}\\${bootloaderStorageFile}\" Z-WAVE\\firmware\\LS-TLJ_zgm130s_boot_v${currentBuild.displayName}.bin"
-                    } else {
-                        echo "bootloader-storage-internal-single-zwave file not found"
-                    }
-                    def zipPath = "${env.FLASH_SCRIPTS_VERSION}.zip"
-                    bat "powershell -Command \"Compress-Archive -Path Z-WAVE -DestinationPath ${env.FLASH_SCRIPTS_VERSION}.zip\""
-                    archiveArtifacts artifacts: zipPath, onlyIfSuccessful: true, fingerprint: true
-                }
-            }
-        }
         stage('Create and Push Git Tag') {
             when {
                 expression { env.BRANCH_NAME == 'develop' || env.BRANCH_NAME == 'main' }
