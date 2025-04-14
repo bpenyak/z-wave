@@ -21,7 +21,7 @@
  
 // <o APP_PATCH> Application Patch Version <1..255:1> <f.d>
 // <i> Default: 0
-#define APP_PATCH  2
+#define APP_PATCH  3
 
 // </h>
 

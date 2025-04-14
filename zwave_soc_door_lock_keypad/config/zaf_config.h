@@ -309,7 +309,7 @@
 // <i> Default is 0 which is invalid in the context of Silicon Labs Z-Wave apps. According to CC
 // <i> Manufacturer Specific specification, zero is a valid value and can be used as a product ID.
 // <i> Default: 0x0000
-#define ZAF_CONFIG_PRODUCT_ID  1
+#define ZAF_CONFIG_PRODUCT_ID  0x0099
 
 // </h>
 // <h> Device type
