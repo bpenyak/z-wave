@@ -318,9 +318,9 @@ static const cc_config_parameter_metadata_t parameter_pool[] = {
       .info = "Reset to Factory Defaults",
       .format = CC_CONFIG_PARAMETER_FORMAT_UNSIGNED_INTEGER,
       .size = CC_CONFIG_PARAMETER_SIZE_8_BIT,
-      .min_value.as_uint8 = 0x00,      //Lock
-      .max_value.as_uint8 = 0xFF,      //Unlock, will execute Reset to Factory 
-      .default_value.as_uint8 = 0x00,  //Lock
+      .min_value.as_uint8 = 0x00,      //Not using
+      .max_value.as_uint8 = 0xFF,      //
+      .default_value.as_uint8 = 0x00,  //Not using
       .flags.read_only = 0,
       .flags.altering_capabilities = 0,
       .flags.advanced = 0,
@@ -727,7 +727,7 @@ static const cc_config_parameter_metadata_t parameter_pool[] = {
   },  
       {
     .number            = 37,
-    .next_number       = 0,
+    .next_number       = 38,
     .file_id           = ZAF_FILE_ID_CC_CONFIGURATION_WITH_OFFSET(36),
     .migration_handler = NULL,
 
@@ -744,6 +744,25 @@ static const cc_config_parameter_metadata_t parameter_pool[] = {
       .flags.advanced = 0,
     },
   },  
+  {
+    .number            = 38,
+    .next_number       = 0,
+    .file_id           = ZAF_FILE_ID_CC_CONFIGURATION_WITH_OFFSET(37),
+    .migration_handler = NULL,
+
+    .attributes = {
+      .name = "Time Drift Compensation",
+      .info = "Time Drift Compensation",
+      .format = CC_CONFIG_PARAMETER_FORMAT_UNSIGNED_INTEGER,
+      .size = CC_CONFIG_PARAMETER_SIZE_8_BIT,
+      .min_value.as_uint8 = 0x00,       
+      .max_value.as_uint8 = 0xFF,        
+      .default_value.as_uint8 = 0x2F,    //default value (+47 second per month)
+      .flags.read_only = 0,
+      .flags.altering_capabilities = 0,
+      .flags.advanced = 0,
+    },
+  }, 
 };
 
 static const cc_configuration_t default_configuration = {
