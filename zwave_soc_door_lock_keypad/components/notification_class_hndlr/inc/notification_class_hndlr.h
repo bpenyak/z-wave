@@ -9,7 +9,7 @@
 #include <string.h>
 
 #define NOTIFICATION_CLASS_HNDLR_MAX_COMMAND_DATA_LEN_BYTES  10
-#define NOTIFICATION_CLASS_HNDLR_COMMAND_ARG_LEN             2
+#define NOTIFICATION_CLASS_HNDLR_COMMAND_ARG_LEN             4
 #define NOTIFICATION_ENDPOINT                                0
 
 #define NOTIFICATION_CLASS_ALARM_TYPE_MIN                    0x00
@@ -18,7 +18,7 @@
 #define NOTIFICATION_CLASS_ALARM_LEVEL_MIN                   0x00
 #define NOTIFICATION_CLASS_ALARM_LEVEL_MAX                   0xFF
 
-#define EVT_PARAM_MAX_LEN                                    (2)
+#define EVT_PARAM_MAX_LEN                                    (4)
 typedef enum
 {
   NOTIFICATION_ALARM_TYPE_POS = 0,

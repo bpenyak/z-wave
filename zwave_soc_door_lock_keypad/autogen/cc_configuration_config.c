@@ -746,7 +746,7 @@ static const cc_config_parameter_metadata_t parameter_pool[] = {
   },  
   {
     .number            = 38,
-    .next_number       = 0,
+    .next_number       = 39,
     .file_id           = ZAF_FILE_ID_CC_CONFIGURATION_WITH_OFFSET(37),
     .migration_handler = NULL,
 
@@ -758,6 +758,25 @@ static const cc_config_parameter_metadata_t parameter_pool[] = {
       .min_value.as_uint8 = 0x00,       
       .max_value.as_uint8 = 0xFF,        
       .default_value.as_uint8 = 0x2F,    //default value (+47 second per month)
+      .flags.read_only = 0,
+      .flags.altering_capabilities = 0,
+      .flags.advanced = 0,
+    },
+  }, 
+    {
+    .number            = 39,
+    .next_number       = 0,
+    .file_id           = ZAF_FILE_ID_CC_CONFIGURATION_WITH_OFFSET(38),
+    .migration_handler = NULL,
+
+    .attributes = {
+      .name = "Random weekly reboot control",
+      .info = "Random weekly reboot control",
+      .format = CC_CONFIG_PARAMETER_FORMAT_UNSIGNED_INTEGER,
+      .size = CC_CONFIG_PARAMETER_SIZE_8_BIT,
+      .min_value.as_uint8 = 0x00,       
+      .max_value.as_uint8 = 0xFF,        
+      .default_value.as_uint8 = 0x00,    // reboot off
       .flags.read_only = 0,
       .flags.altering_capabilities = 0,
       .flags.advanced = 0,

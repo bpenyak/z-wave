@@ -564,7 +564,7 @@ JOB_STATUS CmdClassNotificationReport(
     uint8_t evParLen,
     void(*pCallback)(TRANSMISSION_RESULT * pTransmissionResult))
 {
-  ZW_NOTIFICATION_REPORT_2BYTE_V4_FRAME frame;
+  ZW_NOTIFICATION_REPORT_4BYTE_V4_FRAME frame;
 
   frame.cmdClass = COMMAND_CLASS_NOTIFICATION_V4;
   frame.cmd = NOTIFICATION_REPORT_V4;
@@ -579,7 +579,7 @@ JOB_STATUS CmdClassNotificationReport(
   frame.properties1 = evParLen;
   frame.properties1 &= NOTIFICATION_REPORT_PROPERTIES1_EVENT_PARAMETERS_LENGTH_MASK_V4; /*remove sequence number and reserved flags*/
 
-  uint8_t dataLength = sizeof(ZW_NOTIFICATION_REPORT_2BYTE_V4_FRAME) - (sizeof(uint8_t) * 2) +
+  uint8_t dataLength = sizeof(ZW_NOTIFICATION_REPORT_4BYTE_V4_FRAME) - (sizeof(uint8_t) * 4) +
                        frame.properties1 - sizeof(CMD_CLASS_GRP);
 
   /* Remove sequence number if Sequence flag is not set*/
