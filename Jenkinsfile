@@ -2,7 +2,7 @@ pipeline {
     agent { label 'windows' }
 
     parameters {
-        choice(name: 'VERSION_INCREMENT', choices: ['patch', 'minor', 'major'], description: 'Please select which type of version you want to increase')
+        choice(name: 'VERSION_INCREMENT', choices: [ 'patch', 'minor', 'major', 'no_increment' ], description: 'Please select which type of version you want to increase')
     }
     environment {
         WORKSPACE_PATH = 'C:\\SiliconLabs\\LS-TLJ_Z_Wave2.0_Workspace'
@@ -55,6 +55,7 @@ pipeline {
         stage('Increment Version') {
             steps {
                 script {
+                    def newVersion = initialVersion
                     def versionParts = initialVersion.split('\\.')
                     def major = versionParts[0] as int
                     def minor = versionParts[1] as int
@@ -65,29 +66,37 @@ pipeline {
                             major++
                             minor = 0
                             patch = 0
+                            newVersion = "${major}.${minor}.${patch}"
+                            echo "New version: ${newVersion}"
                             break
                         case 'minor':
                             minor++
                             patch = 0
+                            newVersion = "${major}.${minor}.${patch}"
+                            echo "New version: ${newVersion}"
                             break
                         case 'patch':
                             patch++
+                            newVersion = "${major}.${minor}.${patch}"
+                            echo "New version: ${newVersion}"
+                            break
+                        case 'no_increment':
+                            echo "Version not incremented, staying at ${initialVersion}"
                             break
                     }
 
-                    def newVersion = "${major}.${minor}.${patch}"
-                    echo "New version: ${newVersion}"
-
                     currentBuild.displayName = newVersion
 
-                    def filePath = env.VERSION_FILE
-                    def versionFile = readFile filePath
-                    
-                    versionFile = versionFile.replaceAll(/#define APP_VERSION\s+\d+/, "#define APP_VERSION ${major}")
-                    versionFile = versionFile.replaceAll(/#define APP_REVISION\s+\d+/, "#define APP_REVISION ${minor}")
-                    versionFile = versionFile.replaceAll(/#define APP_PATCH\s+\d+/, "#define APP_PATCH ${patch}")
+                    if (params.VERSION_INCREMENT != 'no_increment') {
+                        def filePath = env.VERSION_FILE
+                        def versionFile = readFile filePath
+                        
+                        versionFile = versionFile.replaceAll(/#define APP_VERSION\s+\d+/, "#define APP_VERSION ${major}")
+                        versionFile = versionFile.replaceAll(/#define APP_REVISION\s+\d+/, "#define APP_REVISION ${minor}")
+                        versionFile = versionFile.replaceAll(/#define APP_PATCH\s+\d+/, "#define APP_PATCH ${patch}")
 
-                    writeFile file: filePath, text: versionFile
+                        writeFile file: filePath, text: versionFile
+                    }
                 }
             }
         }
@@ -132,8 +141,8 @@ Last Commit Hash: ${lastCommitHash}
         stage('Copy necessary files to project project folder') {
             steps {
                 script {
-                    powershell "Expand-Archive -Path 'C:\\Jenkins\\jenkins_windows_agent\\files\\TLJ_FILES\\${env.FLASH_SCRIPTS_VERSION}.zip' -DestinationPath '${env.PROJECT_FOLDER_PATH}'"
-                    powershell "Expand-Archive -Path 'C:\\Jenkins\\jenkins_windows_agent\\files\\TLJ_FILES\\${env.FLASH_SCRIPTS_VERSION}.zip' -DestinationPath '${WORKSPACE}'"
+                    powershell "Expand-Archive -Force -Path 'C:\\Jenkins\\jenkins_windows_agent\\files\\TLJ_FILES\\${env.FLASH_SCRIPTS_VERSION}.zip' -DestinationPath '${env.PROJECT_FOLDER_PATH}'"
+                    powershell "Expand-Archive -Force -Path 'C:\\Jenkins\\jenkins_windows_agent\\files\\TLJ_FILES\\${env.FLASH_SCRIPTS_VERSION}.zip' -DestinationPath '${WORKSPACE}'"
                 }
             }
         }
@@ -304,7 +313,8 @@ Last Commit Hash: ${lastCommitHash}
 
         stage('Create and Push Git Tag') {
             when {
-                expression { env.BRANCH_NAME == 'develop' || env.BRANCH_NAME == 'main' }
+                expression { 
+                    ( env.BRANCH_NAME == 'develop' || env.BRANCH_NAME == 'main' || env.BRANCH_NAME ==~ '^release\\/.*' ) && params.VERSION_INCREMENT != 'no_increment' }
             }
             steps {
                 script {

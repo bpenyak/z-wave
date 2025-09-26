@@ -1,7 +1,7 @@
 pipeline {
     agent { label 'windows' }
     parameters {
-        choice(name: 'VERSION_INCREMENT', choices: ['patch', 'minor', 'major'], description: 'Please select which type of version you want to increase')
+        choice(name: 'VERSION_INCREMENT', choices: ['patch', 'minor', 'major', 'no_increment'], description: 'Please select which type of version you want to increase')
         choice(name: 'TYPE', choices: ['BRANCH', 'REVISION', 'PULL_REQUEST'], description: 'Please select build source type') 
         gitParameter (  branch: '', 
                         branchFilter: '.*', 
@@ -136,6 +136,7 @@ pipeline {
         stage('Increment Version') {
             steps {
                 script {
+                    def newVersion = initialVersion
                     def versionParts = initialVersion.split('\\.')
                     def major = versionParts[0] as int
                     def minor = versionParts[1] as int
@@ -146,42 +147,45 @@ pipeline {
                             major++
                             minor = 0
                             patch = 0
+                            newVersion = "${major}.${minor}.${patch}"
+                            echo "New version: ${newVersion}"
                             break
                         case 'minor':
                             minor++
                             patch = 0
+                            newVersion = "${major}.${minor}.${patch}"
+                            echo "New version: ${newVersion}"
                             break
                         case 'patch':
                             patch++
+                            newVersion = "${major}.${minor}.${patch}"
+                            echo "New version: ${newVersion}"
+                            break
+                        case 'no_increment':
+                            echo "Version not incremented, staying at ${initialVersion}"
                             break
                     }
 
-                    def newVersion = "${major}.${minor}.${patch}"
-                    echo "New version: ${newVersion}"
-
                     currentBuild.displayName = newVersion
 
-                    // Loop and change the file context
-                    def filePath = env.VERSION_FILE
-                    def versionFile = readFile filePath
-                    
-                    versionFile = versionFile.replaceAll(/#define APP_VERSION\s+\d+/, "#define APP_VERSION ${major}")
-                    versionFile = versionFile.replaceAll(/#define APP_REVISION\s+\d+/, "#define APP_REVISION ${minor}")
-                    versionFile = versionFile.replaceAll(/#define APP_PATCH\s+\d+/, "#define APP_PATCH ${patch}")
+                    if (params.VERSION_INCREMENT != 'no_increment') {
+                        def filePath = env.VERSION_FILE
+                        def versionFile = readFile filePath
+                        
+                        versionFile = versionFile.replaceAll(/#define APP_VERSION\s+\d+/, "#define APP_VERSION ${major}")
+                        versionFile = versionFile.replaceAll(/#define APP_REVISION\s+\d+/, "#define APP_REVISION ${minor}")
+                        versionFile = versionFile.replaceAll(/#define APP_PATCH\s+\d+/, "#define APP_PATCH ${patch}")
 
-                    // Write the update to file
-                    writeFile file: filePath, text: versionFile
-                    bat "type ${filePath}"
+                        writeFile file: filePath, text: versionFile
+                    }
                 }
             }
         }
         stage('Archiving Changelog File') {
             steps {
                 script {
-                    // Define changelog file path
                     def changelogFile = 'changelog.md'
 
-                    // Generate changelog content
                     def changelogContent = """
 Branch: ${params.BRANCH}
 Build version: ${currentBuild.displayName}
@@ -189,7 +193,6 @@ Last Commit Message: ${lastCommitMessage}
 Last Commit Hash: ${lastCommitHash}
 """
 
-                    // If the changelog file exists, append the new content; otherwise, create the file
                     if (fileExists(changelogFile)) {
                         echo 'Changelog file exists. Appending to the existing file.'
                         writeFile file: changelogFile, text: changelogContent + '\n' + readFile(changelogFile)
@@ -219,8 +222,8 @@ Last Commit Hash: ${lastCommitHash}
         stage('Copy necessary files to project project folder') {
             steps {
                 script {
-                    powershell "Expand-Archive -Path 'C:\\Jenkins\\jenkins_windows_agent\\files\\TLJ_FILES\\${env.FLASH_SCRIPTS_VERSION}.zip' -DestinationPath '${env.PROJECT_FOLDER_PATH}'"
-                    powershell "Expand-Archive -Path 'C:\\Jenkins\\jenkins_windows_agent\\files\\TLJ_FILES\\${env.FLASH_SCRIPTS_VERSION}.zip' -DestinationPath '${WORKSPACE}'"
+                    powershell "Expand-Archive -Force -Path 'C:\\Jenkins\\jenkins_windows_agent\\files\\TLJ_FILES\\${env.FLASH_SCRIPTS_VERSION}.zip' -DestinationPath '${env.PROJECT_FOLDER_PATH}'"
+                    powershell "Expand-Archive -Force -Path 'C:\\Jenkins\\jenkins_windows_agent\\files\\TLJ_FILES\\${env.FLASH_SCRIPTS_VERSION}.zip' -DestinationPath '${WORKSPACE}'"
                 }
             }
         }
