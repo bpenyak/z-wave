@@ -207,7 +207,7 @@ Last Commit Hash: ${lastCommitHash}
 
                     def sourceFolder = "images"
                     def zipPath = "${sourceFolder}\\${PROJECT_NAME}_${currentBuild.displayName}.zip"
-                    bat "powershell -Command \"Compress-Archive -Path ${sourceFolder}\\* -DestinationPath ${zipPath}\""
+                    bat "powershell -Command \"Compress-Archive -Force -Path ${sourceFolder}\\* -DestinationPath ${zipPath}\""
 
                     archiveArtifacts artifacts: zipPath, onlyIfSuccessful: true, fingerprint: true
                 }
@@ -232,7 +232,7 @@ Last Commit Hash: ${lastCommitHash}
                         echo "bootloader-storage-internal-single-zwave file not found"
                     }
                     def zipPath = "${env.FLASH_SCRIPTS_VERSION}.zip"
-                    bat "powershell -Command \"Compress-Archive -Path Z-WAVE -DestinationPath ${env.FLASH_SCRIPTS_VERSION}.zip\""
+                    bat "powershell -Command \"Compress-Archive -Force -Path Z-WAVE -DestinationPath ${env.FLASH_SCRIPTS_VERSION}.zip\""
                     archiveArtifacts artifacts: zipPath, onlyIfSuccessful: true, fingerprint: true
                 }
             }
@@ -304,7 +304,7 @@ Last Commit Hash: ${lastCommitHash}
                     }
                     def sourceFolder = "images"
                     def zipPath = "${sourceFolder}\\${PROJECT_NAME}_${env.secondBuild}_FOR_TEST.zip"
-                    bat "powershell -Command \"Compress-Archive -Path ${sourceFolder}\\* -DestinationPath ${zipPath}\""
+                    bat "powershell -Command \"Compress-Archive -Force -Path ${sourceFolder}\\* -DestinationPath ${zipPath}\""
 
                     archiveArtifacts artifacts: zipPath, onlyIfSuccessful: true, fingerprint: true
                 }
